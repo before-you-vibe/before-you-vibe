@@ -63,7 +63,7 @@ export function learningLab({
     );
   return async function handle(req, res, url) {
     res.setHeader("Cache-Control", "no-store");
-    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("Referrer-Policy", "same-origin");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader(
       "Content-Security-Policy",
@@ -105,8 +105,7 @@ export function learningLab({
     if (req.method === "POST") {
       const origin = req.headers.origin;
       if (
-        !origin ||
-        new URL(origin).host !== req.headers.host ||
+        origin !== (secure ? "https://" : "http://") + req.headers.host ||
         req.headers["sec-fetch-site"] === "cross-site"
       )
         return deny(res, "Use a form in your own classroom.");

@@ -58,6 +58,10 @@ test("a beginner can check access, recovery, retries, process restart and a sepa
   const post = async (p) => assert.equal((await req(p, "POST")).status, 303, p);
   try {
     await start("practice.sqlite");
+    const entry=await fetch(base+"/learning-lab");
+    assert.equal(entry.headers.get("referrer-policy"),"same-origin");
+    const opaque=await fetch(base+"/learning-lab/start",{method:"POST",headers:{Origin:"null"}});
+    assert.equal(opaque.status,403);
     await post("start");
     await post("anna/complete");
     await post("anna/complete");
