@@ -49,9 +49,17 @@ if (!isSample) {
       "Local saving is unavailable. You can still download your kit.";
   }
 }
-function persist() {
+function persist(confirmReplace = false) {
   if (!save.checked) return;
   try {
+    if (
+      confirmReplace &&
+      localStorage.getItem(key) &&
+      !confirm("Replace the saved draft on this device with this example?")
+    ) {
+      save.checked = false;
+      return;
+    }
     localStorage.setItem(key, JSON.stringify({ answers, step }));
   } catch {
     save.checked = false;
@@ -62,15 +70,7 @@ function persist() {
 }
 save.addEventListener("change", () => {
   if (save.checked) {
-    if (
-      isSample &&
-      localStorage.getItem(key) &&
-      !confirm("Replace the saved draft on this device with this example?")
-    ) {
-      save.checked = false;
-      return;
-    }
-    persist();
+    persist(isSample);
   } else {
     try {
       localStorage.removeItem(key);

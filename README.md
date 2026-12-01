@@ -19,6 +19,6 @@ Use Node.js 22 or later. Run `npm start` and open http://localhost:8080. No depe
 
 ## Explore and contribute
 
-Read the [worked examples](examples), [brand guide](docs/BRAND.md), [pilot protocol](docs/PILOT.md) and [contribution guide](CONTRIBUTING.md). The English catalog lives in `public/catalog.js`, `public/skills.js` and `public/kit.js`. Payment implementation and provider-specific instructions beyond Neon are outside the initial catalog.
+Read the [worked examples](examples), [brand guide](docs/BRAND.md), [two independent agent trials](docs/AGENT-TRIALS.md), [release checks](docs/RELEASE-CHECKS.md), [pilot protocol](docs/PILOT.md) and [contribution guide](CONTRIBUTING.md). The English catalog lives in `public/catalog.js`, `public/skills.js` and `public/kit.js`. Payment implementation and provider-specific instructions beyond Neon are outside the initial catalog.
 
 Built by Roberto Buonanno. [Speaking, consulting and software development at Kiarity](https://www.kiarity.com). Released under the [MIT License](LICENSE).

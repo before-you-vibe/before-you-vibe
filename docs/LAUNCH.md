@@ -1,8 +1,11 @@
 # Launch kit
 
-**Project** — Before You Vibe  
-**Creator** — Roberto Buonanno, [Kiarity](https://www.kiarity.com)  
-**Website** — https://before-you-vibe-production.up.railway.app  
+**Project** — Before You Vibe
+
+**Creator** — Roberto Buonanno, [Kiarity](https://www.kiarity.com)
+
+**Website** — https://before-you-vibe-production.up.railway.app
+
 **Source** — https://github.com/before-you-vibe/before-you-vibe
 
 ## Short announcement

@@ -1,0 +1,19 @@
+# Public alpha release evidence
+
+Checks performed on 1 December 2026, using the public Railway website and fictional briefs.
+
+| Check | Observation |
+| --- | --- |
+| Public HTTPS and health route | Railway reported a successful healthy deployment. The landing and the portal example returned HTTP 200. |
+| Anonymous workflow | Chrome opened a fresh guide, accepted an idea, navigated by keyboard, changed a sharing answer and exported a draft. |
+| Branch changes | Choosing a single owner removed the multiple-workspace question. The portal and tracker examples selected different skills. |
+| Preview and ZIP | A standard ZIP reader extracted every file. File contents matched the Markdown preview, including multiline Unicode input. |
+| Storage | Answers survived a reload only in the opt-in test. Erasing the draft cleared browser storage and the visible answers. A separate regression rehearsal covered a browser denying access to storage. |
+| Network | During the normal anonymous guide and export flow, the test browser observed only same-origin GET requests. Its unique answer appeared in the local ZIP and in none of the request URLs or bodies. |
+| Small screen | The landing and review fit a 390 CSS-pixel viewport without horizontal overflow. |
+| Accessibility sample | axe-core reported zero WCAG 2 / 2.1 A and AA rule violations on the landing, fresh guide, and portal review. Automated results cover only the rules and states tested. |
+| CI | The public repository runs the deterministic catalog and ZIP tests on Ubuntu with Node 24. |
+
+[Desktop view](media/landing-desktop.png) · [Mobile view](media/landing-mobile.png) · [CI runs](https://github.com/before-you-vibe/before-you-vibe/actions)
+
+The checks above exercise the guide and its outputs. Implementation-trial and participant observations are recorded separately. The public release is an alpha.
