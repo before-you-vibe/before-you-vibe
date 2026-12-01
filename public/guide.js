@@ -1,4 +1,6 @@
-import { stages, active, questions, samples } from "./catalog.js";
+import { stages, active, questions } from "./catalog.js";
+import { startingPoints as samples, presets } from "./presets.js";
+import { rooms, suggestions } from "./shelter.js";
 import { buildKit, handoff } from "./kit.js";
 import { zip } from "./zip.js";
 
@@ -34,10 +36,7 @@ if (!isSample) {
       typeof saved.answers === "object"
     ) {
       for (const q of questions.flat())
-        if (
-          typeof saved.answers[q.key] === "string" &&
-          (!q.options || q.options.includes(saved.answers[q.key]))
-        )
+        if (typeof saved.answers[q.key] === "string")
           answers[q.key] = saved.answers[q.key].slice(0, 8000);
       if (Number.isInteger(saved.step))
         step = Math.min(Math.max(saved.step, 0), stages.length);
@@ -93,6 +92,7 @@ document.querySelector("#erase").addEventListener("click", () => {
   }
   save.checked = false;
   answers = {};
+  customFields.clear();
   initialValues = {};
   original = buildKit(answers);
   history.replaceState(null, "", "/guide");
@@ -111,9 +111,17 @@ function nav() {
   menu.replaceChildren();
   labels.forEach((name, i) => {
     const b = button("", () => go(i), "");
-    const num = el("span", String(i + 1).padStart(2, "0"), "stage-num");
-    num.setAttribute("aria-hidden", "true");
-    b.append(num, name);
+    b.className = "map-room map-room-" + i;
+    const roomName = el("strong", rooms[i][0]);
+    if (step === i) {
+      const keeper = el("img");
+      keeper.src = "/assets/crew-" + i + ".webp";
+      keeper.alt = "";
+      keeper.className = "map-keeper";
+      b.append(keeper);
+    }
+    b.append(roomName, el("span", name));
+    b.setAttribute("aria-label", rooms[i][0] + " · " + name);
     if (step === i) b.setAttribute("aria-current", "step");
     menu.append(b);
   });
@@ -123,7 +131,7 @@ function download() {
     url = URL.createObjectURL(zip(kit.files)),
     link = el("a");
   link.href = url;
-  link.download = "before-you-vibe-" + kit.revision + ".zip";
+  link.download = "byv-guided-" + kit.revision + ".zip";
   document.body.append(link);
   link.click();
   link.remove();
@@ -131,35 +139,63 @@ function download() {
   status.textContent =
     "Kit downloaded. Unzip it in your project folder and use the starting instruction.";
 }
+const customFields = new Set();
 function field(q) {
   const box = el("div", undefined, "field"),
     label = el("label", q.title),
     hint = el("span", q.hint, "hint");
   label.htmlFor = "q-" + q.key;
   hint.id = "hint-" + q.key;
-  const input = el(q.options ? "select" : "textarea");
-  input.id = label.htmlFor;
-  input.setAttribute("aria-describedby", hint.id);
-  if (q.options) {
-    const open = el("option", "Leave open");
-    open.value = "";
-    input.append(open);
-    for (const value of q.options) input.append(el("option", value));
-  } else {
-    input.rows = q.key === "idea" ? 3 : 2;
-    input.maxLength = 8000;
-    input.placeholder = "Write a short answer, or leave open";
-  }
-  input.value = answers[q.key] || "";
-  input.addEventListener(q.options ? "change" : "input", () => {
-    answers[q.key] = input.value;
+  const choices = q.options || suggestions[q.key] || [];
+  const select = el("select");
+  select.id = label.htmlFor;
+  select.setAttribute("aria-describedby", hint.id);
+  const empty = el("option", "Choose a suggestion or leave open");
+  empty.value = "";
+  select.append(empty);
+  for (const option of choices) select.append(el("option", option));
+  const custom = el("option", "Write my own answer");
+  custom.value = "__custom";
+  select.append(custom);
+  const editor = el("textarea"),
+    customLabel = el("label", "Your own answer");
+  editor.id = select.id + "-custom";
+  customLabel.htmlFor = editor.id;
+  editor.rows = 2;
+  editor.maxLength = 8000;
+  const current = answers[q.key] || "";
+  select.value =
+    customFields.has(q.key) || (current && !choices.includes(current))
+      ? "__custom"
+      : current;
+  editor.value = current;
+  editor.hidden = customLabel.hidden = select.value !== "__custom";
+  editor.addEventListener("input", () => {
+    answers[q.key] = editor.value;
     persist();
-    if (q.options) {
-      render();
-      document.getElementById(input.id)?.focus();
-    }
   });
-  box.append(label, hint, input);
+  select.addEventListener("change", () => {
+    if (select.value === "__custom") {
+      customFields.add(q.key);
+      if (q.options) {
+        answers[q.key] = "";
+        persist();
+        render();
+        document.getElementById(editor.id)?.focus();
+        return;
+      }
+      editor.hidden = customLabel.hidden = false;
+      editor.value = answers[q.key] || "";
+      editor.focus();
+      return;
+    }
+    customFields.delete(q.key);
+    answers[q.key] = select.value;
+    persist();
+    render();
+    document.getElementById(select.id)?.focus();
+  });
+  box.append(label, hint, select, customLabel, editor);
   return box;
 }
 function diff(kit) {
@@ -225,7 +261,9 @@ function review() {
   for (const path of [
     "PRODUCT_SPEC.md",
     "VERIFICATION.md",
-    ...Object.keys(kit.files).filter((k) => k.startsWith("skills/")),
+    ...Object.keys(kit.files).filter(
+      (k) => !["PRODUCT_SPEC.md", "VERIFICATION.md"].includes(k),
+    ),
   ])
     select.append(el("option", path));
   const preview = el("pre", kit.files[select.value]);
@@ -257,10 +295,31 @@ function render() {
       "step-label",
     ),
   );
-  const h = el("h2", labels[step]);
+  const h = el("h2", rooms[step][0] + " · " + labels[step]);
   h.id = "stage-title";
   h.tabIndex = -1;
   screen.append(h);
+  const [, person, role, advice, example] = rooms[step];
+  const panel = el("div", undefined, "crew-panel");
+  const portrait = el("img");
+  portrait.src = "/assets/crew-" + step + ".webp";
+  portrait.alt = "";
+  portrait.width = 92;
+  portrait.height = 92;
+  const dialogue = el("div");
+  dialogue.append(el("strong", person + " · " + role), el("p", advice));
+  const extra = el("details");
+  extra.append(
+    el("summary", "Ask " + person + " for an example"),
+    el("p", example),
+  );
+  dialogue.append(extra);
+  const backdrop = el("img");
+  backdrop.className = "room-backdrop";
+  backdrop.src = "/assets/room-" + step + ".webp";
+  backdrop.alt = "";
+  panel.append(backdrop, portrait, dialogue);
+  screen.append(panel);
   if (step === stages.length) {
     review();
     return;
@@ -273,10 +332,7 @@ function render() {
       "Explore a fictional brief and edit its decisions. Opens a separate guide.",
     );
     d.append(p);
-    for (const [name, title] of [
-      ["portal", "Client portal"],
-      ["tracker", "Personal reading log"],
-    ]) {
+    for (const [name, { title }] of Object.entries(presets)) {
       const a = el("a", title, "quiet");
       a.href = "/guide?sample=" + name;
       a.target = "_blank";

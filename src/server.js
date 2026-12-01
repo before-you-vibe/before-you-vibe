@@ -3,6 +3,21 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { extname, resolve, sep } from "node:path";
 
+import { fullStarter } from "../public/starter.js";
+import { presets } from "../public/presets.js";
+import { buildKit } from "../public/kit.js";
+import { zip } from "../public/zip.js";
+
+const downloads = new Map();
+async function downloadBytes(id) {
+  if (!downloads.has(id)) {
+    const files =
+      id === "starter" ? fullStarter() : buildKit(presets[id].answers).files;
+    downloads.set(id, Buffer.from(await zip(files).arrayBuffer()));
+  }
+  return downloads.get(id);
+}
+
 const root = fileURLToPath(new URL("../public/", import.meta.url));
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -29,6 +44,22 @@ const server = createServer(async (req, res) => {
     const path = decodeURIComponent(
       new URL(req.url, "http://localhost").pathname,
     );
+    const archive = /^\/downloads\/([a-z]+)\.zip$/.exec(path);
+    if (
+      archive &&
+      (archive[1] === "starter" || Object.hasOwn(presets, archive[1]))
+    ) {
+      const bytes = await downloadBytes(archive[1]);
+      res.writeHead(200, {
+        "Content-Type": "application/zip",
+        "Content-Length": bytes.length,
+        "Content-Disposition":
+          'attachment; filename="byv-' + archive[1] + '.zip"',
+        "Cache-Control": "no-cache",
+      });
+      res.end(req.method === "HEAD" ? undefined : bytes);
+      return;
+    }
     if (path === "/health") {
       res.writeHead(200, { "Content-Type": "text/plain" }).end("ok");
       return;

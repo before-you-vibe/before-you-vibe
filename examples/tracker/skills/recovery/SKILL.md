@@ -1,17 +1,27 @@
 ---
 name: recovery
-description: Recover a failed operation for a Before You Vibe project.
+description: "Use for durable app data with a recovery target."
 ---
 
-# Recover a failed operation
+# Backups, retries & restore
 
-Catalog 0.1.0 · Brief revision 323ef243
+Use for durable app data with a recovery target.
 
-Apply to REQ-12. Read their owner inputs, approved constraints, and the matching checks in VERIFICATION.md. Resolve missing inputs before dependent work.
+Linked requirements: REQ-12.
 
-1. Identify which state must survive a failed save. Choose a safe test environment and an owner-approved recovery point.
-2. Retain user input, communicate the failure, and make retries safe. Restore a backup into a fresh isolated target.
-3. Compare the restored fixture and timestamp with the approved recovery point. Record the actual loss window.
+## Prepare
 
-Reference: https://www.postgresql.org/docs/current/backup.html
-Catalog review: 2026-12-01. Confirm upstream guidance for the selected runtime.
+Ask how much time or data the owner can afford to lose. Inventory the database, object storage and auth records. Select a restore window on the actual plan. A development branch derived from current state alone is insufficient as a historical copy.
+
+## Implement
+
+For logical PostgreSQL backups, use pg_dump --format=custom with a dedicated backup identity that can read the intended data. Encrypt and restrict the archive. Restore with pg_restore --exit-on-error into an empty isolated target; restore external file objects separately. Schedule according to the agreed recovery point.
+
+## Verify
+
+Create a timestamped fictional record and file. Restore the chosen backup, count records, read the file and sign in using a test account. Record elapsed time, newest recovered timestamp and gaps. Verify a retry after interrupted save produces one logical record.
+
+## Official references
+
+- https://www.postgresql.org/docs/current/backup-dump.html
+- https://neon.com/docs/introduction/branch-restore

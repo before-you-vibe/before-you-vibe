@@ -1,6 +1,6 @@
 # Verification log
 
-Catalog 0.1.0 · Brief revision 0ac9cd08
+Catalog 0.2.0 · Brief revision 2bcc24d6
 
 Keep the original expected results. For each run record Passed, Failed, Blocked or Not run, the implementation revision and redacted evidence. Recheck affected scenarios after changing the brief.
 
@@ -221,6 +221,57 @@ Expected
 
 Method: Owner review
 Eligibility: Ready for implementation
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-04a · REQ-04
+
+Setup
+> The first workflow is in progress.
+
+Action
+> A company removes a consultant with an open document.
+
+Expected
+> Deny the next request for that company and preserve other active memberships.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Ready for implementation
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-23a · REQ-23
+
+Setup
+> A signed-out visitor and an ordinary account.
+
+Action
+> Use the private entry point and an administrative action.
+
+Expected
+> Server handlers enforce each identity’s access; logs contain no session secrets.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Ready for implementation
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-32a · REQ-32
+
+Setup
+> A disposable PostgreSQL database with the published fixture.
+
+Action
+> Run reference/verify-isolation.sql after reference/schema.sql.
+
+Expected
+> Reader writes are denied; revoking Acme leaves Birch readable.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Awaiting owner approval
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:

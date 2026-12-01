@@ -1,17 +1,27 @@
 ---
 name: records
-description: Model the records for a Before You Vibe project.
+description: "Use for durable records and relationships in PostgreSQL."
 ---
 
-# Model the records
+# Relational schema & migrations
 
-Catalog 0.1.0 · Brief revision 0ac9cd08
+Use for durable records and relationships in PostgreSQL.
 
-Apply to REQ-10. Read their owner inputs, approved constraints, and the matching checks in VERIFICATION.md. Resolve missing inputs before dependent work.
+Linked requirements: REQ-10.
 
-1. Draw a small inventory of entities, owners, relationships, and the fields needed for the first task.
-2. Use schema constraints for required fields and relationships. Apply changes through a versioned migration where supported.
-3. Create, read, edit and remove a fictional record using the normal interface. Record which copies remain under the retention policy.
+## Prepare
 
-Reference: https://www.postgresql.org/docs/current/ddl-constraints.html
-Catalog review: 2026-12-01. Confirm upstream guidance for the selected runtime.
+Write down the owner, primary key, foreign keys and uniqueness rule for each record. For bookings, enforce uniqueness of (resource_id, starts_at) if every slot has fixed duration. For arbitrary durations design a non-overlap constraint. Store instants in timestamptz and money in integer minor units plus ISO currency.
+
+## Implement
+
+On the reference TypeScript stack define the schema in Drizzle ORM. Generate a reviewed migration with npx drizzle-kit generate and apply it to a disposable database with npx drizzle-kit migrate. Use the direct migration URL server-side. For multi-tenant references include the tenant key on both sides of a composite foreign key. Add an index for actual tenant-scoped list queries.
+
+## Verify
+
+Create two companies with the same document slug. Both should succeed; a duplicate inside one company should fail. Run the migration against existing fictional rows. For a new required column, add it as nullable, backfill, verify, then tighten the constraint.
+
+## Official references
+
+- https://orm.drizzle.team/docs/migrations
+- https://www.postgresql.org/docs/current/ddl-constraints.html

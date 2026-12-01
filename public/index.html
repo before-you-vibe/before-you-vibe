@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#102423" />
     <link rel="icon" href="/assets/byv.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/shelter.css" />
     <title>Before You Vibe — A field guide for your first build</title>
     <meta
       name="description"
@@ -18,19 +19,19 @@
     />
     <meta
       property="og:image"
-      content="https://before-you-vibe-production.up.railway.app/assets/lookout.webp"
+      content="https://before-you-vibe-production.up.railway.app/assets/dispatch.webp"
     />
   </head>
   <body>
     <a href="#main" class="skip">Skip to content</a>
     <header class="bar wrap">
       <a class="brand" href="/"
-        ><img src="/assets/byv.svg" width="49" height="38" alt="" /><span
+        ><img src="/assets/byv-badge.webp" width="78" height="36" alt="" /><span
           >Before You Vibe</span
         ></a
       >
       <nav aria-label="Main">
-        <a href="#field-notes">Field notes</a
+        <a href="#presets">App kits</a
         ><a href="https://github.com/before-you-vibe/before-you-vibe">GitHub</a
         ><a class="nav-cta" href="/guide">Open guide</a>
       </nav>
@@ -44,12 +45,15 @@
           </p>
           <h1>Before <br />you <em>vibe.</em></h1>
           <p class="lead">
-            Turn your app idea into a brief your coding agent can build from.
-            Work through the questions that matter before your first prompt.
+            Give your coding agent a product brief, technical skills and checks
+            it can run. Grab the full starter, choose an app kit or build your
+            own in Signal Shelter.
           </p>
           <div class="actions">
-            <a class="primary" href="/guide">Start your field guide</a
-            ><a class="quiet" href="/guide?sample=portal">Explore a sample</a>
+            <a class="primary" href="/downloads/starter.zip" download
+              >I’m feeling lucky · Full kit ZIP</a
+            ><a class="quiet" href="/guide">Enter Signal Shelter</a
+            ><a class="room-link" href="#presets">Browse app kits</a>
           </div>
           <p class="meta">
             Free & open source <span>·</span> No account needed
@@ -57,16 +61,146 @@
         </div>
         <figure class="art">
           <img
-            src="/assets/lookout.webp"
-            alt="An open field notebook at a warmly lit mountain lookout overlooking a valley at dusk."
+            src="/assets/dispatch.webp"
+            alt="Mira opens a blueprint at the Signal Shelter radio console."
             fetchpriority="high"
             width="1536"
             height="1024"
           />
           <figcaption>
-            <span>Field station</span><span>The lookout</span>
+            <span>Mira · Signal Shelter cartographer</span>
           </figcaption>
         </figure>
+      </section>
+      <section id="presets" class="section wrap">
+        <div class="preset-rack">
+          <p class="kicker">Ready to download</p>
+          <h2>Pick your app kit.</h2>
+          <p>
+            Each includes a filled-in brief, a technical library and checks for
+            its first workflow. Take it as written or edit the decisions in the
+            shelter.
+          </p>
+          <div class="kit-grid">
+            <article class="kit-card">
+              <h3>Client portal</h3>
+              <p>Share private documents across client workspaces.</p>
+              <div class="kit-links">
+                <a
+                  class="download"
+                  href="/downloads/portal.zip"
+                  download
+                  aria-label="Download Client portal ZIP"
+                  >Download ZIP</a
+                ><a
+                  href="/guide?sample=portal"
+                  aria-label="Customize Client portal"
+                  >Customize</a
+                >
+              </div>
+            </article>
+            <article class="kit-card">
+              <h3>Sales CRM</h3>
+              <p>Track a lead from first contact to a won deal.</p>
+              <div class="kit-links">
+                <a
+                  class="download"
+                  href="/downloads/crm.zip"
+                  download
+                  aria-label="Download Sales CRM ZIP"
+                  >Download ZIP</a
+                ><a href="/guide?sample=crm" aria-label="Customize Sales CRM"
+                  >Customize</a
+                >
+              </div>
+            </article>
+            <article class="kit-card">
+              <h3>Booking calendar</h3>
+              <p>Offer time slots and confirm reservations.</p>
+              <div class="kit-links">
+                <a
+                  class="download"
+                  href="/downloads/booking.zip"
+                  download
+                  aria-label="Download Booking calendar ZIP"
+                  >Download ZIP</a
+                ><a
+                  href="/guide?sample=booking"
+                  aria-label="Customize Booking calendar"
+                  >Customize</a
+                >
+              </div>
+            </article>
+            <article class="kit-card">
+              <h3>Online store</h3>
+              <p>Sell products with a hosted checkout.</p>
+              <div class="kit-links">
+                <a
+                  class="download"
+                  href="/downloads/shop.zip"
+                  download
+                  aria-label="Download Online store ZIP"
+                  >Download ZIP</a
+                ><a
+                  href="/guide?sample=shop"
+                  aria-label="Customize Online store"
+                  >Customize</a
+                >
+              </div>
+            </article>
+            <article class="kit-card">
+              <h3>Project board</h3>
+              <p>Assign tasks and move work across a shared board.</p>
+              <div class="kit-links">
+                <a
+                  class="download"
+                  href="/downloads/projects.zip"
+                  download
+                  aria-label="Download Project board ZIP"
+                  >Download ZIP</a
+                ><a
+                  href="/guide?sample=projects"
+                  aria-label="Customize Project board"
+                  >Customize</a
+                >
+              </div>
+            </article>
+            <article class="kit-card">
+              <h3>Learning platform</h3>
+              <p>Publish lessons and save each learner’s progress.</p>
+              <div class="kit-links">
+                <a
+                  class="download"
+                  href="/downloads/courses.zip"
+                  download
+                  aria-label="Download Learning platform ZIP"
+                  >Download ZIP</a
+                ><a
+                  href="/guide?sample=courses"
+                  aria-label="Customize Learning platform"
+                  >Customize</a
+                >
+              </div>
+            </article>
+            <article class="kit-card">
+              <h3>Member community</h3>
+              <p>Run a discussion space with human moderation.</p>
+              <div class="kit-links">
+                <a
+                  class="download"
+                  href="/downloads/community.zip"
+                  download
+                  aria-label="Download Member community ZIP"
+                  >Download ZIP</a
+                ><a
+                  href="/guide?sample=community"
+                  aria-label="Customize Member community"
+                  >Customize</a
+                >
+              </div>
+            </article>
+          </div>
+        </div>
       </section>
       <section id="field-notes" class="section wrap">
         <p class="kicker">Inside the guide</p>
@@ -89,7 +223,13 @@
               document in the same session.
             </p>
             <code>VERIFICATION.md · V-07b / V-07c</code>
-            <p><a class="textlink" href="https://github.com/before-you-vibe/before-you-vibe/blob/main/docs/AGENT-TRIALS.md">See what two coding agents built</a></p>
+            <p>
+              <a
+                class="textlink"
+                href="https://github.com/before-you-vibe/before-you-vibe/blob/main/docs/AGENT-TRIALS.md"
+                >See what two coding agents built</a
+              >
+            </p>
           </div>
         </div>
       </section>
@@ -142,7 +282,7 @@
     </main>
     <footer class="wrap footer">
       <a class="brand" href="/"
-        ><img src="/assets/byv.svg" width="49" height="38" alt="" /><span
+        ><img src="/assets/byv-badge.webp" width="78" height="36" alt="" /><span
           >Before You Vibe</span
         ></a
       ><span>Project answers stay in your browser.</span

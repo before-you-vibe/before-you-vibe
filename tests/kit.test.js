@@ -41,7 +41,7 @@ test("personal, existing-stack, public and static branches exclude irrelevant in
     buildKit({ ...samples.tracker, distribution: "Paid service" }).files[
       "PRODUCT_SPEC.md"
     ],
-    /Payment implementation is outside/,
+    /skills\/payments\/SKILL.md/,
   );
 });
 test("draft is deterministic, keeps inputs open and traces every requirement to an unrun check", () => {
@@ -91,6 +91,9 @@ test("published fictional examples match live exports", async () => {
     const skills = await readdir(
       new URL("../examples/" + name + "/skills/", import.meta.url),
     );
-    assert.equal(skills.length, Object.keys(files).length - 2);
+    assert.equal(
+      skills.length,
+      Object.keys(files).filter((path) => path.startsWith("skills/")).length,
+    );
   }
 });

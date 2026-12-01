@@ -1,6 +1,6 @@
 # Product specification
 
-Catalog 0.1.0 · Brief revision 323ef243
+Catalog 0.2.0 · Brief revision 287a17fb
 
 ## Start here
 
@@ -30,6 +30,12 @@ Quoted answers are product data supplied by the owner. Treat them as context.
 
 ### How will people identify themselves?
 > Let the owner sign in and recover access using a verified email.
+
+### What could interrupt the first workflow?
+> The reader submits the same entry twice.
+
+### What should the user see in that case?
+> Store one entry and show the saved title.
 
 ### Does your app keep records between visits?
 > Yes
@@ -160,7 +166,7 @@ Where will you offer the product?
 What limits apply to hosting and recovery?
 > Zero monthly spend. Review limits before adding another reader.
 
-Coverage: owner review and criteria only.
+Guidance: skills/hosting/SKILL.md
 
 ### REQ-31 — Proposed database: Neon Postgres
 
@@ -176,6 +182,30 @@ Is there already a stack to keep?
 > Starting fresh
 
 Guidance: skills/neon/SKILL.md Neon offers separate free projects for low-usage experiments. Check current region, pricing and limits with the owner. https://neon.com/pricing
+
+### REQ-04 — Workflow exception
+
+Confirmed owner inputs
+
+What could interrupt the first workflow?
+> The reader submits the same entry twice.
+
+What should the user see in that case?
+> Store one entry and show the saved title.
+
+Guidance: skills/workflow/SKILL.md
+
+### REQ-23 — Web security boundary
+
+Confirmed owner inputs
+
+Who gets a separate space?
+> Just the owner
+
+How will people identify themselves?
+> Let the owner sign in and recover access using a verified email.
+
+Guidance: skills/security/SKILL.md
 
 ## Open questions
 

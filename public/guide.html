@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#102423" />
     <link rel="icon" href="/assets/byv.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/shelter.css" />
     <title>Field guide · Before You Vibe</title>
     <meta
       name="description"
@@ -16,7 +17,7 @@
     <a href="#main" class="skip">Skip to guide</a>
     <header class="bar wrap">
       <a class="brand" href="/"
-        ><img src="/assets/byv.svg" width="49" height="38" alt="" /><span
+        ><img src="/assets/byv-badge.webp" width="78" height="36" alt="" /><span
           >Before You Vibe</span
         ></a
       >
@@ -27,11 +28,11 @@
     </header>
     <main id="main" class="wrap guide">
       <div class="guide-intro">
-        <p class="kicker">Expedition journal</p>
-        <h1>Your field guide.</h1>
+        <p class="kicker">Underground field guide</p>
+        <h1>Signal Shelter.</h1>
         <p>
-          Answer what you know. Leave anything uncertain open and revisit it in
-          your log.
+          Choose a room. Meet its keeper. Pick a common answer or write your
+          own. Your decisions shape the kit you take to your coding agent.
         </p>
       </div>
       <noscript
@@ -42,9 +43,16 @@
           >repository</a
         >.</noscript
       >
+      <div class="shelter-map">
+        <nav id="stage-list" aria-label="Shelter room map"></nav>
+      </div>
       <div class="desk">
         <aside>
-          <nav id="stage-list" aria-label="Guide stages"></nav>
+          <strong>Your field notes</strong>
+          <p>Jump between rooms using the map. Export a draft at any point.</p>
+          <a href="/downloads/starter.zip" download
+            >Download the full starter</a
+          >
           <div class="local">
             <label
               ><input id="save" type="checkbox" /> Save on this device</label

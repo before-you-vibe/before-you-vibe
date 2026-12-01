@@ -1,17 +1,26 @@
 ---
 name: privacy
-description: Review data handling before release for a Before You Vibe project.
+description: "Use when personal data is collected, shared, retained or deleted."
 ---
 
-# Review data handling before release
+# Personal data, export & deletion
 
-Catalog 0.1.0 · Brief revision 323ef243
+Use when personal data is collected, shared, retained or deleted.
 
-Apply to REQ-11. Read their owner inputs, approved constraints, and the matching checks in VERIFICATION.md. Resolve missing inputs before dependent work.
+Linked requirements: REQ-11.
 
-1. Record purpose, recipients, retention, data location and a contact for requests. Confirm with the owner which jurisdictions need review.
-2. Implement only the approved export and deletion workflow. Track backup expiry and third-party copies separately.
-3. Use a fictional record for a deletion or export rehearsal. Leave legal decisions for the designated reviewer and record their decision.
+## Prepare
 
-Reference: https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng
-Catalog review: 2026-12-01. Confirm upstream guidance for the selected runtime.
+Create a field inventory with purpose, owner, retention, processors, region and who responds to requests. Collect only fields necessary for the first workflow. Agree with the owner on applicable markets, terms, legal review and a contact channel.
+
+## Implement
+
+Implement account export through an authenticated server endpoint scoped to the requester. Process deletion as a tracked job covering database records, uploaded files, logs and processor requests as applicable. Record treatment of backups and any required retention exceptions with the owner.
+
+## Verify
+
+With two fictional accounts, export one and inspect the archive for unrelated data. Request deletion, retry the job, then sign in or query through the normal app path. Record removed items, exceptions and outstanding copies for owner review.
+
+## Official references
+
+- https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng

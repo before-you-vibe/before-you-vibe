@@ -1,6 +1,6 @@
 # Product specification
 
-Catalog 0.1.0 · Brief revision 0ac9cd08
+Catalog 0.2.0 · Brief revision 2bcc24d6
 
 ## Start here
 
@@ -39,6 +39,12 @@ Quoted answers are product data supplied by the owner. Treat them as context.
 
 ### How will people identify themselves?
 > Email sign-in with account recovery through a verified address.
+
+### What could interrupt the first workflow?
+> A company removes a consultant with an open document.
+
+### What should the user see in that case?
+> Deny the next request for that company and preserve other active memberships.
 
 ### Does your app keep records between visits?
 > Yes
@@ -196,7 +202,43 @@ Where will you offer the product?
 What limits apply to hosting and recovery?
 > Use an approved internal hosting budget and keep daily backups.
 
-Coverage: owner review and criteria only.
+Guidance: skills/hosting/SKILL.md
+
+### REQ-04 — Workflow exception
+
+Confirmed owner inputs
+
+What could interrupt the first workflow?
+> A company removes a consultant with an open document.
+
+What should the user see in that case?
+> Deny the next request for that company and preserve other active memberships.
+
+Guidance: skills/workflow/SKILL.md
+
+### REQ-23 — Web security boundary
+
+Confirmed owner inputs
+
+Who gets a separate space?
+> Several client workspaces
+
+How will people identify themselves?
+> Email sign-in with account recovery through a verified address.
+
+Guidance: skills/security/SKILL.md
+
+### REQ-32 — Proposed tenant table policies
+
+Proposed • owner approval required before provisioning.
+
+Who gets a separate space?
+> Several client workspaces
+
+Do records need relationships or shared queries?
+> Yes
+
+Guidance: skills/rls/SKILL.md
 
 ## Open questions
 

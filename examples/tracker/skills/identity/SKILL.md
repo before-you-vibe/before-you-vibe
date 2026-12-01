@@ -1,17 +1,27 @@
 ---
 name: identity
-description: Identify users and recover access for a Before You Vibe project.
+description: "Use for private pages, sign-in, session checks and password recovery."
 ---
 
-# Identify users and recover access
+# Authentication & account recovery
 
-Catalog 0.1.0 · Brief revision 323ef243
+Use for private pages, sign-in, session checks and password recovery.
 
-Apply to REQ-02, REQ-03. Read their owner inputs, approved constraints, and the matching checks in VERIFICATION.md. Resolve missing inputs before dependent work.
+Linked requirements: REQ-02, REQ-03.
 
-1. List the entry points that need an identified user. Document which parts are public and who may start recovery.
-2. Use a maintained authentication library supported by the chosen stack. Configure session expiry and recovery using a test identity.
-3. Repeat the task signed out, signed in, and after recovery. Confirm account recovery restores access only to the intended identity.
+## Prepare
 
-Reference: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
-Catalog review: 2026-12-01. Confirm upstream guidance for the selected runtime.
+On a new Next.js project, choose Better Auth with a server-side database adapter. Configure the canonical base URL, high-entropy server secret, trusted origins and the chosen sign-in provider. Create auth tables using the adapter’s current migration instructions, then review them with the rest of the schema.
+
+## Implement
+
+In a protected route call auth.api.getSession({ headers: request.headers }) and use session.user.id as the subject. Return a signed-out response if absent. Keep the auth adapter’s narrow write permissions on its own tables separate from access to product tables. Use the library’s verification and one-time recovery flow with a test mailbox; keep codes out of logs.
+
+## Verify
+
+Sign in, reload a private page, sign out and revisit it. Request recovery, set a new password, then submit the consumed recovery link again. Only the first reset should succeed. Verify the session invalidation behavior the owner chose.
+
+## Official references
+
+- https://www.better-auth.com/docs/basic-usage
+- https://www.better-auth.com/docs/authentication/email-password

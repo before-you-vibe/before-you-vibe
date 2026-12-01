@@ -1,0 +1,6 @@
+# Copy into an app with an implemented readiness endpoint and a working start command.
+[deploy]
+healthcheckPath = "/health"
+healthcheckTimeout = 60
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3

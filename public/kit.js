@@ -1,5 +1,5 @@
 import { VERSION, visible } from "./catalog.js";
-import { library } from "./skills.js";
+import { skillFiles } from "./starter.js";
 
 export const handoff =
   "Read PRODUCT_SPEC.md. Summarize the first workflow and its open decisions. Read the linked skills and VERIFICATION.md. Implement one unblocked workflow in the existing project. Run its checks, record the observations by ID, and ask me before changing the expected behavior.";
@@ -13,9 +13,13 @@ const check = (start, action, expected) => ({ start, action, expected });
 export function buildKit(input) {
   const fields = visible(input);
   const a = Object.fromEntries(fields.map((q) => [q.key, value(input, q.key)]));
+  const unresolved = (key) => {
+    const q = fields.find((f) => f.key === key);
+    return !a[key] || (q?.options && !q.options.includes(a[key]));
+  };
   const rows = [];
   function add(id, title, keys, skill, checks, choice) {
-    const missing = keys.filter((k) => !a[k]);
+    const missing = keys.filter(unresolved);
     rows.push({ id, title, keys, skill, checks, choice, missing });
   }
   add(
@@ -157,19 +161,25 @@ export function buildKit(input) {
       ),
     ],
   );
-  add("21", "Operating limits", ["distribution", "markets", "budget"], null, [
-    check(
-      "The owner has the current provider terms and expected usage.",
-      "Compare the first release with the stated budget, regions and recovery limits.",
-      "The owner records a decision and a response to reaching the limit.",
-    ),
-  ]);
+  add(
+    "21",
+    "Operating limits",
+    ["distribution", "markets", "budget"],
+    "hosting",
+    [
+      check(
+        "The owner has the current provider terms and expected usage.",
+        "Compare the first release with the stated budget, regions and recovery limits.",
+        "The owner records a decision and a response to reaching the limit.",
+      ),
+    ],
+  );
   if (a.distribution === "Paid service")
     add(
       "22",
       "Commercial release and payments",
       ["distribution"],
-      null,
+      "payments",
       [
         check(
           "An owner considering charging the first customer.",
@@ -177,7 +187,7 @@ export function buildKit(input) {
           "A named reviewer records decisions and outstanding implementation work before accepting payment.",
         ),
       ],
-      "coverage",
+      "proposed",
     );
   if (a.stack === "Keep an existing stack")
     add("30", "Preserve the existing stack", ["existing"], null, [
@@ -208,7 +218,46 @@ export function buildKit(input) {
       "proposed",
     );
 
-  const open = fields.filter((q) => !a[q.key]);
+  add(
+    "04",
+    "Workflow exception",
+    ["exception", "expectedRecovery"],
+    "workflow",
+    [
+      check(
+        "The first workflow is in progress.",
+        a.exception,
+        a.expectedRecovery,
+      ),
+    ],
+  );
+  add("23", "Web security boundary", ["access", "signin"], "security", [
+    check(
+      "A signed-out visitor and an ordinary account.",
+      "Use the private entry point and an administrative action.",
+      "Server handlers enforce each identity’s access; logs contain no session secrets.",
+    ),
+  ]);
+  if (
+    a.relational === "Yes" &&
+    ["One shared group", "Several client workspaces"].includes(a.access) &&
+    a.stack === "Starting fresh"
+  )
+    add(
+      "32",
+      "Proposed tenant table policies",
+      ["access", "relational"],
+      "rls",
+      [
+        check(
+          "A disposable PostgreSQL database with the published fixture.",
+          "Run reference/verify-isolation.sql after reference/schema.sql.",
+          "Reader writes are denied; revoking Acme leaves Birch readable.",
+        ),
+      ],
+      "proposed",
+    );
+  const open = fields.filter((q) => unresolved(q.key));
   const lines = rows.map(
     (r) =>
       "### REQ-" +
@@ -234,9 +283,6 @@ export function buildKit(input) {
       (r.skill
         ? "Guidance: skills/" + r.skill + "/SKILL.md"
         : "Coverage: owner review and criteria only.") +
-      (r.choice === "coverage"
-        ? " Payment implementation is outside this catalog."
-        : "") +
       (r.id === "31"
         ? " Neon offers separate free projects for low-usage experiments. Check current region, pricing and limits with the owner. https://neon.com/pricing"
         : ""),
@@ -268,27 +314,7 @@ export function buildKit(input) {
         "All applicable interview questions have an answer. Review proposed choices before implementation.") +
       "\n\n## Implementation order\n\nResolve inputs blocking the first workflow. Implement REQ-01 inside the approved access and data boundaries. Rehearse its checks, then expand to exceptions and release reviews.\n",
   };
-  for (const key of new Set(rows.map((r) => r.skill).filter(Boolean))) {
-    const [title, ...details] = library[key],
-      source = details.pop();
-    const ids = rows.filter((r) => r.skill === key).map((r) => "REQ-" + r.id);
-    files["skills/" + key + "/SKILL.md"] =
-      "---\nname: " +
-      key +
-      "\ndescription: " +
-      title +
-      " for a Before You Vibe project.\n---\n\n# " +
-      title +
-      "\n\n" +
-      stamp +
-      "\n\nApply to " +
-      ids.join(", ") +
-      ". Read their owner inputs, approved constraints, and the matching checks in VERIFICATION.md. Resolve missing inputs before dependent work.\n\n" +
-      details.map((d, i) => i + 1 + ". " + d).join("\n") +
-      "\n\nReference: " +
-      source +
-      "\nCatalog review: 2026-12-01. Confirm upstream guidance for the selected runtime.\n";
-  }
+  Object.assign(files, skillFiles(rows));
   const checks = rows.flatMap((r) =>
     r.checks.map(
       (c, i) =>

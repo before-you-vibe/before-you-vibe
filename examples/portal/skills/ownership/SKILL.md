@@ -1,17 +1,27 @@
 ---
 name: ownership
-description: Keep workspace access separate for a Before You Vibe project.
+description: "Use when customers or teams share one application with isolated records."
 ---
 
-# Keep workspace access separate
+# Multi-tenant membership & revocation
 
-Catalog 0.1.0 · Brief revision 0ac9cd08
+Use when customers or teams share one application with isolated records.
 
-Apply to REQ-07. Read their owner inputs, approved constraints, and the matching checks in VERIFICATION.md. Resolve missing inputs before dependent work.
+Linked requirements: REQ-07.
 
-1. Map each record to its owner and each actor to a current membership. Distinguish the active workspace from the signed-in account.
-2. Apply the owner-approved access rule in the trusted data layer on reads, writes, downloads and cached responses. Use ordinary product actions to remove a test member.
-3. Repeat the linked scenarios in the same session. Record what happened to each workspace separately.
+## Prepare
 
-Reference: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
-Catalog review: 2026-12-01. Confirm upstream guidance for the selected runtime.
+Model membership as a relation between verified subject and workspace, with a role. Make each private resource belong to exactly one workspace. Derive identity from the server session; treat a workspace URL as a requested scope. Use a unique membership key. Scope invitations, lists, downloads, search and background jobs to that workspace.
+
+## Implement
+
+On every protected operation check the current membership and capability. A verified workspace administrator may revoke one membership through a dedicated management path. Avoid storing an authoritative list of memberships in long-lived sessions. Purge or partition affected caches on removal.
+
+## Verify
+
+Create Alex in Acme and Birch. Open both. Remove Alex from Acme, then open the same Acme URL in Alex’s existing session. Require a denial with no contents; also reopen Birch and require normal access. Record separate observations.
+
+## Official references
+
+- https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+- https://www.postgresql.org/docs/current/ddl-rowsecurity.html

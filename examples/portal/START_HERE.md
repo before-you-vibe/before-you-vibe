@@ -1,0 +1,33 @@
+# Before You Vibe starter kit
+
+Catalog 0.2.0 · Guided edition
+
+## Give this to your agent
+
+Open the extracted folder in your coding agent. Paste this prompt:
+
+> Read START_HERE.md, PRODUCT_SPEC.md and VERIFICATION.md. Identify the first user action and the affected tables. Use the relevant skills for that action. Summarize the stack and unresolved choices before implementation. Build one slice and record the observed results.
+
+## Reference stack
+
+For a fresh small web app, consider Next.js with TypeScript, Neon Postgres, Drizzle migrations, Better Auth, next-intl and Railway. Keep an existing stack when specified. A personal app can skip workspace management. Use Stripe Checkout only when taking payments.
+
+## Technical library
+
+- [First workflow & scope](skills/workflow/SKILL.md) — REQ-01, REQ-04
+- [Neon Postgres & connection setup](reference/skills/neon/SKILL.md) — optional reference
+- [Relational schema & migrations](skills/records/SKILL.md) — REQ-10
+- [Authentication & account recovery](skills/identity/SKILL.md) — REQ-02, REQ-03
+- [Web application security](skills/security/SKILL.md) — REQ-23
+- [Multi-tenant membership & revocation](skills/ownership/SKILL.md) — REQ-07
+- [PostgreSQL row-level security](skills/rls/SKILL.md) — REQ-32
+- [Deploy & roll back on Railway](skills/hosting/SKILL.md) — REQ-21
+- [Internationalization & accessibility](skills/experience/SKILL.md) — REQ-20
+- [Private file storage & delivery](skills/files/SKILL.md) — REQ-13
+- [Backups, retries & restore](skills/recovery/SKILL.md) — REQ-12
+- [Personal data, export & deletion](skills/privacy/SKILL.md) — REQ-11
+- [Hosted checkout & order reconciliation](reference/skills/payments/SKILL.md) — optional reference
+
+## First hands-on exercise
+
+Use a fresh disposable PostgreSQL database. Read the rls skill, run reference/schema.sql and then reference/verify-isolation.sql with psql and ON_ERROR_STOP. Adapt reference/read-document.mjs at the trusted server boundary. reference/railway.toml provides the matching readiness configuration. Resolve all paths from the extracted kit root.

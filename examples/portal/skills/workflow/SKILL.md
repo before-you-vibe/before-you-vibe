@@ -1,17 +1,26 @@
 ---
 name: workflow
-description: Build the first workflow for a Before You Vibe project.
+description: "Use when turning an owner’s idea into the first vertical slice."
 ---
 
-# Build the first workflow
+# First workflow & scope
 
-Catalog 0.1.0 · Brief revision 0ac9cd08
+Use when turning an owner’s idea into the first vertical slice.
 
-Apply to REQ-01. Read their owner inputs, approved constraints, and the matching checks in VERIFICATION.md. Resolve missing inputs before dependent work.
+Linked requirements: REQ-01, REQ-04.
 
-1. Start at the user-facing entry point. Trace the smallest sequence from the stated action to its visible result.
-2. Use a fictional fixture that reflects the intended audience. Implement the happy path first and repeat it after reload if the product keeps records.
-3. Show the owner the result and record what they saw. Defer features listed outside this release.
+## Prepare
 
-Reference: https://www.w3.org/WAI/test-evaluate/involving-users/
-Catalog review: 2026-12-01. Confirm upstream guidance for the selected runtime.
+Write one example with a named actor, input, visible outcome and one exception. For a booking, the observable outcome is a confirmed slot with a reference the visitor can reopen. Agree which actions wait until the second release.
+
+## Implement
+
+Map the example to one page, one server operation and the smallest durable record. Keep the acceptance criterion beside the work item. On retry, reuse an operation key where repeating the action would create a second record.
+
+## Verify
+
+Run the complete task from the public entry point with a fictional user. Refresh or start a second session and compare the visible result with the agreed outcome.
+
+## Official references
+
+- https://www.w3.org/WAI/test-evaluate/involving-users/

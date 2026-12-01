@@ -1,17 +1,27 @@
 ---
 name: experience
-description: Check the interface in context for a Before You Vibe project.
+description: "Use for language selection, localized routes, number/date formatting and accessible core tasks."
 ---
 
-# Check the interface in context
+# Internationalization & accessibility
 
-Catalog 0.1.0 · Brief revision 0ac9cd08
+Use for language selection, localized routes, number/date formatting and accessible core tasks.
 
-Apply to REQ-20. Read their owner inputs, approved constraints, and the matching checks in VERIFICATION.md. Resolve missing inputs before dependent work.
+Linked requirements: REQ-20.
 
-1. List the named languages and the primary task. Move interface strings into the localization layer when multiple languages are required.
-2. Use locale-aware formatting and meaningful accessible names. Keep all primary actions operable by keyboard and at narrow widths.
-3. Repeat the task in each requested locale. Check visible focus, errors, meaningful labels, and that long translations fit.
+## Prepare
 
-Reference: https://www.w3.org/WAI/test-evaluate/easy-checks/
-Catalog review: 2026-12-01. Confirm upstream guidance for the selected runtime.
+On Next.js App Router use next-intl. Define supported locales and a default, create messages/en.json and a catalog for each supported locale, configure request locale loading, and wrap the appropriate subtree with NextIntlClientProvider. Use keys such as booking.confirmed and ICU plural messages. Set the page lang attribute from the selected locale.
+
+## Implement
+
+Route or persist an explicit language choice and preserve it after sign-in and reload. Use Intl.DateTimeFormat(locale, { timeZone }) and Intl.NumberFormat(locale, {style: 'currency', currency}) with stored instants and currency codes. Keep stable API values separate from translated text.
+
+## Verify
+
+Switch between English and Italian on the same record. Verify the amount, date, plural form, fallback for unsupported locales and a long translation. Complete the workflow at a phone width using only the keyboard, with visible focus and understandable errors.
+
+## Official references
+
+- https://next-intl.dev/docs/getting-started/app-router
+- https://www.w3.org/WAI/test-evaluate/easy-checks/

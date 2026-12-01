@@ -1,4 +1,4 @@
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
 export const stages = [
   "The idea",
   "People & access",
@@ -83,6 +83,16 @@ export const questions = [
     ),
   ],
   [
+    field(
+      "exception",
+      "What could interrupt the first workflow?",
+      "Choose a realistic edge case to rehearse.",
+    ),
+    field(
+      "expectedRecovery",
+      "What should the user see in that case?",
+      "Describe the outcome the owner can verify.",
+    ),
     field(
       "store",
       "Does your app keep records between visits?",
@@ -174,6 +184,9 @@ export const active = (a, i) =>
 export const visible = (a) => stages.flatMap((_, i) => active(a, i));
 export const samples = {
   portal: {
+    exception: "A company removes a consultant with an open document.",
+    expectedRecovery:
+      "Deny the next request for that company and preserve other active memberships.",
     idea: "A document portal for independent consultants.",
     audience: "Consultants serving several companies.",
     workflow: "Open a document belonging to the selected company.",
@@ -201,6 +214,8 @@ export const samples = {
     relational: "Yes",
   },
   tracker: {
+    exception: "The reader submits the same entry twice.",
+    expectedRecovery: "Store one entry and show the saved title.",
     idea: "A private reading log.",
     audience: "One reader tracking books at home.",
     workflow: "Add a book with a title and reading date.",

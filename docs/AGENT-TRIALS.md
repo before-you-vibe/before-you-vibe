@@ -16,6 +16,6 @@ Both preserved the change after opening the same database from a fresh applicati
 
 The public alpha release includes `byv-agent-trials.zip` with the two local prototypes, their instructions and replay logs. After extraction, run `python3 check_workflow.py` in `trial-a` and `python3 verify_access.py` in `trial-b`. The replay programs use temporary databases and the Python standard library. These prototypes serve as evidence for this single brief.
 
-[Download the release assets](https://github.com/before-you-vibe/before-you-vibe/releases/tag/v0.1.0-alpha.1) · [Read the original fixed expectations](../examples/portal/VERIFICATION.md)
+[Download the release assets](https://github.com/before-you-vibe/before-you-vibe/releases/tag/v0.1.0-alpha.1) · [Read the original fixed expectations](https://github.com/before-you-vibe/before-you-vibe/blob/v0.1.0-alpha.1/examples/portal/VERIFICATION.md)
 
 Two runs under the same agent family and runtime provide evidence for these three behaviors. Beginners' ability to complete the interview unaided and the usefulness of the guide on a real project still need observations from people.
