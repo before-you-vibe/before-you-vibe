@@ -193,6 +193,19 @@ for (const [
     });
   presets[key] = { title, summary, answers };
 }
+// Familiar products illustrate each workflow while the kit stays vendor-independent.
+export const appExamples = {
+  portal: "In a client portal like SuiteDash or Moxo, a customer signs in to see the files and messages their service provider has shared with them.",
+  tracker: "Readers use Goodreads and The StoryGraph to keep a list of books, mark what they have finished and look back at their reading history.",
+  crm: "A sales team uses Salesforce or HubSpot to remember who it spoke to, when to follow up and which deals it has won.",
+  booking: "With Calendly or Acuity Scheduling, a customer picks a free time and receives a booking confirmation.",
+  shop: "In a store built with Shopify or BigCommerce, a shopper chooses a product, pays at checkout and receives an order confirmation.",
+  projects: "On a Trello or Asana board, teammates assign a task and move it from To do to Done so everyone can see its progress.",
+  courses: "In a school built with Teachable or Thinkific, a learner opens a course, finishes a lesson and comes back where they left off.",
+  community: "On Circle or Mighty Networks, members start discussions, reply to one another and ask moderators for help.",
+  inventory: "A stockroom uses Sortly or Zoho Inventory to record deliveries, count items on hand and see when supplies are running low.",
+  helpdesk: "With Zendesk or Freshdesk, a customer’s question becomes a ticket that a support agent can claim, answer and close.",
+};
 export const startingPoints = {
   ...samples,
   ...Object.fromEntries(

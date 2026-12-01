@@ -5,7 +5,7 @@ import {
   localTools,
 } from "../public/accounts.js";
 import { readFile } from "node:fs/promises";
-import { presets } from "../public/presets.js";
+import { appExamples, presets } from "../public/presets.js";
 import { worlds } from "../public/worlds.js";
 
 const templates = {};
@@ -26,7 +26,7 @@ function appCards(base) {
   return Object.entries(presets)
     .map(
       ([id, kit]) => `<article class="kit-card">
-    <h3>${escape(kit.title)}</h3><p>${escape(kit.summary)}</p>
+    <div class="app-type-row"><h3>${escape(kit.title)}</h3><app-example data-title="${escape(kit.title)}">${escape(appExamples[id])}</app-example></div><p>${escape(kit.summary)}</p>
     <div class="kit-links"><a class="download" download href="/downloads/${id}.zip" aria-label="Download ZIP for ${escape(kit.title)}">Download ZIP</a>
     <a href="${base}/guide?sample=${id}&amp;start=1" aria-label="Customize ${escape(kit.title)}">Customize</a></div>
   </article>`,

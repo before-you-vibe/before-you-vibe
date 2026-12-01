@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { buildKit } from "../public/kit.js";
 import { fullStarter } from "../public/starter.js";
-import { presets } from "../public/presets.js";
+import { appExamples, presets } from "../public/presets.js";
 import { visible } from "../public/catalog.js";
 import { signature } from "../public/decisions.js";
 import { createReview, readReview } from "../src/exchange.js";
@@ -23,6 +23,12 @@ test("the ten recipes have a distinct practice, the full license and a lesson fo
   }
   assert.equal(practices.size, 10);
   for (const q of questions.flat()) assert.ok(explanations[q.key], q.key);
+});
+
+test("every app type has a distinct real-world example for the catalog and guide", () => {
+  assert.deepEqual(Object.keys(appExamples).sort(), Object.keys(presets).sort());
+  assert.equal(new Set(Object.values(appExamples)).size, Object.keys(presets).length);
+  assert.match(appExamples.crm, /Salesforce.*HubSpot/);
 });
 
 test("confirmation is attached to the exact value and note, and proposals require owner review", () => {

@@ -2,7 +2,8 @@ import { decision, signature } from "./decisions.js";
 import { explanations, recipeFor, technologyNotes } from "./teaching.js";
 import { multiState } from "./multiple.js";
 import { stages, active } from "./catalog.js";
-import { presets, startingPoints as samples } from "./presets.js";
+import "./app-example.js";
+import { appExamples, presets, startingPoints as samples } from "./presets.js";
 import {
   cleanAnswers,
   visibleAnswers,
@@ -41,6 +42,7 @@ try {
 } catch {}
 depth.value =
   (params.get("detail") || storedDepth) === "detailed" ? "detailed" : "concise";
+const depthLabel = depth.closest("label");
 depth.onchange = () => {
   try {
     sessionStorage.setItem("byv.detail", depth.value);
@@ -48,7 +50,7 @@ depth.onchange = () => {
   const url = new URL(location.href);
   url.searchParams.set("detail", depth.value);
   history.replaceState(null, "", url);
-  render();
+  updateExplanation();
 };
 const sample = params.get("sample");
 const externalKey = new URLSearchParams(location.hash.slice(1)).get("review");
@@ -188,11 +190,21 @@ function field(q, choices) {
     input.checked = text ? selected === text : !selected && Boolean(ownText);
     input.addEventListener("change", () => {
       storeAnswer();
+      if (q.key === "idea") updateExplanation();
       if (!text) editor.focus();
     });
     radios.push(input);
     item.append(input, el("span", text || "Use my own answer"));
-    group.append(item);
+    const example = q.key === "idea" && Object.entries(presets).find(([, entry]) => entry.title === text);
+    if (example) {
+      const row = el("div", undefined, "app-type-row");
+      const info = el("app-example", appExamples[example[0]]);
+      info.dataset.title = text;
+      row.append(item, info);
+      group.append(row);
+    } else {
+      group.append(item);
+    }
   }
   editor.addEventListener("input", () => {
     if (!radios.some((r) => r.checked)) radios.at(-1).checked = true;
@@ -375,6 +387,33 @@ function review() {
     el("pre", handoff),
   );
 }
+function updateExplanation() {
+  const region = document.querySelector("#explanation");
+  if (!region) return;
+  region.replaceChildren();
+  if (depth.value !== "detailed") return;
+  const panel = el("aside", undefined, "learning-note");
+  panel.append(el("h2", "Why this matters"));
+  if (cursor === reviewKey) {
+    panel.append(el("p", "Open the decision log to see what you confirmed and what still needs an answer. Preview VERIFICATION.md, pick one check and ask your agent to show you the result before inviting real users."));
+  } else {
+    const { q, room } = sequence(answers).find((step) => step.q.key === cursor);
+    panel.append(el("p", explanations[q.key]));
+    const lesson = recipeFor(answers);
+    if (lesson)
+      panel.append(
+        el("strong", lesson[0]),
+        el("p", lesson[room === 4 ? 4 : room === 2 ? 2 : 1]),
+        el("p", "Try it: " + lesson[3]),
+      );
+    const technology = el("details");
+    technology.append(el("summary", "Technology choices and trade-offs"));
+    for (const [name, body] of technologyNotes)
+      technology.append(el("h3", name), el("p", body));
+    panel.append(technology);
+  }
+  region.append(panel);
+}
 function render() {
   const path = sequence(answers),
     index = path.findIndex((s) => s.q.key === cursor);
@@ -418,9 +457,12 @@ function render() {
   );
   title.id = "stage-title";
   title.tabIndex = -1;
-  content.append(tag, progress, title);
+  const explanation = el("div");
+  explanation.id = "explanation";
+  content.append(tag, progress, title, depthLabel, explanation);
   layout.append(scene, content);
   screen.append(layout);
+  updateExplanation();
   if (isReview) {
     review();
     screen.append(button("Back to last question", () => go(path.at(-1).q.key)));
@@ -433,23 +475,6 @@ function render() {
     el("p", advice.tip, "question-tip"),
     multi ? multi.group : field(q, advice.choices),
   );
-  if (depth.value === "detailed") {
-    const lesson = recipeFor(answers);
-    const panel = el("aside", undefined, "learning-note");
-    panel.append(el("h2", "Why this matters"), el("p", explanations[q.key]));
-    if (lesson)
-      panel.append(
-        el("strong", lesson[0]),
-        el("p", lesson[room === 4 ? 4 : room === 2 ? 2 : 1]),
-        el("p", "Try it: " + lesson[3]),
-      );
-    const technology = el("details");
-    technology.append(el("summary", "Technology choices and trade-offs"));
-    for (const [name, body] of technologyNotes)
-      technology.append(el("h3", name), el("p", body));
-    panel.append(technology);
-    content.append(panel);
-  }
   const current = el(
     "p",
     "Decision: " + decision(q, answers),

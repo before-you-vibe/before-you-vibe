@@ -47,3 +47,49 @@
 .learning-note {margin:1rem 0;padding:1rem;border:1px solid var(--line);border-radius:.5rem}
 .learning-note h2 {font-size:1.25rem}
 .decision-status {color:var(--muted);font-weight:650}
+
+.app-type-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  width: 100%;
+}
+.app-type-row > :first-child { flex: 1; }
+.app-type-row > .answer-option { align-self: stretch; }
+app-example button {
+  display: grid;
+  place-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: help;
+  font: bold 1rem Georgia, serif;
+}
+app-example button > span {
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  place-self: center;
+}
+.example-tip {
+  position: absolute;
+  z-index: 3;
+  inset-inline: 0;
+  top: 100%;
+  padding: .75rem 1rem;
+  border: 1px solid #9daea0;
+  border-radius: .5rem;
+  background: #fffaf0;
+  color: #243a30;
+  box-shadow: 0 3px 10px #15261e33;
+  font-size: 1rem;
+  line-height: 1.45;
+}
