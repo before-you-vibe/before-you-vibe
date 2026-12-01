@@ -17,3 +17,11 @@ Checks performed on 1 December 2026, using the public Railway website and fictio
 [Desktop view](media/landing-desktop.png) · [Mobile view](media/landing-mobile.png) · [CI runs](https://github.com/before-you-vibe/before-you-vibe/actions)
 
 The checks above exercise the guide and its outputs. Implementation-trial and participant observations are recorded separately. The public release is an alpha.
+
+## Signal Shelter · catalog 0.2.0
+
+Chrome downloaded eight archives from the landing, one complete library and seven filled-in briefs. Each archive contained 13 skills and four technical reference files. The full library download also worked with JavaScript disabled. Browser checks covered room navigation, crew examples, suggested and custom responses, draft restoration, previews and a 375 CSS-pixel viewport. The local automated accessibility check found no WCAG 2 A/AA or 2.1 AA rule violations in the three tested screens.
+
+The PostgreSQL rehearsal ran on PostgreSQL 17.11 in a private temporary cluster. A non-superuser migration owner applied the published schema, then switched to the runtime role for the fictional read/write checks. Reader updates and deletes affected zero rows, reader insertion was denied, editor writes succeeded, and Acme revocation preserved Birch access. The script rolled back its fixtures. Hosted auth, payment, backup and billing behavior must be verified in each adopting application.
+
+[Illustrated room map](media/signal-shelter.png)
