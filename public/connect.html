@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Connect your AI · Before You Vibe</title>
+    <link rel="icon" href="/assets/byv.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/shelter.css" />
+  </head>
+  <body>
+    <header class="bar wrap">
+      <a class="brand" href="/"
+        ><img
+          src="/assets/byv-badge.webp"
+          width="78"
+          height="36"
+          alt=""
+        />Before You Vibe</a
+      >
+      <nav><a href="/guide?start=1">Guided planner</a></nav>
+    </header>
+    <main class="wrap connect-page">
+      <section id="share-panel" hidden>
+        <h1>Share a draft with your AI</h1>
+        <p>
+          Continue only if you opened this link from your own AI conversation.
+          Review the exact answers below. Approving sends this snapshot to BYV
+          for the requesting client to collect once. Links expire after ten
+          minutes.
+        </p>
+        <div id="preview-draft"></div>
+        <p id="share-status" role="status"></p>
+      </section>
+      <section id="setup">
+        <h1>Connect your own AI to BYV.</h1>
+        <p>
+          Connect once in a client that supports remote MCP. Your model can
+          interview you, read the relevant skills, and return a link to review
+          and download your kit.
+        </p>
+        <h2>Choose your client</h2>
+        <p>
+          <a
+            class="primary"
+            href="cursor://anysphere.cursor-deeplink/mcp/install?name=before-you-vibe&amp;config=eyJ1cmwiOiJodHRwczovL2JlZm9yZS15b3UtdmliZS1wcm9kdWN0aW9uLnVwLnJhaWx3YXkuYXBwL21jcCJ9"
+            >Add BYV to Cursor</a
+          >
+        </p>
+        <p>
+          Cursor opens its native installation screen so you can review the
+          server and confirm.
+        </p>
+        <details open>
+          <summary>ChatGPT</summary>
+          <p>
+            In a workspace that enables custom MCP servers, create a custom
+            connection named Before You Vibe using the endpoint below. Choose no
+            authentication. If connection creation is restricted, a workspace
+            administrator can enable it.
+          </p>
+          <a
+            href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt"
+            >OpenAI’s connection instructions</a
+          >
+        </details>
+        <details>
+          <summary>Claude</summary>
+          <p>
+            In the connectors settings, add a custom connector with the endpoint
+            below. Give it the name Before You Vibe and enable its tools in your
+            conversation.
+          </p>
+          <a
+            href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
+            >Anthropic’s connector instructions</a
+          >
+        </details>
+        <details>
+          <summary>Codex CLI</summary>
+          <p>
+            Run this once in your terminal, then open a session that has the
+            connector enabled.
+          </p>
+          <pre>
+codex mcp add before-you-vibe --url https://before-you-vibe-production.up.railway.app/mcp</pre>
+        </details>
+        <h2>Connection details</h2>
+        <p>Remote MCP endpoint · Streamable HTTP</p>
+        <pre>https://before-you-vibe-production.up.railway.app/mcp</pre>
+        <h2>Use it in a conversation</h2>
+        <p>
+          Ask your agent to plan a booking app with Before You Vibe. It can call
+          the planner for the next decision and the skill library for
+          implementation guidance. When you are ready, ask it to open your plan
+          in BYV.
+        </p>
+        <p>
+          Already started on the website? Leave your guide open and ask your
+          connected AI to request your BYV draft. Open its approval link in the
+          same browser, select the draft and review the answers. Temporary
+          handoffs expire after ten minutes or a service restart.
+        </p>
+      </section>
+    </main>
+    <script type="module" src="/connect.js"></script>
+  </body>
+</html>

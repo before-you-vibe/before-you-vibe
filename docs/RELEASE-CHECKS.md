@@ -25,3 +25,9 @@ Chrome downloaded eight archives from the landing, one complete library and seve
 The PostgreSQL rehearsal ran on PostgreSQL 17.11 in a private temporary cluster. A non-superuser migration owner applied the published schema, then switched to the runtime role for the fictional read/write checks. Reader updates and deletes affected zero rows, reader insertion was denied, editor writes succeeded, and Acme revocation preserved Birch access. The script rolled back its fixtures. Hosted auth, payment, backup and billing behavior must be verified in each adopting application.
 
 [Illustrated room map](media/signal-shelter.png)
+
+## Sequential planner and remote MCP · application 0.3.0
+
+The automated suite passed nine tests, including discovery and tool calls with the official MCP SDK client. A separate Chrome rehearsal started a booking brief, shared the current question and visible answers from an open tab after approval, opened an agent proposal in a separate review, and downloaded the kit. The same rehearsal completed a preset interview and checked the landing and interview at 375 CSS pixels. Account-specific setup in ChatGPT, Claude and Cursor requires separate client verification.
+
+[Guided question on desktop](media/guided-planner.png)

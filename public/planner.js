@@ -1,0 +1,90 @@
+import { active, stages, questions } from "./catalog.js";
+import { presets } from "./presets.js";
+import { suggestions } from "./shelter.js";
+
+export function sequence(answers) {
+  return stages.flatMap((_, room) =>
+    active(answers, room).map((q) => ({ q, room })),
+  );
+}
+export const reviewKey = "review";
+export function restoreCursor(saved, answers) {
+  const steps = sequence(answers);
+  if (
+    saved?.cursor === reviewKey ||
+    steps.some(({ q }) => q.key === saved?.cursor)
+  )
+    return saved.cursor;
+  if (saved?.step === stages.length) return reviewKey;
+  return steps.find((s) => s.room === saved?.step)?.q.key || steps[0].q.key;
+}
+export function cleanAnswers(source = {}) {
+  const result = {};
+  for (const q of questions.flat()) {
+    if (typeof source?.[q.key] === "string")
+      result[q.key] = source[q.key].slice(0, 8000);
+    if (
+      typeof source?.notes?.[q.key] === "string" &&
+      source.notes[q.key].trim()
+    ) {
+      (result.notes ??= {})[q.key] = source.notes[q.key].slice(0, 8000);
+    }
+  }
+  return result;
+}
+export function visibleAnswers(source) {
+  const result = {};
+  for (const { q } of sequence(source)) {
+    if (source[q.key]?.trim()) result[q.key] = source[q.key];
+    if (source.notes?.[q.key]?.trim())
+      (result.notes ??= {})[q.key] = source.notes[q.key];
+  }
+  return result;
+}
+export function guidance(q, answers) {
+  if (q.key === "idea")
+    return {
+      choices: Object.values(presets).map((p) => p.title),
+      tip: "Pick the closest starting point. You can change every decision that follows.",
+    };
+  const options = q.options || suggestions[q.key] || [];
+  const pattern = Object.values(presets).find((p) =>
+    [p.title, p.answers.idea].includes(answers.idea),
+  );
+  let first = "",
+    tip = q.hint;
+  if (q.key === "expectedRecovery") {
+    const example = Object.values(presets).find(
+      (p) => p.answers.exception === answers.exception,
+    );
+    if (example) {
+      first = example.answers.expectedRecovery;
+      tip =
+        "This check follows the failure case you picked. Choose the outcome you actually want.";
+    }
+  }
+  if (
+    !first &&
+    pattern &&
+    ["audience", "workflow", "success", "later", "exception", "data"].includes(
+      q.key,
+    )
+  ) {
+    first = pattern.answers[q.key];
+    tip =
+      "Here is one starting point for a " +
+      pattern.title.toLowerCase() +
+      ". Choose it only if it fits your app.";
+  }
+  if (q.key === "roles" && answers.access === "Several client workspaces")
+    tip =
+      "A person can manage one client’s team and be a reader in another. Who grants each role?";
+  if (
+    q.key === "relational" &&
+    answers.stack === "Starting fresh" &&
+    answers.distribution === "Hobby project"
+  )
+    tip =
+      "If the app needs relationships, the kit will suggest Neon Postgres for your new hobby project.";
+  return { choices: [...new Set([first, ...options].filter(Boolean))], tip };
+}

@@ -1,3 +1,4 @@
+import { connector } from "./connector.js";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -36,14 +37,21 @@ const server = createServer(async (req, res) => {
     "Content-Security-Policy",
     "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
   );
-  if (!["GET", "HEAD"].includes(req.method)) {
-    res.writeHead(405, { Allow: "GET, HEAD" }).end();
-    return;
-  }
   try {
-    const path = decodeURIComponent(
-      new URL(req.url, "http://localhost").pathname,
-    );
+    const url = new URL(req.url, "http://localhost");
+    const path = decodeURIComponent(url.pathname);
+    if (["/mcp", "/api/share", "/api/review"].includes(path)) {
+      await connector(req, res, path);
+      return;
+    }
+    if (!["GET", "HEAD"].includes(req.method)) {
+      res.writeHead(405, { Allow: "GET, HEAD" }).end();
+      return;
+    }
+    if ((path === "/guide" || path === "/guide/") && !url.search) {
+      res.writeHead(302, { Location: "/", "Cache-Control": "no-cache" }).end();
+      return;
+    }
     const archive = /^\/downloads\/([a-z]+)\.zip$/.exec(path);
     if (
       archive &&

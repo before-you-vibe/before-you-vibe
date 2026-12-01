@@ -1,0 +1,135 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { connector } from "../src/connector.js";
+import { buildKit } from "../public/kit.js";
+import { restoreCursor, sequence, guidance } from "../public/planner.js";
+import { presets } from "../public/presets.js";
+
+test("guided recommendations, export notes and old draft positions use visible decisions", () => {
+  const a = {
+    idea: "Booking calendar",
+    store: "No",
+    notes: {
+      workflow: "Appointment times use local time.",
+      data: "HIDDEN NOTE",
+    },
+  };
+  const path = sequence(a),
+    workflow = path.find((s) => s.q.key === "workflow").q;
+  assert.equal(
+    guidance(workflow, a).choices[0],
+    presets.booking.answers.workflow,
+  );
+  assert.ok(!path.some((s) => s.q.key === "data"));
+  assert.equal(restoreCursor({ step: 1 }, a), "access");
+  assert.equal(restoreCursor({ cursor: "workflow" }, a), "workflow");
+  const kit = buildKit(a);
+  assert.match(
+    kit.files["PRODUCT_SPEC.md"],
+    /Appointment times use local time/,
+  );
+  assert.doesNotMatch(JSON.stringify(kit), /HIDDEN NOTE/);
+  assert.notEqual(kit.revision, buildKit({ ...a, notes: {} }).revision);
+});
+
+test("official MCP client can plan, retrieve a consented draft once, and propose a separate browser review", async () => {
+  const server = createServer((req, res) =>
+    connector(req, res, new URL(req.url, "http://localhost").pathname),
+  );
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const base = "http://127.0.0.1:" + server.address().port;
+  const client = new Client({ name: "byv-release-test", version: "1.0.0" });
+  const call = async (name, args = {}) => {
+    const result = await client.callTool({ name, arguments: args });
+    assert.ok(!result.isError, JSON.stringify(result));
+    return JSON.parse(result.content[0].text);
+  };
+  try {
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL(base + "/mcp")),
+    );
+    assert.equal((await client.listTools()).tools.length, 6);
+    assert.equal((await call("list_app_kits")).length, 7);
+    assert.equal(
+      (await call("plan_next_step", { answers: { idea: "Booking calendar" } }))
+        .next.key,
+      "audience",
+    );
+    const { approval_url, receipt } = await call("request_browser_draft");
+    assert.equal(
+      (await call("read_shared_draft", { receipt })).state,
+      "awaiting_user",
+    );
+    const key = new URLSearchParams(new URL(approval_url).hash.slice(1)).get(
+      "share",
+    );
+    assert.notEqual(key, receipt);
+    const post = (path, payload, origin) =>
+      fetch(base + path, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(origin ? { origin } : {}),
+        },
+        body: JSON.stringify(payload),
+      });
+    assert.equal(
+      (
+        await post(
+          "/api/share",
+          { key, answers: {} },
+          "https://unrelated.example",
+        )
+      ).status,
+      403,
+    );
+    const input = {
+      idea: "An appointment calendar",
+      store: "No",
+      data: "Hidden record",
+      notes: { idea: "Staff only" },
+    };
+    assert.equal(
+      (await post("/api/share", { key, answers: input })).status,
+      200,
+    );
+    assert.equal(
+      (await post("/api/share", { key, answers: input })).status,
+      400,
+    );
+    const shared = await call("read_shared_draft", { receipt });
+    assert.equal(shared.answers.idea, input.idea);
+    assert.equal(shared.answers.data, undefined);
+    assert.equal(
+      (
+        await client.callTool({
+          name: "read_shared_draft",
+          arguments: { receipt },
+        })
+      ).isError,
+      true,
+    );
+    const proposed = { ...shared.answers, workflow: "Book a slot" };
+    const file = await call("get_kit_file", {
+      answers: proposed,
+      path: "PRODUCT_SPEC.md",
+    });
+    assert.equal(file.body, buildKit(proposed).files["PRODUCT_SPEC.md"]);
+    const { review_url } = await call("open_plan_review", {
+      answers: proposed,
+    });
+    const reviewKey = new URLSearchParams(
+      new URL(review_url).hash.slice(1),
+    ).get("review");
+    const review = await (await post("/api/review", { key: reviewKey })).json();
+    assert.deepEqual(review.answers, proposed);
+  } finally {
+    await client.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+});

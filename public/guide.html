@@ -22,53 +22,35 @@
         ></a
       >
       <nav aria-label="Main">
-        <a href="/">Home</a
-        ><a href="https://github.com/before-you-vibe/before-you-vibe">GitHub</a>
+        <a href="/">Home</a><a href="/connect.html">Connect your AI</a>
       </nav>
     </header>
-    <main id="main" class="wrap guide">
-      <div class="guide-intro">
-        <h1>Create a plan for your AI coding agent.</h1>
-        <p>
-          Start with one thing a user should be able to do in your web app.
-          Choose a suggested answer or write your own. Before You Vibe turns
-          your answers into a plan, instructions for your coding agent and
-          checks you can use to see whether the app works.
-        </p>
-      </div>
+    <main id="main" class="wrap interview">
       <noscript
-        >The interview runs locally with JavaScript. Enable it to generate a
-        custom kit, or read the worked examples in the
-        <a
-          href="https://github.com/before-you-vibe/before-you-vibe/tree/main/examples"
-          >repository</a
+        >The guided planner uses JavaScript in your browser. You can also
+        <a href="/downloads/starter.zip" download
+          >download the complete starter kit</a
         >.</noscript
       >
-      <div class="shelter-map">
-        <img class="map-art" src="/assets/shelter.webp" width="1536" height="1024" alt="" />
-        <nav id="stage-list" aria-label="Shelter room map"></nav>
-      </div>
-      <div class="desk">
-        <aside>
-          <strong>Your field notes</strong>
-          <p>Jump between rooms using the map. Export a draft at any point.</p>
-          <a href="/downloads/starter.zip" download
-            >Download the full starter</a
-          >
-          <div class="local">
-            <label
-              ><input id="save" type="checkbox" /> Save on this device</label
-            >
-            <p>
-              Off by default. Enabling this stores your answers in this browser.
-            </p>
-            <button class="small" id="erase">Erase answers</button>
-          </div>
-        </aside>
-        <section class="paper" aria-labelledby="stage-title">
-          <div id="screen"></div>
-        </section>
-      </div>
+      <section id="screen" aria-labelledby="stage-title"></section>
+      <p class="model-help">
+        Want your own AI to help with these decisions?
+        <a href="/connect.html" target="_blank" rel="noopener"
+          >Connect your AI</a
+        >
+      </p>
+      <details class="draft-tools">
+        <summary>Draft options</summary>
+        <label
+          ><input id="save" type="checkbox" /> Save my answers on this
+          device</label
+        >
+        <p>
+          Saving is optional. You can download an unfinished brief at any time.
+        </p>
+        <button id="draft" class="small">Download draft</button>
+        <button id="erase" class="small">Erase answers</button>
+      </details>
       <p id="status" class="sr" role="status"></p>
     </main>
     <footer class="wrap footer">

@@ -13,6 +13,11 @@ const check = (start, action, expected) => ({ start, action, expected });
 export function buildKit(input) {
   const fields = visible(input);
   const a = Object.fromEntries(fields.map((q) => [q.key, value(input, q.key)]));
+  const detail = (key) =>
+    typeof input.notes?.[key] === "string" ? input.notes[key].trim() : "";
+  const ownerAnswer = (key) =>
+    quote(a[key] || "Open") +
+    (detail(key) ? "\n\nOwner detail\n" + quote(detail(key)) : "");
   const unresolved = (key) => {
     const q = fields.find((f) => f.key === key);
     return !a[key] || (q?.options && !q.options.includes(a[key]));
@@ -273,10 +278,7 @@ export function buildKit(input) {
       "\n\n" +
       r.keys
         .map(
-          (k) =>
-            fields.find((q) => q.key === k).title +
-            "\n" +
-            quote(a[k] || "Open"),
+          (k) => fields.find((q) => q.key === k).title + "\n" + ownerAnswer(k),
         )
         .join("\n\n") +
       "\n\n" +
@@ -288,11 +290,13 @@ export function buildKit(input) {
         : ""),
   );
   const context = fields
-    .map((q) => "### " + q.title + "\n" + quote(a[q.key] || "Open"))
+    .map((q) => "### " + q.title + "\n" + ownerAnswer(q.key))
     .join("\n\n");
   const snapshot = JSON.stringify([
     VERSION,
-    fields.map((q) => [q.key, a[q.key]]),
+    fields.map((q) =>
+      detail(q.key) ? [q.key, a[q.key], detail(q.key)] : [q.key, a[q.key]],
+    ),
   ]);
   let hash = 2166136261;
   for (const ch of new TextEncoder().encode(snapshot))
