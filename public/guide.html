@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#102423" />
+    <link rel="icon" href="/assets/byv.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <title>Field guide · Before You Vibe</title>
+    <meta
+      name="description"
+      content="Define your app and export a local agent handoff."
+    />
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to guide</a>
+    <header class="bar wrap">
+      <a class="brand" href="/"
+        ><img src="/assets/byv.svg" width="49" height="38" alt="" /><span
+          >Before You Vibe</span
+        ></a
+      >
+      <nav aria-label="Main">
+        <a href="/">Home</a
+        ><a href="https://github.com/before-you-vibe/before-you-vibe">GitHub</a>
+      </nav>
+    </header>
+    <main id="main" class="wrap guide">
+      <div class="guide-intro">
+        <p class="kicker">Expedition journal</p>
+        <h1>Your field guide.</h1>
+        <p>
+          Answer what you know. Leave anything uncertain open and revisit it in
+          your log.
+        </p>
+      </div>
+      <noscript
+        >The interview runs locally with JavaScript. Enable it to generate a
+        custom kit, or read the worked examples in the
+        <a
+          href="https://github.com/before-you-vibe/before-you-vibe/tree/main/examples"
+          >repository</a
+        >.</noscript
+      >
+      <div class="desk">
+        <aside>
+          <nav id="stage-list" aria-label="Guide stages"></nav>
+          <div class="local">
+            <label
+              ><input id="save" type="checkbox" /> Save on this device</label
+            >
+            <p>
+              Off by default. Enabling this stores your answers in this browser.
+            </p>
+            <button class="small" id="erase">Erase answers</button>
+          </div>
+        </aside>
+        <section class="paper" aria-labelledby="stage-title">
+          <div id="screen"></div>
+        </section>
+      </div>
+      <p id="status" class="sr" role="status"></p>
+    </main>
+    <footer class="wrap footer">
+      <span>Before You Vibe · Public alpha</span
+      ><a href="https://github.com/before-you-vibe/before-you-vibe/issues"
+        >Report a problem</a
+      >
+    </footer>
+    <script type="module" src="/guide.js"></script>
+  </body>
+</html>

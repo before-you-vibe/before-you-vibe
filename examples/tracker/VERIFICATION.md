@@ -1,0 +1,158 @@
+# Verification log
+
+Catalog 0.1.0 · Brief revision 323ef243
+
+Keep the original expected results. For each run record Passed, Failed, Blocked or Not run, the implementation revision and redacted evidence. Recheck affected scenarios after changing the brief.
+
+### V-01a · REQ-01
+
+Setup
+> A fictional first-time user from the stated audience.
+
+Action
+> Add a book with a title and reading date.
+
+Expected
+> The saved title and date appear after reopening the log.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Ready for implementation
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-02a · REQ-02
+
+Setup
+> Two independent test identities and a fixture owned by the first.
+
+Action
+> Open the fixture as each identity.
+
+Expected
+> Only the owner can read the fixture.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Ready for implementation
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-03a · REQ-03
+
+Setup
+> A new test profile with the stated identity method.
+
+Action
+> Rehearse the agreed sign-in and recovery behavior, or anonymous entry for a public task.
+
+Expected
+> Let the owner sign in and recover access using a verified email.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Ready for implementation
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-10a · REQ-10
+
+Setup
+> An empty test project.
+
+Action
+> Create a fictional record using the fields below and reopen it.
+
+Expected
+> The approved fields survive reload and belong to the expected owner.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Ready for implementation
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-11a · REQ-11
+
+Setup
+> A fictional record and the appointed reviewer.
+
+Action
+> Rehearse the approved export or deletion procedure and inspect retained copies.
+
+Expected
+> Only the reader can export and delete their entries. Keep entries until deleted.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Ready for implementation
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-12a · REQ-12
+
+Setup
+> A disposable test environment with an existing record.
+
+Action
+> Interrupt a save, recover, and retry once.
+
+Expected
+> Keep the typed title when a save fails and offer retry. Restore the latest available backup.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Ready for implementation
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-20a · REQ-20
+
+Setup
+> A narrow viewport and keyboard in each specified language.
+
+Action
+> Add a book using only the keyboard on a narrow screen.
+
+Expected
+> The stated task finishes, the result is understandable in the selected language, and focus remains visible.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Ready for implementation
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-21a · REQ-21
+
+Setup
+> The owner has the current provider terms and expected usage.
+
+Action
+> Compare the first release with the stated budget, regions and recovery limits.
+
+Expected
+> The owner records a decision and a response to reaching the limit.
+
+Method: Owner review
+Eligibility: Ready for implementation
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-31a · REQ-31
+
+Setup
+> An owner-approved Neon development project and a fictional fixture.
+
+Action
+> Save a related record and fetch it after a fresh connection.
+
+Expected
+> The related record survives and its owner is correct.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Awaiting owner approval
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:

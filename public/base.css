@@ -1,0 +1,52 @@
+:root {
+  color-scheme: dark;
+  --bg: #102423;
+  --ink: #fbf2d9;
+  --muted: #c1cdbd;
+  --amber: #f1b653;
+  --line: #3b524b;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: 1rem;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    1rem/1.55 "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+a,
+button {
+  color: inherit;
+}
+button {
+  font: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+a:hover,
+button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+:focus-visible {
+  outline: 3px solid #ffe2a2;
+  outline-offset: 3px;
+}
+p {
+  margin: 0.55rem 0 1rem;
+}
+code {
+  overflow-wrap: anywhere;
+}
+a {
+  overflow-wrap: anywhere;
+}

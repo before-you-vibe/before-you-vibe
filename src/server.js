@@ -1,0 +1,58 @@
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { extname, resolve, sep } from "node:path";
+
+const root = fileURLToPath(new URL("../public/", import.meta.url));
+const types = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".webp": "image/webp",
+  ".png": "image/png",
+  ".md": "text/plain; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+};
+const server = createServer(async (req, res) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader(
+    "Content-Security-Policy",
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+  );
+  if (!["GET", "HEAD"].includes(req.method)) {
+    res.writeHead(405, { Allow: "GET, HEAD" }).end();
+    return;
+  }
+  try {
+    const path = decodeURIComponent(
+      new URL(req.url, "http://localhost").pathname,
+    );
+    if (path === "/health") {
+      res.writeHead(200, { "Content-Type": "text/plain" }).end("ok");
+      return;
+    }
+    const relative =
+      { "/": "index.html", "/guide": "guide.html", "/guide/": "guide.html" }[
+        path
+      ] ?? path.slice(1);
+    const file = resolve(root, relative);
+    if (
+      !file.startsWith(resolve(root) + sep) ||
+      !Object.hasOwn(types, extname(file))
+    ) {
+      res.writeHead(404).end();
+      return;
+    }
+    const body = await readFile(file);
+    res.writeHead(200, {
+      "Content-Type": types[extname(file)],
+      "Cache-Control": "no-cache",
+    });
+    res.end(req.method === "HEAD" ? undefined : body);
+  } catch {
+    res.writeHead(404).end("Page not found");
+  }
+});
+server.listen(Number(process.env.PORT || 8080), "0.0.0.0");
