@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-world="{{world}}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,10 +7,12 @@
     <link rel="icon" href="/assets/byv.svg" />
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/shelter.css" />
+    <link rel="stylesheet" href="/world-nav.css" />
+    {{style}}
   </head>
   <body>
     <header class="bar wrap">
-      <a class="brand" href="/"
+      <a class="brand" href="{{base}}"
         ><img
           src="/assets/byv-badge.webp"
           width="78"
@@ -18,7 +20,7 @@
           alt=""
         />Before You Vibe</a
       >
-      <nav><a href="/guide?start=1">Guided planner</a></nav>
+      <nav aria-label="Main"><a href="{{base}}/guide?start=1">Guided planner</a><a href="/">Choose a world</a></nav>
     </header>
     <main class="wrap connect-page">
       <section id="share-panel" hidden>

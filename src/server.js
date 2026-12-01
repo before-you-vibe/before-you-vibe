@@ -1,3 +1,4 @@
+import { serveWorld } from "./world-pages.js";
 import { connector } from "./connector.js";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -48,10 +49,7 @@ const server = createServer(async (req, res) => {
       res.writeHead(405, { Allow: "GET, HEAD" }).end();
       return;
     }
-    if ((path === "/guide" || path === "/guide/") && !url.search) {
-      res.writeHead(302, { Location: "/", "Cache-Control": "no-cache" }).end();
-      return;
-    }
+    if (serveWorld(req, res, path, url.search)) return;
     const archive = /^\/downloads\/([a-z]+)\.zip$/.exec(path);
     if (
       archive &&
@@ -72,11 +70,7 @@ const server = createServer(async (req, res) => {
       res.writeHead(200, { "Content-Type": "text/plain" }).end("ok");
       return;
     }
-    const relative =
-      { "/": "index.html", "/guide": "guide.html", "/guide/": "guide.html" }[
-        path
-      ] ?? path.slice(1);
-    const file = resolve(root, relative);
+    const file = resolve(root, path.slice(1));
     if (
       !file.startsWith(resolve(root) + sep) ||
       !Object.hasOwn(types, extname(file))

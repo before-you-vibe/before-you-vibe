@@ -54,7 +54,10 @@ test("official MCP client can plan, retrieve a consented draft once, and propose
       new StreamableHTTPClientTransport(new URL(base + "/mcp")),
     );
     assert.equal((await client.listTools()).tools.length, 6);
-    assert.equal((await call("list_app_kits")).length, 7);
+    assert.deepEqual(
+      (await call("list_app_kits")).map((p) => p.id),
+      Object.keys(presets),
+    );
     assert.equal(
       (await call("plan_next_step", { answers: { idea: "Booking calendar" } }))
         .next.key,

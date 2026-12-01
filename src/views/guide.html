@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-world="{{world}}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -7,6 +7,8 @@
     <link rel="icon" href="/assets/byv.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/shelter.css" />
+    <link rel="stylesheet" href="/world-nav.css" />
+    {{style}}
     <title>Field guide · Before You Vibe</title>
     <meta
       name="description"
@@ -16,14 +18,14 @@
   <body>
     <a href="#main" class="skip">Skip to guide</a>
     <header class="bar wrap">
-      <a class="brand" href="/"
+      <a class="brand" href="{{base}}"
         ><img src="/assets/byv-badge.webp" width="78" height="36" alt="" /><span
           >Before You Vibe</span
         ></a
       >
       <nav aria-label="Main">
-        <a href="/">Home</a><a href="/connect.html">Connect your AI</a>
-      </nav>
+        <a href="{{base}}">Home</a><a href="{{base}}/connect">Connect your AI</a>
+      <a href="/">Choose a world</a></nav>
     </header>
     <main id="main" class="wrap interview">
       <noscript
@@ -35,7 +37,7 @@
       <section id="screen" aria-labelledby="stage-title"></section>
       <p class="model-help">
         Want your own AI to help with these decisions?
-        <a href="/connect.html" target="_blank" rel="noopener"
+        <a href="{{base}}/connect" target="_blank" rel="noopener"
           >Connect your AI</a
         >
       </p>

@@ -3,3 +3,17 @@
 Open an issue with a fictional example, the owner decision, and the behavior you expected. For a provider correction, link the upstream source and include the date you checked it.
 
 For a pull request, keep the English question, affected requirement and acceptance checks consistent. Add a focused regression test when a branch changes. Exercise both an applicable example and one where the question should disappear. Sign your own commits with `git commit -s` to certify the [Developer Certificate of Origin](https://developercertificate.org/). Keep personal data and credentials out of issues, examples and evidence.
+
+## Design a world
+
+Pick a mood and the metaphor that carries someone from the first question to a reviewed plan. Register a URL-safe ID in `public/worlds.js`, with the invitation, hero, landing copy, six guide settings in interview order, and an optional stylesheet. Add original or appropriately licensed illustrations to `public/assets/` and credit the artist and license. Each guide scene uses the registered filename prefix followed by `-0.webp` through `-5.webp`. A world reads the shared planner, app catalog and connector. Check the entrance, all stages, review, keyboard navigation and mobile layout.
+
+## Add an app kit
+
+Add a fictional product to `public/presets.js`. Define its first user and workflow, a visible success condition, permissions, a failure case and an expected recovery. Give it a stable lowercase ID. The portal cards, ZIP, interview suggestions and MCP catalog use the same entry. Open its preset, customize one answer and confirm that the downloaded verification log reflects it.
+
+## Improve a skill
+
+Edit the relevant entry in `public/playbooks.js` and any affected example in `public/recipes.js`. Link the official source behind a technical change and give a repeatable check with an observable result. Run the affected tests and refresh the worked examples if their exported files change.
+
+[Propose an idea in an issue](https://github.com/before-you-vibe/before-you-vibe/issues/new) or [open a pull request](https://github.com/before-you-vibe/before-you-vibe/compare).

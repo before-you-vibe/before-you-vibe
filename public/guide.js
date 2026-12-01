@@ -1,5 +1,5 @@
 import { stages, active } from "./catalog.js";
-import { startingPoints as samples } from "./presets.js";
+import { presets, startingPoints as samples } from "./presets.js";
 import {
   cleanAnswers,
   visibleAnswers,
@@ -8,7 +8,9 @@ import {
   guidance,
   reviewKey,
 } from "./planner.js";
-import { rooms } from "./shelter.js";
+import { worlds } from "./worlds.js";
+const worldId = document.documentElement.dataset.world;
+const world = worlds[worldId];
 import { buildKit, handoff } from "./kit.js";
 import { zip } from "./zip.js";
 
@@ -98,7 +100,7 @@ document.querySelector("#erase").addEventListener("click", () => {
 
   initialValues = {};
   original = buildKit(answers);
-  history.replaceState(null, "", "/guide?start=1");
+  history.replaceState(null, "", "/" + worldId + "/guide?start=1");
   go("idea");
 });
 function go(next) {
@@ -126,7 +128,17 @@ document.querySelector("#draft").addEventListener("click", download);
 function field(q, choices) {
   const group = el("fieldset", undefined, "answer-group");
   group.append(el("legend", "Choose an answer or write your own"));
-  const selected = choices.includes(answers[q.key]) ? answers[q.key] : "";
+  const initialAnswer = answers[q.key];
+  const preset =
+    q.key === "idea" &&
+    Object.values(presets).find(
+      (entry) => entry.answers.idea === initialAnswer,
+    );
+  const selected = preset
+    ? preset.title
+    : choices.includes(initialAnswer)
+      ? initialAnswer
+      : "";
   const ownText = selected
     ? answers.notes?.[q.key] || ""
     : answers[q.key] || "";
@@ -140,7 +152,8 @@ function field(q, choices) {
   const radios = [];
   function storeAnswer() {
     const pick = radios.find((r) => r.checked)?.value || "";
-    answers[q.key] = pick || editor.value;
+    answers[q.key] =
+      preset && pick === preset.title ? initialAnswer : pick || editor.value;
     answers.notes ??= {};
     if (pick && editor.value.trim()) answers.notes[q.key] = editor.value;
     else delete answers.notes[q.key];
@@ -276,22 +289,26 @@ function render() {
     index = path.findIndex((s) => s.q.key === cursor);
   const isReview = cursor === reviewKey,
     room = isReview ? stages.length : path[index].room;
-  const [name, person, role] = rooms[room];
+  const [name, person, role] = world.rooms[room];
   screen.replaceChildren();
   const layout = el("div", undefined, "question-layout"),
     scene = el("aside", undefined, "scene"),
     art = el("img");
-  art.src = "/assets/room-" + room + ".webp";
+  art.src = "/assets/" + world.roomArt + "-" + room + ".webp";
   art.alt = "";
   art.width = 456;
   art.height = 386;
-  const crew = el("img");
-  crew.src = "/assets/crew-" + room + ".webp";
-  crew.alt = "";
-  crew.className = "speaker";
   const caption = el("div", undefined, "scene-caption");
-  caption.append(crew, el("span", person + " · " + role));
+  if (world.portraitArt) {
+    const crew = el("img");
+    crew.src = "/assets/" + world.portraitArt + "-" + room + ".webp";
+    crew.alt = "";
+    crew.className = "speaker";
+    caption.append(crew);
+  }
+  caption.append(el("span", person + " · " + role));
   scene.append(art, caption);
+  scene.append(el("p", world.rooms[room][3], "crew-advice"));
   const content = el("div", undefined, "question-content");
   const tag = el(
     "p",

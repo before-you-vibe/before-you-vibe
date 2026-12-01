@@ -40,7 +40,7 @@ function buildServer() {
     "list_app_kits",
     {
       description:
-        "List seven starter kit names, summaries, preset identifiers and download links.",
+        "List the starter kit names, summaries, preset identifiers and download links.",
       inputSchema: {},
       annotations: read,
     },

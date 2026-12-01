@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { renderPage } from "../src/world-pages.js";
+import { worlds } from "../public/worlds.js";
 import { fullStarter } from "../public/starter.js";
 import { buildKit } from "../public/kit.js";
 import { presets } from "../public/presets.js";
@@ -8,16 +9,17 @@ import { questions } from "../public/catalog.js";
 import { suggestions, rooms } from "../public/shelter.js";
 import { playbooks } from "../public/playbooks.js";
 
-test("eight downloads are distinct, and the first action needs no interview", async () => {
-  const html = await readFile(
-    new URL("../public/index.html", import.meta.url),
-    "utf8",
-  );
-  assert.equal(Object.keys(presets).length, 7);
-  const links = [...html.matchAll(/href="\/downloads\/([a-z]+)\.zip"/g)].map(
-    (m) => m[1],
-  );
-  assert.deepEqual(links, ["starter", ...Object.keys(presets)]);
+test("all worlds serve the same catalog of complete, distinct app kits", () => {
+  assert.ok(Object.keys(presets).length >= 10);
+  for (const id of Object.keys(worlds)) {
+    const html = renderPage("portal", id);
+    const links = [...html.matchAll(/href="\/downloads\/([a-z]+)\.zip"/g)].map(
+      (m) => m[1],
+    );
+    assert.deepEqual(links, ["starter", ...Object.keys(presets)]);
+    assert.ok(html.includes('href="/' + id + '/guide?start=1"'));
+    assert.ok(renderPage("worlds").includes('href="/' + id + '"'));
+  }
   const full = fullStarter(),
     revisions = new Set();
   for (const key of Object.keys(playbooks))
@@ -38,7 +40,7 @@ test("eight downloads are distinct, and the first action needs no interview", as
         1,
       );
   }
-  assert.equal(revisions.size, 7);
+  assert.equal(revisions.size, Object.keys(presets).length);
 });
 test("the earliest draft includes the whole technical reference and preserves custom decisions", () => {
   const kit = buildKit({

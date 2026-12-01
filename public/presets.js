@@ -73,12 +73,41 @@ const definitions = [
     "The next ordinary member view hides the thread and its replies; an authorized moderator can inspect the decision.",
     "Private messages and ranking algorithms.",
   ],
+  [
+    "inventory",
+    "Inventory manager",
+    "Track stock received and issued at a shared workshop.",
+    "A stockroom supervisor and workshop staff.",
+    "Issue two units of a part against a work order.",
+    "The balance drops by two and the ledger links one issue to the work order.",
+    "Parts, storage bins, stock movements and work-order references.",
+    "Two staff members try to issue the last unit.",
+    "Record only one issue, keep the balance at zero and show the remaining staff member the current stock.",
+    "Supplier purchasing and demand forecasting.",
+  ],
+  [
+    "helpdesk",
+    "Support desk",
+    "Receive support requests and follow each ticket through resolution.",
+    "Customers submitting requests and the support agents assigned to help them.",
+    "Submit a support ticket, assign an agent and publish a reply.",
+    "The requester sees the reply on their ticket and the agent sees its updated status.",
+    "Ticket IDs, requester identities, assignments, replies, internal notes and status history.",
+    "A requester reopens a ticket after an agent marked it resolved.",
+    "Preserve the conversation, return the ticket to the queue once and keep internal notes visible only to staff.",
+    "Service-level automation and inbound email parsing.",
+  ],
 ];
 export const presets = {
   portal: {
     title: "Client portal",
     summary: "Share private documents across client workspaces.",
     answers: samples.portal,
+  },
+  tracker: {
+    title: "Personal reading log",
+    summary: "Record books and dates in a private reading history.",
+    answers: samples.tracker,
   },
 };
 for (const [
@@ -143,6 +172,13 @@ for (const [
   if (key === "community")
     answers.roles =
       "Administrators invite moderators. Moderators may hide threads. Members may edit their own posts.";
+  if (key === "inventory")
+    answers.roles = "Supervisors can adjust stock. Staff can issue available items and read the movement ledger.";
+  if (key === "helpdesk")
+    Object.assign(answers, {
+      distribution: "Public free service",
+      roles: "Verified requesters can access their own tickets and public replies. Support agents can also see internal notes and reassign tickets.",
+    });
   presets[key] = { title, summary, answers };
 }
 export const startingPoints = {

@@ -1,0 +1,156 @@
+:root {
+  color-scheme: light;
+  --bg: #fbf5e9;
+  --ink: #35291f;
+  --muted: #5c5444;
+  --amber: #86452b;
+  --line: #cbbfa9;
+}
+body {
+  background: linear-gradient(100deg, #faf5e8, #fffaf1 60%, #f4eddb);
+  color: var(--ink);
+}
+h1,
+h2,
+h3,
+.scene-caption {
+  font-family: "Baskervville", Georgia, serif;
+  font-weight: 500;
+}
+.bar {
+  border-color: #b7aa8d;
+}
+.bar .brand,
+.footer .brand {
+  color: #3f4936;
+}
+.entry {
+  position: relative;
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+.entry h1 {
+  font-size: clamp(3.1rem, 7.5vw, 7rem);
+  font-style: italic;
+  line-height: 1;
+  color: #4d523c;
+}
+.entry-options {
+  gap: clamp(1rem, 3.2vw, 3rem);
+}
+.entry-card,
+.entry-card:nth-child(2),
+.scene {
+  background: #fffaf0;
+  color: #41362b;
+  border: 1px solid #c3ae91;
+  border-radius: 100px 100px 7px 7px;
+  box-shadow: 0 6px 18px #62472a12;
+}
+.entry-card:nth-child(2) {
+  background: #f0f3e6;
+  border-color: #afb69b;
+}
+.entry-card > img {
+  height: clamp(155px, 18vw, 275px);
+  object-position: 50% 50%;
+}
+.entry-card strong,
+.kit-links .download,
+.primary {
+  border: 0;
+  background: #47593e;
+  color: #fffaf1;
+  border-radius: 24px;
+  box-shadow: none;
+}
+.entry-card h2,
+.question-content h1 {
+  font-weight: 500;
+}
+.entry-card > div {
+  padding: clamp(1.1rem, 2vw, 1.7rem);
+}
+.preset-rack {
+  background: #f2ebda;
+  color: var(--ink);
+  border: 1px solid #c1b59c;
+  border-radius: 5px;
+  box-shadow: none;
+}
+.kit-card,
+.kit-card:nth-child(n) {
+  background: #fffaf0;
+  border: 1px solid #c8beaa;
+  border-top: 3px solid #91a187;
+  border-radius: 3px;
+}
+.kit-links a {
+  color: #485939;
+}
+.kit-links a.download {
+  color: white;
+}
+.scene {
+  border-radius: 90px 90px 4px 4px;
+}
+.scene-caption {
+  font-size: 1.45rem;
+  font-style: italic;
+  color: #46513b;
+  padding: 1rem 1rem 0.3rem;
+}
+.crew-advice {
+  color: #554a3a;
+  padding: 0 1rem 1rem;
+}
+.question-content progress,
+.answer-option input {
+  accent-color: #576b4d;
+}
+.answer-option {
+  background: #fffcf6;
+  border: 1px solid #b7aa92;
+  border-radius: 4px;
+}
+.answer-option:has(:checked) {
+  background: #e7edda;
+  border-color: #536948;
+}
+.custom-answer textarea,
+.preview-select,
+.connect-page select,
+pre {
+  background: #fffdf8;
+  color: #372e23;
+  border: 1px solid #a79f89;
+}
+.note {
+  background: #eee8d5;
+}
+.primary:hover {
+  background: #354630;
+  color: white;
+}
+.connect-page a.primary {
+  color: white;
+}
+:focus-visible {
+  outline: 3px solid #914d29;
+}
+@media (max-width: 720px) {
+  .entry-card,
+  .entry-card:nth-child(2),
+  .scene {
+    border-radius: 7px;
+  }
+  .entry-card > img {
+    height: 100%;
+  }
+  .scene-caption {
+    font-size: 1.05rem;
+    padding: 0.6rem 0.7rem 0.15rem;
+  }
+  .crew-advice {
+    padding: 0 0.7rem 0.6rem;
+  }
+}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-world="{{world}}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -7,7 +7,9 @@
     <link rel="icon" href="/assets/byv.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/shelter.css" />
-    <title>Before You Vibe — A field guide for your first build</title>
+    <link rel="stylesheet" href="/world-nav.css" />
+    {{style}}
+    <title>{{name}} · Before You Vibe</title>
     <meta
       name="description"
       content="Define a small web app, explore the decisions that matter, and download a product spec, skills and checks for your coding agent. Free and local to your browser."
@@ -19,13 +21,13 @@
     />
     <meta
       property="og:image"
-      content="https://before-you-vibe-production.up.railway.app/assets/dispatch.webp"
+      content="https://before-you-vibe-production.up.railway.app/assets/{{hero}}"
     />
   </head>
   <body>
     <a href="#main" class="skip">Skip to content</a>
     <header class="bar wrap">
-      <a class="brand" href="/"
+      <a class="brand" href="{{base}}"
         ><img src="/assets/byv-badge.webp" width="78" height="36" alt="" /><span
           >Before You Vibe</span
         ></a
@@ -33,19 +35,18 @@
       <nav aria-label="Main">
         <a href="#presets">App kits</a
         ><a href="https://github.com/before-you-vibe/before-you-vibe">GitHub</a
-        ><a href="/connect.html">Connect your AI</a>
-      </nav>
+        ><a href="{{base}}/connect">Connect your AI</a>
+      <a href="/">Choose a world</a></nav>
     </header>
     <main id="main">
       <section class="wrap entry" aria-labelledby="entry-title">
-        <h1 id="entry-title">A free planner for building web apps with AI.</h1>
+        <h1 id="entry-title">{{name}}</h1>
         <p>
-          Take the complete kit, or answer one question at a time to create a
-          plan for your coding agent.
+          {{intro}}
         </p>
         <div class="entry-options">
           <a class="entry-card" href="/downloads/starter.zip" download>
-            <img src="/assets/room-5.webp" alt="" width="456" height="386" />
+            <img src="/assets/{{starterArt}}" alt="" width="456" height="386" />
             <div>
               <h2>Give me everything</h2>
               <p>
@@ -55,9 +56,9 @@
               <strong>Download the full kit</strong>
             </div>
           </a>
-          <a class="entry-card" href="/guide?start=1">
+          <a class="entry-card" href="{{base}}/guide?start=1">
             <img
-              src="/assets/dispatch.webp"
+              src="/assets/{{hero}}"
               alt=""
               width="1536"
               height="1024"
@@ -76,132 +77,13 @@
       <section id="presets" class="section wrap">
         <div class="preset-rack">
           <p class="kicker">Ready to download</p>
-          <h2>Pick your app kit.</h2>
+          <h2>{{catalogTitle}}</h2>
           <p>
             Each includes a filled-in brief, a technical library and checks for
-            its first workflow. Take it as written or edit the decisions in the
-            shelter.
+            its first workflow. Take it as written or customize the decisions in the planner.
           </p>
           <div class="kit-grid">
-            <article class="kit-card">
-              <h3>Client portal</h3>
-              <p>Share private documents across client workspaces.</p>
-              <div class="kit-links">
-                <a
-                  class="download"
-                  href="/downloads/portal.zip"
-                  download
-                  aria-label="Download Client portal ZIP"
-                  >Download ZIP</a
-                ><a
-                  href="/guide?sample=portal&amp;start=1"
-                  aria-label="Customize Client portal"
-                  >Customize</a
-                >
-              </div>
-            </article>
-            <article class="kit-card">
-              <h3>Sales CRM</h3>
-              <p>Track a lead from first contact to a won deal.</p>
-              <div class="kit-links">
-                <a
-                  class="download"
-                  href="/downloads/crm.zip"
-                  download
-                  aria-label="Download Sales CRM ZIP"
-                  >Download ZIP</a
-                ><a
-                  href="/guide?sample=crm&amp;start=1"
-                  aria-label="Customize Sales CRM"
-                  >Customize</a
-                >
-              </div>
-            </article>
-            <article class="kit-card">
-              <h3>Booking calendar</h3>
-              <p>Offer time slots and confirm reservations.</p>
-              <div class="kit-links">
-                <a
-                  class="download"
-                  href="/downloads/booking.zip"
-                  download
-                  aria-label="Download Booking calendar ZIP"
-                  >Download ZIP</a
-                ><a
-                  href="/guide?sample=booking&amp;start=1"
-                  aria-label="Customize Booking calendar"
-                  >Customize</a
-                >
-              </div>
-            </article>
-            <article class="kit-card">
-              <h3>Online store</h3>
-              <p>Sell products with a hosted checkout.</p>
-              <div class="kit-links">
-                <a
-                  class="download"
-                  href="/downloads/shop.zip"
-                  download
-                  aria-label="Download Online store ZIP"
-                  >Download ZIP</a
-                ><a
-                  href="/guide?sample=shop&amp;start=1"
-                  aria-label="Customize Online store"
-                  >Customize</a
-                >
-              </div>
-            </article>
-            <article class="kit-card">
-              <h3>Project board</h3>
-              <p>Assign tasks and move work across a shared board.</p>
-              <div class="kit-links">
-                <a
-                  class="download"
-                  href="/downloads/projects.zip"
-                  download
-                  aria-label="Download Project board ZIP"
-                  >Download ZIP</a
-                ><a
-                  href="/guide?sample=projects&amp;start=1"
-                  aria-label="Customize Project board"
-                  >Customize</a
-                >
-              </div>
-            </article>
-            <article class="kit-card">
-              <h3>Learning platform</h3>
-              <p>Publish lessons and save each learner’s progress.</p>
-              <div class="kit-links">
-                <a
-                  class="download"
-                  href="/downloads/courses.zip"
-                  download
-                  aria-label="Download Learning platform ZIP"
-                  >Download ZIP</a
-                ><a
-                  href="/guide?sample=courses&amp;start=1"
-                  aria-label="Customize Learning platform"
-                  >Customize</a
-                >
-              </div>
-            </article>
-            <article class="kit-card">
-              <h3>Member community</h3>
-              <p>Run a discussion space with human moderation.</p>
-              <div class="kit-links">
-                <a
-                  class="download"
-                  href="/downloads/community.zip"
-                  download
-                  aria-label="Download Member community ZIP"
-                  >Download ZIP</a
-                ><a
-                  href="/guide?sample=community&amp;start=1"
-                  aria-label="Customize Member community"
-                  >Customize</a
-                >
-              </div>
-            </article>
+            {{cards}}
           </div>
         </div>
       </section>
@@ -215,7 +97,7 @@
               Alex works with Acme and Birch. Acme removes Alex from its
               workspace. What should happen the next time Alex opens a file?
             </p>
-            <a class="textlink" href="/guide?sample=portal"
+            <a class="textlink" href="{{base}}/guide?sample=portal"
               >Open the client portal example</a
             >
           </div>
@@ -284,7 +166,7 @@
       </section>
     </main>
     <footer class="wrap footer">
-      <a class="brand" href="/"
+      <a class="brand" href="{{base}}"
         ><img src="/assets/byv-badge.webp" width="78" height="36" alt="" /><span
           >Before You Vibe</span
         ></a

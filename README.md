@@ -1,8 +1,10 @@
 # Before You Vibe
 
-[Full starter ZIP](https://before-you-vibe-production.up.railway.app/downloads/starter.zip) · [Seven app kits](https://before-you-vibe-production.up.railway.app/#presets) · [Step-by-step planner](https://before-you-vibe-production.up.railway.app/guide?start=1) · [Connect your AI](https://before-you-vibe-production.up.railway.app/connect.html) · [Explore a client portal](https://before-you-vibe-production.up.railway.app/guide?sample=portal) · [Try a personal reading log](https://before-you-vibe-production.up.railway.app/guide?sample=tracker)
+[Full starter ZIP](https://before-you-vibe-production.up.railway.app/downloads/starter.zip) · [Choose your world](https://before-you-vibe-production.up.railway.app/) · [Ten app kits](https://before-you-vibe-production.up.railway.app/bakery#presets) · [Step-by-step planner](https://before-you-vibe-production.up.railway.app/guide?start=1) · [Connect your AI](https://before-you-vibe-production.up.railway.app/connect.html) · [Explore a client portal](https://before-you-vibe-production.up.railway.app/guide?sample=portal) · [Try a personal reading log](https://before-you-vibe-production.up.railway.app/guide?sample=tracker)
 
 Before You Vibe is a free, open-source field guide for people defining a small web app with a coding agent. Describe a real task, decide who can do what, and leave with a kit you can edit in any text editor.
+
+Choose The Morning Bakery or Signal Shelter for the same interview, technical library and AI connection. Every world offers the ten app kits. [Contribute a world, an example or a skill improvement](CONTRIBUTING.md).
 
 ## Try the handoff
 

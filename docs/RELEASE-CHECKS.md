@@ -31,3 +31,9 @@ The PostgreSQL rehearsal ran on PostgreSQL 17.11 in a private temporary cluster.
 The automated suite passed nine tests, including discovery and tool calls with the official MCP SDK client. A separate Chrome rehearsal started a booking brief, shared the current question and visible answers from an open tab after approval, opened an agent proposal in a separate review, and downloaded the kit. The same rehearsal completed a preset interview and checked the landing and interview at 375 CSS pixels. Account-specific setup in ChatGPT, Claude and Cursor requires separate client verification.
 
 [Guided question on desktop](media/guided-planner.png)
+
+## Two worlds and ten app kits
+
+Chrome exercised both world entrances, their shared catalog, the support desk interview, backward navigation, AI setup and review links. Both portals served byte-identical support desk ZIPs. At 1440 and 375 CSS pixels, the sampled screens loaded their artwork and fit without horizontal overflow. The automated WCAG 2/2.1 A and AA scanner reported no violations on the 14 sampled desktop and mobile views. The suite also checked that every preset produced a completed brief and preserved its expected recovery in the verification log.
+
+[World selection](media/world-selection.webp) · [Bakery planner](media/bakery-guide.webp)
