@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="230" viewBox="0 0 560 230" role="img" aria-labelledby="title desc">
+  <title id="title">GitHub setup workflow</title>
+  <desc id="desc">Secure your account → Create a private repo → Commit a starter file.</desc>
+  <defs><pattern id="grain" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".68" fill="#977953" opacity=".22"/><circle cx="6" cy="5" r=".45" fill="#977953" opacity=".20"/></pattern></defs>
+  <rect width="560" height="230" rx="12" fill="#f3e8d0"/>
+  <rect width="560" height="230" rx="12" fill="url(#grain)"/>
+  <rect x="10" y="10" width="540" height="210" rx="7" fill="none" stroke="#b6a281"/>
+  <path d="M25 27h23m-11-8v16m475-8h23m-11-8v16M25 203h23m-11-8v16m475-8h23m-11-8v16" fill="none" stroke="#b6a281" stroke-width="1"/>
+  <g fill="none" stroke="#786345" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6">
+    <path d="M151 93c13-11 43-11 62 0m-12-11 12 11-16 3"/>
+    <path d="M347 93c13-11 43-11 62 0m-12-11 12 11-16 3"/>
+  </g>
+  <g transform="translate(89)">
+    <circle cy="87" r="55" fill="#fff8e8" stroke="#bda786" stroke-width="1.2"/>
+    <path d="M-43 109c14 5 72 5 86 0m-81 8c20 5 59 5 76 0" fill="none" stroke="#bda786" stroke-width="1.2"/>
+    <path d="M-41 68l-2 7m83-7 2 7m-89 15-2 6m97-6 2 6" stroke="#b96948" stroke-linecap="round"/>
+    <ellipse cy="123" rx="34" ry="4" fill="#9f7c50" opacity=".2"/>
+    <g transform="translate(-43 43)" fill="none" stroke="#503d2c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#d6a480" d="M10 42a17 17 0 0 1 31-9h34v9h-5v8H59v-5H43A17 17 0 0 1 10 42Z"/><circle cx="25" cy="42" r="5" fill="#fff8e8"/><path d="M45 38h21"/>
+    </g>
+    <path d="M-40 142h80" stroke="#b6a281"/>
+    <text y="169" fill="#423426" font-family="Georgia, serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Secure</tspan><tspan x="0" dy="24">your account</tspan></text>
+  </g>
+  <g transform="translate(280)">
+    <circle cy="87" r="55" fill="#fff8e8" stroke="#bda786" stroke-width="1.2"/>
+    <path d="M-43 109c14 5 72 5 86 0m-81 8c20 5 59 5 76 0" fill="none" stroke="#bda786" stroke-width="1.2"/>
+    <path d="M-41 68l-2 7m83-7 2 7m-89 15-2 6m97-6 2 6" stroke="#648269" stroke-linecap="round"/>
+    <ellipse cy="123" rx="34" ry="4" fill="#9f7c50" opacity=".2"/>
+    <g transform="translate(-43 43)" fill="none" stroke="#503d2c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#648269" d="M9 21h25l9 9h31v36H9Z"/><path fill="#bdc9a6" d="M9 68l9-31h58l-9 31Z"/><path d="M29 49h23m-26 8h14"/><path fill="#fff8e8" d="M47 29V16h16v14"/>
+    </g>
+    <path d="M-40 142h80" stroke="#b6a281"/>
+    <text y="169" fill="#423426" font-family="Georgia, serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Create a</tspan><tspan x="0" dy="24">private repo</tspan></text>
+  </g>
+  <g transform="translate(471)">
+    <circle cy="87" r="55" fill="#fff8e8" stroke="#bda786" stroke-width="1.2"/>
+    <path d="M-43 109c14 5 72 5 86 0m-81 8c20 5 59 5 76 0" fill="none" stroke="#bda786" stroke-width="1.2"/>
+    <path d="M-41 68l-2 7m83-7 2 7m-89 15-2 6m97-6 2 6" stroke="#a96f3b" stroke-linecap="round"/>
+    <ellipse cy="123" rx="34" ry="4" fill="#9f7c50" opacity=".2"/>
+    <g transform="translate(-43 43)" fill="none" stroke="#503d2c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#fff8e8" d="M14 13h36l15 15v43H14Z"/><path d="M50 13v15h15M25 29h11m-11 8h9m-9 22h7"/><path d="M50 43v21m0-9c11 0 19-4 19-13"/><circle fill="#e6bd78" cx="50" cy="42" r="5"/><circle fill="#e6bd78" cx="50" cy="66" r="5"/><circle fill="#d2dfbd" cx="69" cy="41" r="5"/>
+    </g>
+    <path d="M-40 142h80" stroke="#b6a281"/>
+    <text y="169" fill="#423426" font-family="Georgia, serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Commit a</tspan><tspan x="0" dy="24">starter file</tspan></text>
+  </g>
+</svg>

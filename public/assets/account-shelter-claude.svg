@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="230" viewBox="0 0 560 230" role="img" aria-labelledby="title desc">
+  <title id="title">Claude Code setup workflow</title>
+  <desc id="desc">Sign in with Claude Pro → Open your kit folder → Ask for a plan.</desc>
+  <defs><pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M14 0H0v14" fill="none" stroke="#5d9581" stroke-width="1" opacity=".34"/></pattern></defs>
+  <rect width="560" height="230" rx="12" fill="#173a32"/>
+  <rect x="11" y="11" width="538" height="208" rx="5" fill="url(#grid)" stroke="#518b77"/>
+  <path fill="none" stroke="#e3ae63" stroke-width="2" d="M22 40V22h19m497 18V22h-19M22 190v18h19m497-18v18h-19"/>
+  <path fill="none" stroke="#80baa0" d="M253 16h54m-54 198h54"/><circle cx="280" cy="16" r="3" fill="#ffce77"/><circle cx="280" cy="214" r="3" fill="#ffce77"/>
+  <g fill="none" stroke="#ffce77" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8">
+    <path d="M151 93h55m-10-8 10 8-10 8m151-8h55m-10-8 10 8-10 8"/>
+    <path opacity=".66" d="M162 103h34m162 0h34" stroke-dasharray="2 5"/>
+  </g>
+  <g transform="translate(89)">
+    <path d="M-50 42H46l9 9v79H-41l-9-9Z" fill="#071f1b"/>
+    <path d="M-55 37H41l9 9v79H-46l-9-9Z" fill="#285449" stroke="#f3a47c" stroke-width="1.5"/>
+    <path d="M-54 42h12m82 0v8m-93 65 8 8m84-4h10" fill="none" stroke="#f3a47c" stroke-width="1.3"/>
+    <path d="M-39 117h24m3 0h5m26 0h19" stroke="#f3a47c" opacity=".62" stroke-width="1.2"/>
+    <circle cx="41" cy="56" r="3" fill="#ffd87a"/>
+    <g transform="translate(-43 43)" fill="none" stroke="#172a23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#f3a47c" d="M10 42a17 17 0 0 1 31-9h34v9h-5v8H59v-5H43A17 17 0 0 1 10 42Z"/><circle cx="25" cy="42" r="5" fill="#fff0d3"/><path d="M45 38h21"/>
+    </g>
+    <path d="M-40 142h80" stroke="#f3a47c" stroke-width="1.6"/>
+    <text y="169" fill="#fff1cf" font-family="system-ui, sans-serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Sign in with</tspan><tspan x="0" dy="24">Claude Pro</tspan></text>
+  </g>
+  <g transform="translate(280)">
+    <path d="M-50 42H46l9 9v79H-41l-9-9Z" fill="#071f1b"/>
+    <path d="M-55 37H41l9 9v79H-46l-9-9Z" fill="#285449" stroke="#8ed0b5" stroke-width="1.5"/>
+    <path d="M-54 42h12m82 0v8m-93 65 8 8m84-4h10" fill="none" stroke="#8ed0b5" stroke-width="1.3"/>
+    <path d="M-39 117h24m3 0h5m26 0h19" stroke="#8ed0b5" opacity=".62" stroke-width="1.2"/>
+    <circle cx="41" cy="56" r="3" fill="#ffe28d"/>
+    <g transform="translate(-43 43)" fill="none" stroke="#172a23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#519c87" d="M9 21h25l9 9h31v36H9Z"/><path fill="#8ed0b5" d="M9 68l9-31h58l-9 31Z"/><path d="M29 49h23m-26 8h14"/><path fill="#fff0d3" d="M47 29V16h16v14"/>
+    </g>
+    <path d="M-40 142h80" stroke="#8ed0b5" stroke-width="1.6"/>
+    <text y="169" fill="#fff1cf" font-family="system-ui, sans-serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Open your</tspan><tspan x="0" dy="24">kit folder</tspan></text>
+  </g>
+  <g transform="translate(471)">
+    <path d="M-50 42H46l9 9v79H-41l-9-9Z" fill="#071f1b"/>
+    <path d="M-55 37H41l9 9v79H-46l-9-9Z" fill="#285449" stroke="#ffcc6e" stroke-width="1.5"/>
+    <path d="M-54 42h12m82 0v8m-93 65 8 8m84-4h10" fill="none" stroke="#ffcc6e" stroke-width="1.3"/>
+    <path d="M-39 117h24m3 0h5m26 0h19" stroke="#ffcc6e" opacity=".62" stroke-width="1.2"/>
+    <circle cx="41" cy="56" r="3" fill="#99dfbf"/>
+    <g transform="translate(-43 43)" fill="none" stroke="#172a23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#dc934a" d="M43 32h25q9 0 9 9v16q0 9-9 9h-4v8l-13-8h-8q-9 0-9-9V41q0-9 9-9Z"/><path fill="#ffcc6e" d="M20 14h32q10 0 10 10v18q0 10-10 10H32l-13 10V52q-9 0-9-10V24q0-10 10-10Z"/><path d="M23 28h27M23 39h19m16 15h9"/>
+    </g>
+    <path d="M-40 142h80" stroke="#ffcc6e" stroke-width="1.6"/>
+    <text y="169" fill="#fff1cf" font-family="system-ui, sans-serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Ask for</tspan><tspan x="0" dy="24">a plan</tspan></text>
+  </g>
+</svg>

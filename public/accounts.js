@@ -1,19 +1,26 @@
 // This content is rendered in the website and the offline Markdown guide.
+import { codingIntro, codingPlans } from "./coding-plans.js";
+import { paymentAlternatives, storageAlternatives } from "./optional-accounts.js";
+
 export const accountIntro =
-  "You can plan an app, try every preset and download a kit in BYV without an account. For a learning portal, begin locally with fictional learners. Add GitHub for source control, Neon when progress must survive a restart, and Railway when someone else needs a URL. Add payments or private storage only if the app needs them.";
+  "You can plan an app, try every preset and download a kit in BYV without an account. Start locally with fictional data. When you want to back up your code, start with GitHub. Pick one database when the app needs to save records and one host when you need a public URL. The kits use Neon and Railway as starting examples. Add payments, private file storage or a coding agent when you need them.";
 export const checked = "1 December 2026";
 export const accounts = [
   {
+    id: "github",
+    category: "source",
     name: "GitHub · store your project",
     offer:
-      "Free includes private and public repositories. Standard hosted Actions runners include 2,000 minutes per month for private repositories. Larger runners and other metered services have separate terms.",
+      "GitHub Free includes public and private repositories and 2,000 monthly minutes on standard hosted Actions runners for private repositories.",
+    pro: "A private repository backs up your code and its history. You can connect it directly to most app hosts.",
+    con: "Extra Actions usage and some add-ons can incur charges. Public repositories expose their contents to everyone.",
     steps: [
       "Open GitHub signup, create a personal account and verify your email.",
       "Set up two-factor authentication and keep the recovery codes in your password manager. Create a private repository for the first project.",
       "Commit a README and an example environment file with placeholder names. Keep real credentials outside Git. Open the repository to confirm the files are there.",
     ],
     limit:
-      "Check Billing and licensing before enabling metered products. A public repository exposes its contents to everyone.",
+      "Check Billing and licensing before enabling metered products.",
     links: [
       ["Create account", "https://github.com/signup"],
       [
@@ -24,16 +31,20 @@ export const accounts = [
     ],
   },
   {
+    id: "neon",
+    category: "database",
     name: "Neon · save related records",
     offer:
-      "Free lists 100 projects, 100 compute-unit hours each month per project and 1 GB of database storage per project. Signup requires no payment card. A compute-unit hour measures compute size multiplied by time running.",
+      "The ongoing Free plan requires no payment card. It includes up to 100 projects, each with 1 GB of database storage, 100 compute-unit hours and 5 GB of network transfer per month. Compute-unit hours measure the size of your database server multiplied by its running time.",
+    pro: "Postgres automatically goes idle after five minutes and wakes on the next query. Database branches give you separate copies for testing.",
+    con: "Compute stops if a project uses its monthly compute or transfer allowance. Database storage also has a 20 GB cap across projects.",
     steps: [
-      "Create a Neon account, choose Free and create a development project. Pick a region suitable for the people and data in the brief.",
+      "Sign up with Neon. In the console choose Free and create a project. Give it a name and pick a region near your app host.",
       "In Connect, select the database and role. Keep the migration credential separate from the restricted runtime login described in the Neon skill. Put the pooled runtime URL in your server environment.",
       "Save a fictional lesson completion through the app, restart it and reopen the record. In the console check usage and the restore window for this project.",
     ],
     limit:
-      "Compare your measured usage and recovery requirements with the plan. A second branch or project alone is not a tested backup.",
+      "Check the included restore history before keeping records you need to recover.",
     links: [
       ["Create account", "https://console.neon.tech/signup"],
       ["Connect", "https://neon.com/docs/connect/connect-from-any-app"],
@@ -41,16 +52,60 @@ export const accounts = [
     ],
   },
   {
+    id: "supabase",
+    category: "database",
+    name: "Supabase · database with built-in tools",
+    offer:
+      "The ongoing Free plan includes two active projects and 500 MB of database storage per project. It also includes 1 GB of file storage and Auth for up to 50,000 monthly active users.",
+    pro: "You can inspect rows in a visual table editor and add hosted sign-in or file storage as the app grows.",
+    con: "A project can pause after a week of low database activity. Free users export their own backups.",
+    steps: [
+      "Create an account with a supported sign-in provider or email. In the dashboard choose New project, select a Free organization, pick a region and save the database password privately.",
+      "Open Connect for the database address. For a server that only has IPv4, select the session pooler. Store the connection URL on the server and use a restricted database role for the app.",
+      "Save a fictional record through the app and find it in the Supabase Table Editor. Review the usage page after testing.",
+    ],
+    limit: "You can restore an inactive project from the dashboard. If you use Supabase's Data API, enable row-level security and test who can read or write each table.",
+    links: [
+      ["Create account", "https://supabase.com/dashboard/sign-up"],
+      ["Connect to Postgres", "https://supabase.com/docs/guides/database/connecting-to-postgres"],
+      ["Free plan", "https://supabase.com/pricing"],
+    ],
+  },
+  {
+    id: "aiven",
+    category: "database",
+    name: "Aiven for PostgreSQL · managed Postgres",
+    offer:
+      "The ongoing Free tier requires no payment card and provides one PostgreSQL service per account with 1 GB of storage.",
+    pro: "Aiven runs a regular Postgres instance you can connect to with standard tools such as psql and Drizzle.",
+    con: "The Free service can power off after inactivity. It allows up to 20 database connections and lacks built-in connection pooling.",
+    steps: [
+      "Create an Aiven account. In the console, create a PostgreSQL service and select the Free plan before confirming.",
+      "Open the service overview for the connection details. Use TLS and keep the credentials in the server environment. Create a restricted role for the app before sharing it.",
+      "Write and read a fictional record through your app. Learn where to check service status and power it back on if the console reports it as off.",
+    ],
+    limit: "Check the available region and single-instance limits before keeping records other people rely on.",
+    links: [
+      ["Create account", "https://console.aiven.io/signup"],
+      ["PostgreSQL setup", "https://aiven.io/docs/products/postgresql/get-started"],
+      ["Free plan", "https://aiven.io/docs/products/postgresql/concepts/pg-free-tier"],
+    ],
+  },
+  {
+    id: "railway",
+    category: "hosting",
     name: "Railway · publish the app",
     offer:
-      "New accounts start with a one-time $5 trial for up to 30 days. The ongoing Free plan includes $1 of monthly resource usage, one project and up to three services, with a Railway subdomain. Free needs no card.",
+      "New accounts get a one-time $5 trial for up to 30 days. The ongoing Free plan gives you $1 of usage each month across one project with up to three services. Neither requires a payment card.",
+    pro: "Railway runs a full Node server, can deploy directly from GitHub and gives you a public Railway URL.",
+    con: "Free services sleep when idle. Services stop when you run out of the month's included usage, and unverified trials have restricted outbound networking.",
     steps: [
-      "Create a Railway account, verify your email or connected identity and inspect the plan shown for your workspace.",
+      "Sign in to Railway. Connect your GitHub account to start trial verification and check whether your workspace shows the Full or Limited Trial.",
       "Create a project and deploy your GitHub repository. Set server secrets under Variables, configure the health check path and let the app listen on the assigned PORT.",
       "Generate a Railway domain under Networking. Open it in a private browser window and complete one test lesson. Check the deployed commit and current usage.",
     ],
     limit:
-      "Free services can sleep. Once the monthly allowance is consumed, services stop until reset or upgrade. Trial networking restrictions can depend on account verification. Review the region before handling personal data.",
+      "Trial services stop when the $5 runs out or 30 days pass. Select Free or a paid plan under Plans, then redeploy to continue.",
     links: [
       ["Create account", "https://railway.com/login"],
       ["Free and trial", "https://docs.railway.com/pricing/free-plan"],
@@ -61,101 +116,123 @@ export const accounts = [
     ],
   },
   {
+    id: "vercel",
+    category: "hosting",
+    name: "Vercel · personal Next.js projects",
+    offer:
+      "Hobby is an ongoing free plan for personal, non-commercial projects. The paid Pro plan has its own trial.",
+    pro: "Vercel detects Next.js automatically, gives you a public URL and creates preview deployments for branch changes.",
+    con: "Hobby excludes commercial use, including accepting payments or running ads. When you reach a usage cap, the affected feature can stop until its allowance resets.",
+    steps: [
+      "Sign up with GitHub or another supported method. Select the Hobby plan for a personal project.",
+      "Choose Add New → Project, connect a repository from your personal GitHub account and confirm the Next.js preset. Enter your server secrets under Environment Variables and choose Deploy.",
+      "Open the assigned URL in a private window and try one test action. Check Deployment and Usage in the dashboard.",
+    ],
+    limit: "For a commercial project, choose a plan or provider whose terms allow that use. A Pro trial expires.",
+    links: [
+      ["Create account", "https://vercel.com/signup"],
+      ["Deploy from GitHub", "https://vercel.com/docs/git/vercel-for-github"],
+      ["Hobby limits", "https://vercel.com/docs/plans/hobby"],
+      ["Commercial-use rules", "https://vercel.com/docs/limits/fair-use-guidelines#commercial-usage"],
+    ],
+  },
+  {
+    id: "render",
+    category: "hosting",
+    name: "Render · deploy a web service",
+    offer:
+      "Free web services can run within a shared allowance of 750 instance hours per workspace each calendar month. Static sites also have a free option.",
+    pro: "Render can run a standard Node server and automatically deploy updates from your GitHub repository.",
+    con: "Free web services sleep after 15 minutes without requests, and the next visitor can wait about a minute. Files saved on the server can disappear after a restart or deploy.",
+    steps: [
+      "Create a Render account. In the dashboard choose New → Web Service and connect your GitHub repository.",
+      "Select the Free instance. Set your app's build and start commands and add server secrets in Environment Variables.",
+      "Deploy and open the assigned onrender.com URL. Write and read a fictional record backed by your external database.",
+    ],
+    limit: "Render recommends Free for demos and experiments. Free Render Postgres expires after 30 days. If you add a payment method, check spending controls for extra bandwidth or builds.",
+    links: [
+      ["Create account", "https://dashboard.render.com/register"],
+      ["Deploy Next.js", "https://render.com/docs/deploy-nextjs-app"],
+      ["Free limits", "https://render.com/docs/free"],
+    ],
+  },
+  {
+    id: "stripe",
+    category: "payments",
     name: "Stripe · test paid enrollment",
     offer:
       "Creating an account gives access to a sandbox with simulated transactions. Live payments incur the fees for your country, payment method and products.",
+    pro: "Test payment success, declines and refunds without touching real money.",
+    con: "Live payments need business verification and may incur processing and product fees.",
     steps: [
       "Create an account and verify your email. Select a sandbox in the dashboard and turn on two-factor authentication.",
       "Make one test product and price. Give the server the sandbox key and its own webhook signing secret through environment variables.",
       "Pay using a documented test card. Check the app grants access once and only after payment confirmation. Keep simulations separate from live credentials.",
     ],
     limit:
-      "Going live requires account activation and business verification. Check local fees, refund treatment and tax obligations before accepting money.",
+      "Check local fees, refund treatment and tax obligations before accepting money.",
     links: [
       ["Create account", "https://dashboard.stripe.com/register"],
       ["Sandbox instructions", "https://docs.stripe.com/testing"],
       ["Local fees", "https://stripe.com/pricing"],
     ],
   },
+  ...paymentAlternatives,
   {
+    id: "s3",
+    category: "storage",
     name: "Amazon S3 · optional private file storage",
     offer:
       "For eligible new customers, the AWS Free account plan provides $100 in initial credits and opportunities to earn another $100. It lasts up to six months or until credits run out. S3 eligibility and regional pricing must be checked in the account.",
+    pro: "S3 supports private buckets and temporary download links, with tooling for many server frameworks.",
+    con: "The Free account is temporary and signup requires a payment method for verification. Paid accounts can incur charges beyond credits.",
     steps: [
       "Start at AWS Free Tier, choose Free account plan if available, and complete its identity and payment-method verification. Enable MFA for the root identity.",
       "In S3 create a development bucket in the approved region, keep Block Public Access on, and grant the app a scoped role. Use a fictional file.",
       "Download through your app as the intended reader. Check an unrelated account cannot read it. Review storage, requests, transfer and the credit expiry in Billing.",
     ],
     limit:
-      "Plan for export or deletion before the free period ends. Paid accounts can incur charges beyond credits. BYV's storage skill also works with a compatible private bucket you already operate.",
+      "Plan for export or deletion before the free period ends. BYV's storage skill also works with a compatible private bucket you already operate.",
     links: [
       ["Create account and compare plans", "https://aws.amazon.com/free/"],
       ["Registration", "https://aws.amazon.com/free/registration-faqs/"],
       ["S3 pricing", "https://aws.amazon.com/s3/pricing/"],
     ],
   },
+  ...storageAlternatives,
+  ...codingPlans,
   {
-    name: "ChatGPT and Codex · optional AI assistance",
-    offer:
-      "A free ChatGPT account includes limited Codex usage. Access to custom MCP apps inside ChatGPT depends on plan, surface and workspace permissions.",
+    id: "cursor",
+    category: "coding",
+    name: "Grok Build (formerly Cursor) · AI editor",
+    offer: "The Free plan includes limited use of the editor's Agent, Chat and Tab completions with Grok and Composer models.",
+    pro: "You can review proposed edits beside the project's source files in the same desktop editor.",
+    con: "Free agent usage is limited. The available models and features depend on the plan.",
     steps: [
-      "Create a ChatGPT account and complete the verification offered at signup.",
-      "For Codex CLI, sign in with that account. Follow Connect your AI in BYV to register the remote MCP endpoint. For ChatGPT, check custom app access in workspace settings.",
-      "Ask the connected assistant to list BYV app kits. Share a fictional browser draft only after reviewing the approval screen.",
+      "Download the desktop app from Cursor's download page. Open it, create or sign in to your account and select Free if offered during signup.",
+      "Open your extracted BYV kit folder. Ask the agent to read START_HERE.md and explain the first step.",
+      "Review any proposed changes before applying them. Check your plan's included usage in the billing dashboard.",
     ],
-    limit:
-      "Check the account's usage limits. This planner does not require an API key or an API billing account.",
+    limit: "Existing Cursor Hobby accounts use their legacy plan. The BYV connection guide has the optional remote connector setup.",
     links: [
-      ["Create account", "https://chatgpt.com/"],
-      [
-        "Codex plan access",
-        "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-      ],
-      [
-        "ChatGPT custom MCP apps",
-        "https://help.openai.com/en/articles/12584461-developer-mode-and-full-mcp-connectors-in-chatgpt-beta",
-      ],
-    ],
-  },
-  {
-    name: "Claude · optional AI assistance",
-    offer:
-      "Claude Free has usage limits and supports one custom remote connector.",
-    steps: [
-      "Create a personal Claude account and complete the sign-in checks.",
-      "Open Customize or Settings, then Connectors. Add Before You Vibe with the endpoint from the BYV connection guide and select no sign-in for the BYV server.",
-      "Enable the connector in your conversation and ask it to list the app kits. Team workspaces may require an administrator.",
-    ],
-    limit:
-      "Model usage and connector availability follow Claude's plan and workspace settings.",
-    links: [
-      ["Create account", "https://claude.ai/"],
-      ["Plans", "https://claude.com/pricing"],
-      [
-        "Custom connectors",
-        "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
-      ],
-    ],
-  },
-  {
-    name: "Cursor · optional AI editor",
-    offer:
-      "The free Hobby plan offers limited agent usage. Cursor lists MCP extensions on paid plans. Check the entitlement on your account before choosing this connector.",
-    steps: [
-      "Download Cursor, create a personal account and select Hobby to try the editor.",
-      "Open the extracted kit folder. Ask the agent to read START_HERE.md within your available allowance.",
-      "If MCP is enabled on your plan, open Add BYV to Cursor from the BYV connection guide, review the endpoint and request the kit list.",
-    ],
-    limit:
-      "The downloaded kit works as ordinary project files even when a plan has no remote connector.",
-    links: [
-      ["Get Cursor", "https://cursor.com/download"],
-      ["Plan details", "https://cursor.com/pricing"],
+      ["Download desktop app", "https://cursor.com/download"],
+      ["Install and sign in", "https://docs.grok.com/build/agents-window/help/getting-started/install"],
+      ["Free and legacy plans", "https://docs.grok.com/build/agents-window/help/account-and-billing/pricing"],
     ],
   },
 ];
 export const localTools =
-  "Node.js, TypeScript, Next.js, PostgreSQL, node-postgres, Drizzle ORM and Kit, self-hosted Better Auth, and next-intl run locally without a vendor account. Git can also be used locally. Next.js runs on Railway. Email verification needs an email transport; start with a local test mailbox. Choose a delivery provider and review its domain verification, fees, retention and processing terms before emailing real learners.";
+  "Git, Node.js, TypeScript, Next.js, PostgreSQL, node-postgres, Drizzle ORM and Kit, self-hosted Better Auth, and next-intl run locally without a vendor account. For email verification, start with a local test mailbox. Before emailing real users, choose a delivery provider and check its domain setup, fees and data handling.";
+
+const accountSections = {
+  source: "Source control",
+  database: "Database",
+  hosting: "Hosting",
+  payments: "Payments",
+  storage: "Private file storage",
+  coding: "Coding agents",
+};
+
 export function accountMarkdown() {
   return (
     [
@@ -164,14 +241,19 @@ export function accountMarkdown() {
         checked +
         ". Recheck the linked plan before provisioning.",
       accountIntro,
-      ...accounts.flatMap((p) => [
-        "## " + p.name,
-        p.offer,
-        p.steps.map((s, i) => i + 1 + ". " + s).join("\n"),
-        p.limit,
-        p.links
-          .map(([label, url]) => "[" + label + "](" + url + ")")
-          .join(" · "),
+      ...Object.entries(accountSections).flatMap(([category, heading]) => [
+        "## " + heading,
+        ...(category === "coding" ? [codingIntro] : []),
+        ...accounts.filter((account) => account.category === category).flatMap((account) => [
+          "### " + account.name,
+          account.offer,
+          "- **Pros** — " + account.pro + "\n- **Cons** — " + account.con,
+          account.steps.map((step, index) => index + 1 + ". " + step).join("\n"),
+          account.limit,
+          account.links
+            .map(([label, url]) => "[" + label + "](" + url + ")")
+            .join(" · "),
+        ]),
       ]),
       "## Tools that run locally",
       localTools,

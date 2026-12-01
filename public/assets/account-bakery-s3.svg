@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="230" viewBox="0 0 560 230" role="img" aria-labelledby="title desc">
+  <title id="title">Amazon S3 setup workflow</title>
+  <desc id="desc">Create a private bucket → Give the app scoped access → Check who can read a file.</desc>
+  <defs><pattern id="grain" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".68" fill="#977953" opacity=".22"/><circle cx="6" cy="5" r=".45" fill="#977953" opacity=".20"/></pattern></defs>
+  <rect width="560" height="230" rx="12" fill="#f3e8d0"/>
+  <rect width="560" height="230" rx="12" fill="url(#grain)"/>
+  <rect x="10" y="10" width="540" height="210" rx="7" fill="none" stroke="#b6a281"/>
+  <path d="M25 27h23m-11-8v16m475-8h23m-11-8v16M25 203h23m-11-8v16m475-8h23m-11-8v16" fill="none" stroke="#b6a281" stroke-width="1"/>
+  <g fill="none" stroke="#786345" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6">
+    <path d="M151 93c13-11 43-11 62 0m-12-11 12 11-16 3"/>
+    <path d="M347 93c13-11 43-11 62 0m-12-11 12 11-16 3"/>
+  </g>
+  <g transform="translate(89)">
+    <circle cy="87" r="55" fill="#fff8e8" stroke="#bda786" stroke-width="1.2"/>
+    <path d="M-43 109c14 5 72 5 86 0m-81 8c20 5 59 5 76 0" fill="none" stroke="#bda786" stroke-width="1.2"/>
+    <path d="M-41 68l-2 7m83-7 2 7m-89 15-2 6m97-6 2 6" stroke="#b96948" stroke-linecap="round"/>
+    <ellipse cy="123" rx="34" ry="4" fill="#9f7c50" opacity=".2"/>
+    <g transform="translate(-43 43)" fill="none" stroke="#503d2c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#d6a480" d="M16 27h52l-6 37c-2 6-10 9-20 9s-18-3-20-9Z"/><path fill="#fff8e8" d="M23 25V15h37v12Z"/><ellipse fill="#b96948" cx="42" cy="28" rx="26" ry="8"/><path d="M16 31c-5 17 7 31 24 31s27-8 28-23"/><path fill="#f3d8ae" d="M34 58h16v7H34Z"/>
+    </g>
+    <path d="M-40 142h80" stroke="#b6a281"/>
+    <text y="169" fill="#423426" font-family="Georgia, serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Create a</tspan><tspan x="0" dy="24">private bucket</tspan></text>
+  </g>
+  <g transform="translate(280)">
+    <circle cy="87" r="55" fill="#fff8e8" stroke="#bda786" stroke-width="1.2"/>
+    <path d="M-43 109c14 5 72 5 86 0m-81 8c20 5 59 5 76 0" fill="none" stroke="#bda786" stroke-width="1.2"/>
+    <path d="M-41 68l-2 7m83-7 2 7m-89 15-2 6m97-6 2 6" stroke="#648269" stroke-linecap="round"/>
+    <ellipse cy="123" rx="34" ry="4" fill="#9f7c50" opacity=".2"/>
+    <g transform="translate(-43 43)" fill="none" stroke="#503d2c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#bdc9a6" d="M10 42a17 17 0 0 1 31-9h34v9h-5v8H59v-5H43A17 17 0 0 1 10 42Z"/><circle cx="25" cy="42" r="5" fill="#fff8e8"/><path d="M45 38h21"/>
+    </g>
+    <path d="M-40 142h80" stroke="#b6a281"/>
+    <text y="169" fill="#423426" font-family="Georgia, serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Give the app</tspan><tspan x="0" dy="24">scoped access</tspan></text>
+  </g>
+  <g transform="translate(471)">
+    <circle cy="87" r="55" fill="#fff8e8" stroke="#bda786" stroke-width="1.2"/>
+    <path d="M-43 109c14 5 72 5 86 0m-81 8c20 5 59 5 76 0" fill="none" stroke="#bda786" stroke-width="1.2"/>
+    <path d="M-41 68l-2 7m83-7 2 7m-89 15-2 6m97-6 2 6" stroke="#a96f3b" stroke-linecap="round"/>
+    <ellipse cy="123" rx="34" ry="4" fill="#9f7c50" opacity=".2"/>
+    <g transform="translate(-43 43)" fill="none" stroke="#503d2c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#e6bd78" d="M42 11c9 7 18 9 28 11v18c0 14-12 27-28 34-16-7-28-20-28-34V22c10-2 19-4 28-11Z"/><path fill="#fff8e8" d="M29 39h26v18H29Z"/><path d="M34 39v-6a8 8 0 0 1 16 0v6m-8 8v4"/>
+    </g>
+    <path d="M-40 142h80" stroke="#b6a281"/>
+    <text y="169" fill="#423426" font-family="Georgia, serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Check who</tspan><tspan x="0" dy="24">can read a file</tspan></text>
+  </g>
+</svg>

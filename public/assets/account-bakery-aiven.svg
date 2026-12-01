@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="230" viewBox="0 0 560 230" role="img" aria-labelledby="title desc">
+  <title id="title">Aiven setup workflow</title>
+  <desc id="desc">Start free Postgres → Connect with TLS → Read a test record.</desc>
+  <defs><pattern id="grain" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".68" fill="#977953" opacity=".22"/><circle cx="6" cy="5" r=".45" fill="#977953" opacity=".20"/></pattern></defs>
+  <rect width="560" height="230" rx="12" fill="#f3e8d0"/>
+  <rect width="560" height="230" rx="12" fill="url(#grain)"/>
+  <rect x="10" y="10" width="540" height="210" rx="7" fill="none" stroke="#b6a281"/>
+  <path d="M25 27h23m-11-8v16m475-8h23m-11-8v16M25 203h23m-11-8v16m475-8h23m-11-8v16" fill="none" stroke="#b6a281" stroke-width="1"/>
+  <g fill="none" stroke="#786345" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6">
+    <path d="M151 93c13-11 43-11 62 0m-12-11 12 11-16 3"/>
+    <path d="M347 93c13-11 43-11 62 0m-12-11 12 11-16 3"/>
+  </g>
+  <g transform="translate(89)">
+    <circle cy="87" r="55" fill="#fff8e8" stroke="#bda786" stroke-width="1.2"/>
+    <path d="M-43 109c14 5 72 5 86 0m-81 8c20 5 59 5 76 0" fill="none" stroke="#bda786" stroke-width="1.2"/>
+    <path d="M-41 68l-2 7m83-7 2 7m-89 15-2 6m97-6 2 6" stroke="#b96948" stroke-linecap="round"/>
+    <ellipse cy="123" rx="34" ry="4" fill="#9f7c50" opacity=".2"/>
+    <g transform="translate(-43 43)" fill="none" stroke="#503d2c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#d6a480" d="M13 23h58v38c0 7-13 12-29 12s-29-5-29-12Z"/><ellipse fill="#fff8e8" cx="42" cy="23" rx="29" ry="12"/><path d="M13 35c0 7 13 12 29 12s29-5 29-12M13 48c0 7 13 12 29 12s29-5 29-12"/><path d="M55 52l5-2m-5 15 5-2"/>
+    </g>
+    <path d="M-40 142h80" stroke="#b6a281"/>
+    <text y="169" fill="#423426" font-family="Georgia, serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Start free</tspan><tspan x="0" dy="24">Postgres</tspan></text>
+  </g>
+  <g transform="translate(280)">
+    <circle cy="87" r="55" fill="#fff8e8" stroke="#bda786" stroke-width="1.2"/>
+    <path d="M-43 109c14 5 72 5 86 0m-81 8c20 5 59 5 76 0" fill="none" stroke="#bda786" stroke-width="1.2"/>
+    <path d="M-41 68l-2 7m83-7 2 7m-89 15-2 6m97-6 2 6" stroke="#648269" stroke-linecap="round"/>
+    <ellipse cy="123" rx="34" ry="4" fill="#9f7c50" opacity=".2"/>
+    <g transform="translate(-43 43)" fill="none" stroke="#503d2c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 59h12c7 0 12-5 12-12v-3m37-19H60c-7 0-12 5-12 12v3"/><path fill="#bdc9a6" d="M13 23h25v19c0 6-5 10-12 10s-13-4-13-10Z"/><path d="M20 23v-8m11 8v-8"/><path fill="#648269" d="M48 40h25v15c0 7-6 12-13 12s-12-5-12-12Z" transform="rotate(180 60.5 53.5)"/><path d="M55 67v8m11-8v8"/>
+    </g>
+    <path d="M-40 142h80" stroke="#b6a281"/>
+    <text y="169" fill="#423426" font-family="Georgia, serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Connect</tspan><tspan x="0" dy="24">with TLS</tspan></text>
+  </g>
+  <g transform="translate(471)">
+    <circle cy="87" r="55" fill="#fff8e8" stroke="#bda786" stroke-width="1.2"/>
+    <path d="M-43 109c14 5 72 5 86 0m-81 8c20 5 59 5 76 0" fill="none" stroke="#bda786" stroke-width="1.2"/>
+    <path d="M-41 68l-2 7m83-7 2 7m-89 15-2 6m97-6 2 6" stroke="#a96f3b" stroke-linecap="round"/>
+    <ellipse cy="123" rx="34" ry="4" fill="#9f7c50" opacity=".2"/>
+    <g transform="translate(-43 43)" fill="none" stroke="#503d2c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#fff8e8" d="M17 11h33l14 14v48H17Z"/><path d="M50 11v14h14M27 33h22m-22 8h22m-22 8h12"/><circle fill="#e6bd78" cx="61" cy="59" r="16"/><path d="M54 59l5 6 9-11"/>
+    </g>
+    <path d="M-40 142h80" stroke="#b6a281"/>
+    <text y="169" fill="#423426" font-family="Georgia, serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Read a</tspan><tspan x="0" dy="24">test record</tspan></text>
+  </g>
+</svg>

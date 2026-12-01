@@ -6,6 +6,8 @@ import {
 } from "../public/accounts.js";
 import { readFile } from "node:fs/promises";
 import { appExamples, presets } from "../public/presets.js";
+import { codingIntro } from "../public/coding-plans.js";
+import { accountArtAlt } from "../public/account-art.js";
 import { worlds } from "../public/worlds.js";
 
 const templates = {};
@@ -42,29 +44,46 @@ const worldCards = Object.entries(worlds)
   )
   .join("\n");
 
-const accountFields = {
-  intro: escape(accountIntro),
-  checked,
-  local: escape(localTools),
-  index: accounts
-    .map(
-      (p, i) =>
-        `<a href="#platform-${i + 1}">${escape(p.name.split(" · ")[0])}</a>`,
-    )
-    .join(" "),
-  sections: accounts
-    .map(
-      (p, i) =>
-        `<section id="platform-${i + 1}"><h2>${escape(p.name)}</h2><p>${escape(p.offer)}</p><ol>${p.steps.map((s) => "<li>" + escape(s) + "</li>").join("")}</ol><p>${escape(p.limit)}</p><p>${p.links.map(([label, url]) => `<a href="${escape(url)}">${escape(label)}</a>`).join(" · ")}</p></section>`,
-    )
-    .join(""),
-};
+const chapters = [
+  ["source", "Source control", "Keep a copy of your project and its history so you can recover an earlier version."],
+  ["hosting", "Web hosting", "Choose where your app runs. A personal demo, an always-on server and a commercial site can need different plans."],
+  ["database", "Databases", "Start with Neon for a hobby app that needs shared records. Compare how many projects you can keep, what happens when they sit idle and whether you want built-in sign-in."],
+  ["coding", "Coding agents", codingIntro],
+  ["payments", "Test payments", "Use a sandbox to practice checkout with fictional orders. Check fees and seller eligibility before taking real money."],
+  ["storage", "Private file storage", "Add a bucket when people need to upload or download private files. Check storage, requests and downloads separately."],
+];
+
+const legacyAccountIds = ["github", "neon", "railway", "stripe", "s3", "codex", "claude", "cursor"];
+
+function accountCard(p, world) {
+  const legacy = legacyAccountIds.indexOf(p.id);
+  const links = p.links.map(([label, url]) => `<a href="${escape(url)}">${escape(label)}</a>`).join(" ");
+  return `<article id="${escape(p.id)}" class="provider">
+    <img class="diagram" loading="lazy" width="560" height="230" src="/assets/account-${world}-${escape(p.id)}.svg" alt="${escape(accountArtAlt[p.id])}">
+    <div class="provider-body"><h3${legacy < 0 ? "" : ` id="platform-${legacy + 1}"`}>${escape(p.name)}</h3>
+    <p>${escape(p.offer)}</p>
+    <dl><div><dt>What works well</dt><dd>${escape(p.pro)}</dd></div>
+    <div><dt>What to watch</dt><dd>${escape(p.con)}</dd></div></dl>
+    <details><summary>Set up and verify ${escape(p.name.split(" · ")[0])}</summary>
+    <ol>${p.steps.map(step => `<li>${escape(step)}</li>`).join("")}</ol><p>${escape(p.limit)}</p></details>
+    <div class="source-links">${links}</div></div></article>`;
+}
+
+function renderAccounts(world) {
+  const fields = {
+    world, worldName: escape(worlds[world].name), hero: escape(worlds[world].hero),
+    intro: escape(accountIntro), checked: escape(checked), local: escape(localTools),
+    editions: Object.keys(worlds).map(id => `<a href="/accounts?world=${id}"${id === world ? ' aria-current="page"' : ""}>${id === "bakery" ? "Bakery" : "Shelter"} edition</a>`).join(" "),
+    index: chapters.map(([id,title]) => `<a href="#${id}">${escape(title)}</a>`).join(" "),
+    sections: chapters.map(([id,title,intro]) => `<section class="chapter" id="${id}" aria-labelledby="${id}-heading">
+      <h2 id="${id}-heading">${escape(title)}</h2><p class="chapter-intro">${escape(intro)}</p>
+      <div class="providers">${accounts.filter(p => p.category === id).map(p => accountCard(p,world)).join("")}</div></section>`).join(""),
+  };
+  return templates.accounts.replace(/{{(\w+)}}/g, (_, key) => fields[key]);
+}
+
 export function renderPage(page, id) {
-  if (page === "accounts")
-    return templates.accounts.replace(
-      /{{(\w+)}}/g,
-      (_, key) => accountFields[key],
-    );
+  if (page === "accounts") return renderAccounts(id ?? "bakery");
   if (page === "worlds")
     return templates.worlds.replace("{{worldCards}}", worldCards);
   const world = worlds[id];
@@ -89,6 +108,7 @@ export function renderPage(page, id) {
 export function serveWorld(req, res, path, search) {
   const parts = path.replace(/\/$/, "").split("/").slice(1);
   const [id, view = "portal"] = parts;
+  const lastWorld = /(?:^|;\s*)byv-world=([a-z0-9-]+)(?:;|$)/.exec(req.headers.cookie || "")?.[1];
   let page;
   if (path === "/" || path === "/index.html") page = "worlds";
   else if (path === "/accounts") page = "accounts";
@@ -106,10 +126,7 @@ export function serveWorld(req, res, path, search) {
       "/guide/": "guide",
     };
     if (!Object.hasOwn(legacy, path)) return false;
-    const last = /(?:^|;\s*)byv-world=([a-z0-9-]+)(?:;|$)/.exec(
-      req.headers.cookie || "",
-    )?.[1];
-    const world = Object.hasOwn(worlds, last) ? last : "shelter";
+    const world = Object.hasOwn(worlds, lastWorld) ? lastWorld : "shelter";
     const target =
       legacy[path] === "guide" && !search
         ? "/"
@@ -132,7 +149,9 @@ export function serveWorld(req, res, path, search) {
     "Content-Type": "text/html; charset=utf-8",
     "Cache-Control": "no-store",
   });
-  let body = renderPage(page, id);
+  const edition = new URLSearchParams(search).get("world");
+  const accountWorld = Object.hasOwn(worlds, edition) ? edition : Object.hasOwn(worlds, lastWorld) ? lastWorld : "bakery";
+  let body = renderPage(page, page === "accounts" ? accountWorld : id);
   if (
     page === "portal" &&
     new URLSearchParams(search).get("detail") === "detailed"
