@@ -218,3 +218,5 @@ footer {
 .account-index,.mast nav {flex-wrap:wrap}
 .account-index a {font-weight:650;color:#324e40}
 @media(max-width:680px){.mast nav{justify-content:flex-end;gap:.4rem .7rem}.mast{padding-block:.55rem}}
+.detail-picker {display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;border:1px solid var(--line);margin:1rem 0;padding:.65rem 1rem;border-radius:.4rem}
+.detail-picker legend {font-weight:650}

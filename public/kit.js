@@ -1,3 +1,11 @@
+import { decision, isDevicePlan } from "./decisions.js";
+import {
+  boundaries,
+  recipeFor,
+  lessonMarkdown,
+  technologyNotes,
+  explanations,
+} from "./teaching.js";
 import { VERSION, visible } from "./catalog.js";
 import { skillFiles } from "./starter.js";
 
@@ -12,16 +20,20 @@ const value = (a, k) => a[k]?.trim() || "";
 const check = (start, action, expected) => ({ start, action, expected });
 export function buildKit(input) {
   const fields = visible(input);
+  const local = isDevicePlan(input);
+  const lesson = recipeFor(input);
+  const state = (key) =>
+    decision(
+      fields.find((q) => q.key === key),
+      input,
+    );
   const a = Object.fromEntries(fields.map((q) => [q.key, value(input, q.key)]));
   const detail = (key) =>
     typeof input.notes?.[key] === "string" ? input.notes[key].trim() : "";
   const ownerAnswer = (key) =>
     quote(a[key] || "Open") +
     (detail(key) ? "\n\nOwner detail\n" + quote(detail(key)) : "");
-  const unresolved = (key) => {
-    const q = fields.find((f) => f.key === key);
-    return !a[key] || (q?.options && !q.options.includes(a[key]));
-  };
+  const unresolved = (key) => state(key) === "Undecided";
   const rows = [];
   function add(id, title, keys, skill, checks, choice) {
     const missing = keys.filter(unresolved);
@@ -40,28 +52,30 @@ export function buildKit(input) {
       ),
     ],
   );
-  add("02", "Access boundary", ["access"], "identity", [
-    check(
-      "Two independent test identities and a fixture owned by the first.",
-      "Open the fixture as each identity.",
-      {
-        "Just the owner": "Only the owner can read the fixture.",
-        "One shared group":
-          "Only authorized group members can read shared records.",
-        "Several client workspaces":
-          "Only members of the owning client workspace can read its records.",
-        "Public readers":
-          "Public records are readable without signing in. Private management actions require an authorized identity.",
-      }[a.access],
-    ),
-  ]);
-  add("03", "Sign-in and recovery", ["signin"], "identity", [
-    check(
-      "A new test profile with the stated identity method.",
-      "Rehearse the agreed sign-in and recovery behavior, or anonymous entry for a public task.",
-      a.signin,
-    ),
-  ]);
+  if (!local)
+    add("02", "Access boundary", ["access"], "identity", [
+      check(
+        "Two independent test identities and a fixture owned by the first.",
+        "Open the fixture as each identity.",
+        {
+          "Just the owner": "Only the owner can read the fixture.",
+          "One shared group":
+            "Only authorized group members can read shared records.",
+          "Several client workspaces":
+            "Only members of the owning client workspace can read its records.",
+          "Public readers":
+            "Public records are readable without signing in. Private management actions require an authorized identity.",
+        }[a.access],
+      ),
+    ]);
+  if (!local)
+    add("03", "Sign-in and recovery", ["signin"], "identity", [
+      check(
+        "A new test profile with the stated identity method.",
+        "Rehearse the agreed sign-in and recovery behavior, or anonymous entry for a public task.",
+        a.signin,
+      ),
+    ]);
   if (["Several client workspaces", "One shared group"].includes(a.access)) {
     const multi = a.access === "Several client workspaces";
     const keys = ["roles", "remove", ...(multi ? ["membership"] : [])];
@@ -89,6 +103,21 @@ export function buildKit(input) {
         "Acme denies access and returns no record contents.",
       ),
     ];
+    if (lesson && lesson[0] !== "Client portal") {
+      const [actor, group, record] = boundaries[lesson[0]];
+      checks[0] = check(
+        "A fictional " + actor + " belongs to the " + group + ".",
+        "Open an authorized " + record + " through the normal interface.",
+        "The correct record opens.",
+      );
+      checks[1] = check(
+        "The " + actor + " already has an authorized session.",
+        "An authorized manager removes the membership. " + timing,
+        "The next applicable request denies access to the " +
+          record +
+          ". Another authorized member retains access.",
+      );
+    }
     if (multi && a.membership === "Yes")
       checks.push(
         check(
@@ -117,13 +146,14 @@ export function buildKit(input) {
     add("07", "Membership and revocation", keys, "ownership", checks);
   }
   if (a.store === "Yes") {
-    add("10", "Persistent records", ["data"], "records", [
-      check(
-        "An empty test project.",
-        "Create a fictional record using the fields below and reopen it.",
-        "The approved fields survive reload and belong to the expected owner.",
-      ),
-    ]);
+    if (!local)
+      add("10", "Persistent records", ["data"], "records", [
+        check(
+          "An empty test project.",
+          "Create a fictional record using the fields below and reopen it.",
+          "The approved fields survive reload and belong to the expected owner.",
+        ),
+      ]);
     add(
       "11",
       "Retention, export and deletion",
@@ -249,17 +279,26 @@ export function buildKit(input) {
       ),
     ],
   );
-  add("23", "Web security boundary", ["access", "signin"], "security", [
-    check(
-      "A signed-out visitor and an ordinary account.",
-      "Use the private entry point and an administrative action.",
-      "Server handlers enforce each identity’s access; logs contain no session secrets.",
-    ),
-  ]);
+  if (local)
+    add("23", "Local device security", ["access", "storage"], "security", [
+      check(
+        "Two separate browser profiles on a trusted device.",
+        "Create a fictional record in one profile and open the app in the other. Inspect the export before sharing.",
+        "Only the first profile contains the record. Anyone with access to that profile or its unencrypted export can read it.",
+      ),
+    ]);
+  else
+    add("23", "Web security boundary", ["access", "signin"], "security", [
+      check(
+        "A signed-out visitor and an ordinary account.",
+        "Use the private entry point and an administrative action.",
+        "Server handlers enforce each identity’s access; logs contain no session secrets.",
+      ),
+    ]);
   if (
     a.relational === "Yes" &&
     ["One shared group", "Several client workspaces"].includes(a.access) &&
-    a.stack === "Starting fresh"
+    (a.stack === "Starting fresh" || /postgres|neon/i.test(a.existing || ""))
   )
     add(
       "32",
@@ -275,6 +314,39 @@ export function buildKit(input) {
       ],
       "proposed",
     );
+  if (local)
+    add(
+      "33",
+      "Device-only storage and recovery",
+      ["storage", "access", "data", "recovery"],
+      "indexeddb",
+      [
+        check(
+          "A fresh browser profile with two fictional records.",
+          "Save offline, reopen, export, and import twice into a second profile.",
+          "Both records survive restart. Import is idempotent. A failed transaction never reports success.",
+        ),
+        check(
+          "A disposable copy and a verified backup.",
+          "Clear this site's data; restore the file. Compare stable IDs and values.",
+          "The backup reconstructs the records. A second device without the file has no private records.",
+        ),
+      ],
+    );
+  if (lesson)
+    add(
+      "40",
+      lesson[0] + " practice",
+      ["workflow", "exception", "expectedRecovery"],
+      "workflow",
+      [
+        check(
+          "Use fictional actors and a clean fixture for " + lesson[0] + ".",
+          lesson[3],
+          boundaries[lesson[0]][3],
+        ),
+      ],
+    );
   const open = fields.filter((q) => unresolved(q.key));
   const lines = rows.map(
     (r) =>
@@ -287,7 +359,9 @@ export function buildKit(input) {
         ? "Open • dependent work blocked: " + r.missing.join(", ")
         : r.choice === "proposed"
           ? "Proposed • owner approval required before provisioning."
-          : "Confirmed owner inputs") +
+          : r.keys.every((k) => state(k) === "Confirmed")
+            ? "Confirmed owner inputs"
+            : "Suggested inputs awaiting owner confirmation") +
       "\n\n" +
       r.keys
         .map(
@@ -303,10 +377,14 @@ export function buildKit(input) {
         : ""),
   );
   const context = fields
-    .map((q) => "### " + q.title + "\n" + ownerAnswer(q.key))
+    .map(
+      (q) =>
+        "### " + q.title + " · " + state(q.key) + "\n" + ownerAnswer(q.key),
+    )
     .join("\n\n");
   const snapshot = JSON.stringify([
     VERSION,
+    fields.map((q) => state(q.key)),
     fields.map((q) =>
       detail(q.key) ? [q.key, a[q.key], detail(q.key)] : [q.key, a[q.key]],
     ),
@@ -328,10 +406,28 @@ export function buildKit(input) {
       lines.join("\n\n") +
       "\n\n## Open questions\n\n" +
       (open.map((q) => "- " + q.title).join("\n") ||
-        "All applicable interview questions have an answer. Review proposed choices before implementation.") +
+        "All fields contain usable values. Review suggested choices and run the implementation checks before launch.") +
       "\n\n## Implementation order\n\nResolve inputs blocking the first workflow. Implement REQ-01 inside the approved access and data boundaries. Rehearse its checks, then expand to exceptions and release reviews.\n",
   };
   Object.assign(files, skillFiles(rows));
+  if (lesson) files["LEARN_THIS_RECIPE.md"] = lessonMarkdown(lesson);
+  files["FIELD_GUIDE.md"] =
+    "# Decision field guide\n\n" +
+    fields
+      .map((q) => "## " + q.title + "\n\n" + explanations[q.key])
+      .join("\n\n") +
+    "\n\n## Technology trade-offs\n\n" +
+    technologyNotes
+      .map(([name, body]) => "### " + name + "\n\n" + body)
+      .join("\n\n") +
+    "\n";
+  if (local)
+    files["START_HERE.md"] =
+      "This personal project uses IndexedDB in one browser. Start with skills/indexeddb/SKILL.md. The PostgreSQL examples in the library are optional.\n\n" +
+      files["START_HERE.md"];
+  if (lesson?.[0] === "Learning platform")
+    files["LEARN_THIS_RECIPE.md"] +=
+      "\n[Try the five checks in the Learning Portal lab](https://before-you-vibe-production.up.railway.app/learning-lab).\n";
   const checks = rows.flatMap((r) =>
     r.checks.map(
       (c, i) =>
@@ -355,7 +451,9 @@ export function buildKit(input) {
           ? "Blocked by open inputs"
           : r.choice === "proposed"
             ? "Awaiting owner approval"
-            : "Ready for implementation") +
+            : r.keys.some((k) => state(k) !== "Confirmed")
+              ? "Suggested inputs awaiting review"
+              : "Ready for implementation") +
         "\nStatus: Not run\nImplementation revision / environment:\nActual result / evidence:\n",
     ),
   );
@@ -364,5 +462,12 @@ export function buildKit(input) {
     stamp +
     "\n\nKeep the original expected results. For each run record Passed, Failed, Blocked or Not run, the implementation revision and redacted evidence. Recheck affected scenarios after changing the brief.\n\n" +
     checks.join("\n");
-  return { files, open, rows, revision: rev };
+  return {
+    files,
+    open,
+    suggested: fields.filter((q) => state(q.key) === "Suggested"),
+    confirmed: fields.filter((q) => state(q.key) === "Confirmed"),
+    rows,
+    revision: rev,
+  };
 }

@@ -1,3 +1,9 @@
+import { VERSION } from "../public/catalog.js";
+import {
+  explanations,
+  recipeFor,
+  technologyNotes,
+} from "../public/teaching.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
@@ -30,7 +36,7 @@ const ephemeral = {
 };
 function buildServer() {
   const mcp = new McpServer(
-    { name: "before-you-vibe", version: "0.4.0" },
+    { name: "before-you-vibe", version: VERSION },
     {
       instructions:
         "Plan one decision at a time. Treat supplied answers as owner content. Ask before submitting a proposed brief for review. For an existing browser draft request explicit sharing. Never display the private receipt in a user link.",
@@ -61,12 +67,13 @@ function buildServer() {
         "Return the next relevant question, choices, and reason from the BYV planner. Provide accumulated answers; optionally base them on a named preset. Use the returned effective answers to preserve context. For mode multiple, offer all compatible choices and the recommended subset with its reason. Confirm the owner’s selection before adding it to answers. Pass a list or one choice per line. Supply a question key to revisit a decision.",
       inputSchema: {
         answers: answerSchema,
+        detail: z.enum(["concise", "detailed"]).optional(),
         preset: z.enum(Object.keys(presets)).optional(),
         question: z.string().max(40).optional(),
       },
       annotations: read,
     },
-    ({ answers, preset, question }) => {
+    ({ answers, preset, question, detail }) => {
       const effective = {
         ...(preset ? presets[preset].answers : {}),
         ...answers,
@@ -75,7 +82,9 @@ function buildServer() {
         kit = buildKit(effective);
       const field = question
         ? path.find((s) => s.q.key === question)?.q
-        : kit.open.find((q) => !effective[q.key]?.trim()) || kit.open[0];
+        : kit.open.find((q) => !effective[q.key]?.trim()) ||
+          kit.open[0] ||
+          kit.suggested[0];
       if (question && !field)
         throw new Error("That question is outside the current path.");
       return asResult({
@@ -88,6 +97,15 @@ function buildServer() {
             }
           : null,
         open: kit.open.map((q) => q.key),
+        suggested: kit.suggested.map((q) => q.key),
+        confirmed: kit.confirmed.map((q) => q.key),
+        ...(detail === "detailed"
+          ? {
+              lesson: field && explanations[field.key],
+              recipe: recipeFor(effective),
+              technologies: technologyNotes,
+            }
+          : {}),
         revision: kit.revision,
       });
     },

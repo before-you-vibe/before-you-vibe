@@ -1,3 +1,4 @@
+import { deviceStore } from "./decisions.js";
 import { courseStartingAnswers } from "./multiple.js";
 import { samples } from "./catalog.js";
 
@@ -108,7 +109,17 @@ export const presets = {
   tracker: {
     title: "Personal reading log",
     summary: "Record books and dates in a private reading history.",
-    answers: samples.tracker,
+    answers: {
+      ...samples.tracker,
+      relational: "No",
+      storage: deviceStore,
+      lifecycle:
+        "Export a versioned reading log. Delete records from this browser when requested.",
+      recovery:
+        "Export to a private file and restore into a fresh browser profile. Reimporting keeps one copy per stable book ID.",
+      budget:
+        "Zero hosting spend for personal records. Keep a backup after each reading session.",
+    },
   },
 };
 for (const [

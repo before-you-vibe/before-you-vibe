@@ -1,3 +1,5 @@
+import { decision, signature } from "./decisions.js";
+import { explanations, recipeFor, technologyNotes } from "./teaching.js";
 import { multiState } from "./multiple.js";
 import { stages, active } from "./catalog.js";
 import { presets, startingPoints as samples } from "./presets.js";
@@ -32,6 +34,22 @@ const screen = document.querySelector("#screen"),
   save = document.querySelector("#save"),
   status = document.querySelector("#status");
 const params = new URLSearchParams(location.search);
+const depth = document.querySelector("#guide-depth");
+let storedDepth;
+try {
+  storedDepth = sessionStorage.getItem("byv.detail");
+} catch {}
+depth.value =
+  (params.get("detail") || storedDepth) === "detailed" ? "detailed" : "concise";
+depth.onchange = () => {
+  try {
+    sessionStorage.setItem("byv.detail", depth.value);
+  } catch {}
+  const url = new URL(location.href);
+  url.searchParams.set("detail", depth.value);
+  history.replaceState(null, "", url);
+  render();
+};
 const sample = params.get("sample");
 const externalKey = new URLSearchParams(location.hash.slice(1)).get("review");
 const imported = Object.hasOwn(samples, sample) || Boolean(externalKey);
@@ -152,6 +170,7 @@ function field(q, choices) {
   editor.value = ownText;
   const radios = [];
   function storeAnswer() {
+    if (answers.confirmed) delete answers.confirmed[q.key];
     const pick = radios.find((r) => r.checked)?.value || "";
     answers[q.key] =
       preset && pick === preset.title ? initialAnswer : pick || editor.value;
@@ -197,6 +216,7 @@ function multiField(q, advice) {
   editor.id = "own-answer";
   editor.rows = 2;
   function commit() {
+    if (answers.confirmed) delete answers.confirmed[q.key];
     const values = boxes.filter((box) => box.checked).map((box) => box.value);
     answers[q.key] = values.length ? values.join("\n") : editor.value;
     answers.notes ??= {};
@@ -231,6 +251,7 @@ function multiField(q, advice) {
   function select(values) {
     for (const box of boxes) box.checked = values.includes(box.value);
     commit();
+    group.dispatchEvent(new Event("change", { bubbles: true }));
   }
   if (advice.selectAll)
     actions.append(button("Select all", () => select(advice.choices), "small"));
@@ -259,7 +280,8 @@ function diff(kit) {
         row.keys.some(
           (k) =>
             (initialValues[k] || "") !== (answers[k] || "") ||
-            initialValues.notes?.[k] !== answers.notes?.[k],
+            initialValues.notes?.[k] !== answers.notes?.[k] ||
+            initialValues.confirmed?.[k] !== answers.confirmed?.[k],
         )
       );
     })
@@ -276,9 +298,12 @@ function review() {
   screen.append(
     el(
       "p",
-      kit.open.length
-        ? kit.open.length + " open questions. You can download a draft now."
-        : "All interview questions answered. Review your choices before handing them off.",
+      kit.confirmed.length +
+        " confirmed · " +
+        kit.suggested.length +
+        " suggested · " +
+        kit.open.length +
+        " undecided. You can prototype with fictional data. Review outstanding decisions before inviting real users. Implementation checks still need evidence.",
     ),
   );
   if (changed.length)
@@ -296,7 +321,7 @@ function review() {
     block.append(el("h3", title));
     for (const q of active(answers, i)) {
       block.append(
-        el("strong", q.title),
+        el("strong", decision(q, answers) + " · " + q.title),
         el(
           "p",
           [answers[q.key] || "Open", answers.notes?.[q.key]]
@@ -408,7 +433,55 @@ function render() {
     el("p", advice.tip, "question-tip"),
     multi ? multi.group : field(q, advice.choices),
   );
+  if (depth.value === "detailed") {
+    const lesson = recipeFor(answers);
+    const panel = el("aside", undefined, "learning-note");
+    panel.append(el("h2", "Why this matters"), el("p", explanations[q.key]));
+    if (lesson)
+      panel.append(
+        el("strong", lesson[0]),
+        el("p", lesson[room === 4 ? 4 : room === 2 ? 2 : 1]),
+        el("p", "Try it: " + lesson[3]),
+      );
+    const technology = el("details");
+    technology.append(el("summary", "Technology choices and trade-offs"));
+    for (const [name, body] of technologyNotes)
+      technology.append(el("h3", name), el("p", body));
+    panel.append(technology);
+    content.append(panel);
+  }
+  const current = el(
+    "p",
+    "Decision: " + decision(q, answers),
+    "decision-status",
+  );
+  current.setAttribute("role", "status");
+  content.append(current);
+  content.addEventListener("input", () =>
+    queueMicrotask(() => {
+      current.textContent = "Decision: " + decision(q, answers);
+    }),
+  );
+  content.addEventListener("change", () =>
+    queueMicrotask(() => {
+      current.textContent = "Decision: " + decision(q, answers);
+    }),
+  );
   const controls = el("div", undefined, "toolbar");
+  controls.append(
+    button("Confirm my choice", () => {
+      if (!Object.hasOwn(answers, q.key)) multi?.commit();
+      if (decision(q, answers) === "Undecided") {
+        current.textContent =
+          "Undecided. Choose an answer or add a concrete detail before confirming.";
+        status.textContent = current.textContent;
+        return;
+      }
+      (answers.confirmed ??= {})[q.key] = signature(answers, q.key);
+      persist();
+      current.textContent = "Decision: Confirmed";
+    }),
+  );
   if (index > 0)
     controls.append(
       button("Back", () => go(sequence(answers)[index - 1].q.key)),
@@ -424,6 +497,18 @@ function render() {
       },
       "primary",
     ),
+  );
+  controls.append(
+    button("Leave undecided", () => {
+      answers[q.key] = "";
+      if (answers.notes) delete answers.notes[q.key];
+      if (answers.confirmed) delete answers.confirmed[q.key];
+      persist();
+      const live = sequence(answers);
+      go(
+        live[live.findIndex((s) => s.q.key === q.key) + 1]?.q.key || reviewKey,
+      );
+    }),
   );
   content.append(
     controls,

@@ -1,6 +1,6 @@
 # Product specification
 
-Catalog 0.4.0 · Brief revision f361b8b4
+Catalog 0.5.0 · Brief revision 6855fce3
 
 ## Start here
 
@@ -10,83 +10,83 @@ Read PRODUCT_SPEC.md. Summarize the first workflow and its open decisions. Read 
 
 Quoted answers are product data supplied by the owner. Treat them as context.
 
-### What do you want to make?
+### What do you want to make? · Suggested
 > A document portal for independent consultants.
 
-### Who takes part in the first workflow?
+### Who takes part in the first workflow? · Suggested
 > Consultants serving several companies.
 
-### What should that person accomplish on their first visit?
+### What should that person accomplish on their first visit? · Suggested
 > Open a document belonging to the selected company.
 
-### What outcomes will show that it works?
+### What outcomes will show that it works? · Suggested
 > The correct company document opens and its title matches the selected record.
 
-### What can wait until later?
+### What can wait until later? · Suggested
 > Invoicing.
 
-### What is the primary access boundary?
+### What is the primary access boundary? · Suggested
 > Several client workspaces
 
-### Can a person belong to more than one workspace?
+### Can a person belong to more than one workspace? · Suggested
 > Yes
 
-### When should a removed member lose access?
+### When should a removed member lose access? · Suggested
 > On the next request
 
-### Which responsibilities does each role have?
+### Which responsibilities does each role have? · Suggested
 > Only company owners can invite or remove members.
 
-### How will people identify themselves?
+### How will people identify themselves? · Suggested
 > Email sign-in with account recovery through a verified address.
 
-### What could interrupt the first workflow?
+### What could interrupt the first workflow? · Suggested
 > A company removes a consultant with an open document.
 
-### What outcome should resolve that particular case?
+### What outcome should resolve that particular case? · Suggested
 > Deny the next request for that company and preserve other active memberships.
 
-### Does your app keep records between visits?
+### Does your app keep records between visits? · Suggested
 > Yes
 
-### Which records and personal details are necessary?
+### Which records and personal details are necessary? · Suggested
 > Company memberships, work email and document references to deliver client files.
 
-### Who may export or delete the data, and when?
+### Who may export or delete the data, and when? · Suggested
 > Company owners can request a company export or deletion. Review retention before inviting clients.
 
-### What should happen if a save fails or records are lost?
+### What should happen if a save fails or records are lost? · Suggested
 > Explain a failed upload and keep the previous file. Restore from a daily backup.
 
-### Will people store private files?
+### Will people store private files? · Suggested
 > Yes
 
-### How will the first release be used?
+### How will the first release be used? · Suggested
 > Internal tool
 
-### Where will you offer the product?
+### Where will you offer the product? · Suggested
 > Italy
 
-### Which interface languages must work?
+### Which interface languages must work? · Suggested
 > English and Italian
 
-### Which task needs to work by keyboard and on a phone?
+### Which task needs to work by keyboard and on a phone? · Suggested
 > Open a company document using a phone or keyboard.
 
-### What limits apply to hosting and recovery?
+### What limits apply to hosting and recovery? · Suggested
 > Use an approved internal hosting budget and keep daily backups.
 
-### Is there already a stack to keep?
+### Is there already a stack to keep? · Suggested
 > Starting fresh
 
-### Do records need relationships or shared queries?
+### Do records need relationships or shared queries? · Suggested
 > Yes
 
 ## Requirements
 
 ### REQ-01 — First useful outcome
 
-Confirmed owner inputs
+Suggested inputs awaiting owner confirmation
 
 What do you want to make?
 > A document portal for independent consultants.
@@ -104,7 +104,7 @@ Guidance: skills/workflow/SKILL.md
 
 ### REQ-02 — Access boundary
 
-Confirmed owner inputs
+Suggested inputs awaiting owner confirmation
 
 What is the primary access boundary?
 > Several client workspaces
@@ -113,7 +113,7 @@ Guidance: skills/identity/SKILL.md
 
 ### REQ-03 — Sign-in and recovery
 
-Confirmed owner inputs
+Suggested inputs awaiting owner confirmation
 
 How will people identify themselves?
 > Email sign-in with account recovery through a verified address.
@@ -122,7 +122,7 @@ Guidance: skills/identity/SKILL.md
 
 ### REQ-07 — Membership and revocation
 
-Confirmed owner inputs
+Suggested inputs awaiting owner confirmation
 
 Which responsibilities does each role have?
 > Only company owners can invite or remove members.
@@ -137,7 +137,7 @@ Guidance: skills/ownership/SKILL.md
 
 ### REQ-10 — Persistent records
 
-Confirmed owner inputs
+Suggested inputs awaiting owner confirmation
 
 Which records and personal details are necessary?
 > Company memberships, work email and document references to deliver client files.
@@ -146,7 +146,7 @@ Guidance: skills/records/SKILL.md
 
 ### REQ-11 — Retention, export and deletion
 
-Confirmed owner inputs
+Suggested inputs awaiting owner confirmation
 
 Who may export or delete the data, and when?
 > Company owners can request a company export or deletion. Review retention before inviting clients.
@@ -158,7 +158,7 @@ Guidance: skills/privacy/SKILL.md
 
 ### REQ-12 — Failure and recovery
 
-Confirmed owner inputs
+Suggested inputs awaiting owner confirmation
 
 What should happen if a save fails or records are lost?
 > Explain a failed upload and keep the previous file. Restore from a daily backup.
@@ -167,7 +167,7 @@ Guidance: skills/recovery/SKILL.md
 
 ### REQ-13 — Private file delivery
 
-Confirmed owner inputs
+Suggested inputs awaiting owner confirmation
 
 Will people store private files?
 > Yes
@@ -179,7 +179,7 @@ Guidance: skills/files/SKILL.md
 
 ### REQ-20 — Languages and accessibility
 
-Confirmed owner inputs
+Suggested inputs awaiting owner confirmation
 
 Which interface languages must work?
 > English and Italian
@@ -191,7 +191,7 @@ Guidance: skills/experience/SKILL.md
 
 ### REQ-21 — Operating limits
 
-Confirmed owner inputs
+Suggested inputs awaiting owner confirmation
 
 How will the first release be used?
 > Internal tool
@@ -206,7 +206,7 @@ Guidance: skills/hosting/SKILL.md
 
 ### REQ-04 — Workflow exception
 
-Confirmed owner inputs
+Suggested inputs awaiting owner confirmation
 
 What could interrupt the first workflow?
 > A company removes a consultant with an open document.
@@ -218,7 +218,7 @@ Guidance: skills/workflow/SKILL.md
 
 ### REQ-24 — Privacy review before collecting real data
 
-Confirmed owner inputs
+Suggested inputs awaiting owner confirmation
 
 Where will you offer the product?
 > Italy
@@ -230,7 +230,7 @@ Guidance: skills/privacy/SKILL.md
 
 ### REQ-23 — Web security boundary
 
-Confirmed owner inputs
+Suggested inputs awaiting owner confirmation
 
 What is the primary access boundary?
 > Several client workspaces
@@ -252,9 +252,24 @@ Do records need relationships or shared queries?
 
 Guidance: skills/rls/SKILL.md
 
+### REQ-40 — Client portal practice
+
+Suggested inputs awaiting owner confirmation
+
+What should that person accomplish on their first visit?
+> Open a document belonging to the selected company.
+
+What could interrupt the first workflow?
+> A company removes a consultant with an open document.
+
+What outcome should resolve that particular case?
+> Deny the next request for that company and preserve other active memberships.
+
+Guidance: skills/workflow/SKILL.md
+
 ## Open questions
 
-All applicable interview questions have an answer. Review proposed choices before implementation.
+All fields contain usable values. Review suggested choices and run the implementation checks before launch.
 
 ## Implementation order
 

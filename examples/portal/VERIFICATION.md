@@ -1,6 +1,6 @@
 # Verification log
 
-Catalog 0.4.0 · Brief revision f361b8b4
+Catalog 0.5.0 · Brief revision 6855fce3
 
 Keep the original expected results. For each run record Passed, Failed, Blocked or Not run, the implementation revision and redacted evidence. Recheck affected scenarios after changing the brief.
 
@@ -16,7 +16,7 @@ Expected
 > The correct company document opens and its title matches the selected record.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -33,7 +33,7 @@ Expected
 > Only members of the owning client workspace can read its records.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -50,7 +50,7 @@ Expected
 > Email sign-in with account recovery through a verified address.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -67,7 +67,7 @@ Expected
 > Both records are available.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -84,7 +84,7 @@ Expected
 > Acme denies access and returns no record contents.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -101,7 +101,7 @@ Expected
 > Birch continues to return its record.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -118,7 +118,7 @@ Expected
 > Only company owners can invite or remove members.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -135,7 +135,7 @@ Expected
 > The approved fields survive reload and belong to the expected owner.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -152,7 +152,7 @@ Expected
 > Company owners can request a company export or deletion. Review retention before inviting clients.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -169,7 +169,7 @@ Expected
 > Explain a failed upload and keep the previous file. Restore from a daily backup.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -186,7 +186,7 @@ Expected
 > Only the authorized user receives the original file bytes.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -203,7 +203,7 @@ Expected
 > The stated task finishes, the result is understandable in the selected language, and focus remains visible.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -220,7 +220,7 @@ Expected
 > The owner records a decision and a response to reaching the limit.
 
 Method: Owner review
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -237,7 +237,7 @@ Expected
 > Deny the next request for that company and preserve other active memberships.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -254,7 +254,7 @@ Expected
 > The owner records applicability, evidence and unresolved questions. Any required safeguards have an assigned reviewer before release.
 
 Method: Owner review
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -271,7 +271,7 @@ Expected
 > Server handlers enforce each identity’s access; logs contain no session secrets.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -289,6 +289,23 @@ Expected
 
 Method: Manual rehearsal or equivalent automated scenario
 Eligibility: Awaiting owner approval
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-40a · REQ-40
+
+Setup
+> Use fictional actors and a clean fixture for Client portal.
+
+Action
+> Alex loses Acme access in the current session and can still download the Birch document.
+
+Expected
+> Only current members can read the document bytes.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:

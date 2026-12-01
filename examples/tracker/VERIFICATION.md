@@ -1,6 +1,6 @@
 # Verification log
 
-Catalog 0.4.0 · Brief revision 4bd06725
+Catalog 0.5.0 · Brief revision 649ff92d
 
 Keep the original expected results. For each run record Passed, Failed, Blocked or Not run, the implementation revision and redacted evidence. Recheck affected scenarios after changing the brief.
 
@@ -16,7 +16,7 @@ Expected
 > The saved title and date appear after reopening the log.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -33,7 +33,7 @@ Expected
 > Only the owner can read the fixture.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -50,7 +50,7 @@ Expected
 > Let the owner sign in and recover access using a verified email.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -67,7 +67,7 @@ Expected
 > The approved fields survive reload and belong to the expected owner.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -84,7 +84,7 @@ Expected
 > Only the reader can export and delete their entries. Keep entries until deleted.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -101,7 +101,7 @@ Expected
 > Keep the typed title when a save fails and offer retry. Restore the latest available backup.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -118,7 +118,7 @@ Expected
 > The stated task finishes, the result is understandable in the selected language, and focus remains visible.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -135,7 +135,7 @@ Expected
 > The owner records a decision and a response to reaching the limit.
 
 Method: Owner review
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -169,7 +169,7 @@ Expected
 > Store one entry and show the saved title.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -186,7 +186,7 @@ Expected
 > The owner records applicability, evidence and unresolved questions. Any required safeguards have an assigned reviewer before release.
 
 Method: Owner review
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
@@ -203,7 +203,24 @@ Expected
 > Server handlers enforce each identity’s access; logs contain no session secrets.
 
 Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Ready for implementation
+Eligibility: Suggested inputs awaiting review
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-40a · REQ-40
+
+Setup
+> Use fictional actors and a clean fixture for Personal reading log.
+
+Action
+> Add one fictional title, reload, export, then import twice in a clean profile. Exactly one entry with its original date should appear.
+
+Expected
+> Stable IDs preserve one entry per book after reimport.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Suggested inputs awaiting review
 Status: Not run
 Implementation revision / environment:
 Actual result / evidence:

@@ -1,3 +1,5 @@
+import { learningLab } from "./learning-lab/lab.mjs";
+import { license } from "../public/license.js";
 import { serveWorld } from "./world-pages.js";
 import { connector } from "./connector.js";
 import { createServer } from "node:http";
@@ -20,6 +22,26 @@ async function downloadBytes(id) {
   return downloads.get(id);
 }
 
+const lab = learningLab({
+  asset: async (route, res) => {
+    const source = (name) =>
+      readFile(new URL("./learning-lab/" + name, import.meta.url), "utf8");
+    if (route === "lab.css") {
+      res.setHeader("Content-Type", "text/css");
+      res.end(await source("lab.css"));
+      return;
+    }
+    const files = { LICENSE: license };
+    for (const name of ["README.md", "lab.mjs", "lab.css", "run.mjs"])
+      files[name] = await source(name);
+    res.writeHead(200, {
+      "Content-Type": "application/zip",
+      "Content-Disposition": 'attachment; filename="byv-learning-lab.zip"',
+    });
+    res.end(Buffer.from(await zip(files).arrayBuffer()));
+  },
+});
+
 const root = fileURLToPath(new URL("../public/", import.meta.url));
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -41,6 +63,10 @@ const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost");
     const path = decodeURIComponent(url.pathname);
+    if (/^\/learning-lab(?:\/|$)/.test(path)) {
+      await lab(req, res, url);
+      return;
+    }
     if (["/mcp", "/api/share", "/api/review"].includes(path)) {
       await connector(req, res, path);
       return;

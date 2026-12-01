@@ -1,4 +1,4 @@
-# Technical skill review · catalog 0.4.0
+# Technical skill review · catalog 0.5.0
 
 Reviewed 1 December 2026. The existing kit provided transaction-scoped PostgreSQL identities, role checks, payment reconciliation and a restore exercise. The remaining gaps concerned service configuration, operational evidence and decisions that belong to the product owner. Each row below identifies a change and what an implementation team still needs to prove.
 
@@ -16,6 +16,7 @@ Reviewed 1 December 2026. The existing kit provided transaction-scoped PostgreSQ
 | Files | Quarantine uploads and cover previews, object versions and caches. | Check access before and after revocation using harmless fixtures. |
 | Recovery | Set downtime and data-loss targets, isolate backup permissions and reapply deletions. | Measure an isolated restore and show previously deleted records stay inaccessible. |
 | Privacy | Add an applicability assessment and worksheet covering legal basis, vendors, transfers, rights, children, DPIA screening and incidents. | Assign a reviewer and document decisions for the actual markets, people and providers. |
+| IndexedDB | Use a browser object store for an eligible single-device project. Teach transaction completion, quota failures, export and schema-versioned import. | Restore two fictional records to a fresh profile, retry the import, and check the count and values. |
 | Payments | Separate live and test credentials, rehearse delayed payments and refunds. | Reconcile sandbox orders and show the agreed course entitlement after each transition. |
 
 The BYV test suite exercises planning, branching, MCP and the generated artifacts. Provider-side controls, legal decisions, incident response, screen-reader usability in the resulting app and real recovery times require evidence from that app. Every generated verification log starts at **Not run**.

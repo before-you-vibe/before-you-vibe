@@ -24,6 +24,13 @@ export const answerSchema = z.strictObject({
         : fields[key],
     ]),
   ),
+  confirmed: z
+    .strictObject(
+      Object.fromEntries(
+        questions.flat().map((q) => [q.key, z.string().max(100000).optional()]),
+      ),
+    )
+    .optional(),
   notes: z.strictObject(fields).optional(),
 });
 const lifetime = 10 * 60 * 1000,
@@ -81,7 +88,7 @@ export function takeShare(receipt) {
 export function createReview(answers) {
   return put({
     kind: "review",
-    answers: visibleAnswers(cleanAnswers(answers)),
+    answers: visibleAnswers(cleanAnswers({ ...answers, confirmed: {} })),
   });
 }
 export function readReview(id) {

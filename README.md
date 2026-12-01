@@ -6,9 +6,11 @@ Before You Vibe is a free, open-source field guide for people defining a small w
 
 Choose The Morning Bakery or Signal Shelter for the same interview, technical library and AI connection. Every world offers the ten app kits. [Contribute a world, an example or a skill improvement](CONTRIBUTING.md).
 
+**Make vibe coding a craft people can trust.** [Practice five checks in the Learning Portal](https://before-you-vibe-production.up.railway.app/learning-lab) or explore the [community roadmap and upcoming Hall of Fame](docs/ROADMAP.md).
+
 ## First-time setup
 
-Read the [free account guide](https://before-you-vibe-production.up.railway.app/accounts) on the web or open `FREE_ACCOUNTS.md` in any kit. Read the [13-skill review](docs/SKILL-REVIEW.md) for the changes and remaining implementation checks. The privacy worksheet is in `reference/privacy-review.md`. Guided interviews offer editable recommendations on multiple-choice steps.
+Read the [free account guide](https://before-you-vibe-production.up.railway.app/accounts) on the web or open `FREE_ACCOUNTS.md` in any kit. Read the [14-skill review](docs/SKILL-REVIEW.md) for the changes and remaining implementation checks. The privacy worksheet is in `reference/privacy-review.md`. Guided interviews offer editable recommendations on multiple-choice steps.
 
 ## Try the handoff
 
@@ -17,11 +19,11 @@ Read the [free account guide](https://before-you-vibe-production.up.railway.app/
 3. Unzip it in the workspace used by your coding agent. Follow the starting instruction in `PRODUCT_SPEC.md`. Your selected procedures live in `skills/<name>/SKILL.md`; record repeatable results in `VERIFICATION.md`.
 4. Change an access decision, generate a fresh kit, and compare requirement IDs. Every new verification log starts at **Not run**.
 
-The web interview runs in the browser and shows one question at a time. Answers stay in the browser during the interview. Local saving is optional. An explicitly approved MCP handoff shares the selected snapshot with the connected client. The app has no analytics, account system, AI service or application database. Exported briefs may contain what you typed; review them before sharing. A fresh hobby project with relational data receives a proposed Neon option. Existing stacks stay in the brief.
+The web interview runs in the browser and shows one question at a time. Answers stay in the browser during the interview. Local saving is optional. An explicitly approved MCP handoff shares the selected snapshot with the connected client. The planner runs without analytics, accounts or hosted AI. The separate Learning Portal lab stores temporary fictional classrooms in SQLite. Exported briefs may contain what you typed; review them before sharing. A fresh hobby project with relational data receives a proposed Neon option. A single-device tracker can use IndexedDB. The guide explains export, eviction and the limits of using one browser profile. Existing stacks stay in the brief.
 
 ## Run locally
 
-Use Node.js 22 or later. Run `npm ci`, then `npm start` and open http://localhost:8080. The planner and MCP connector run without model credentials. Set `PORT` to choose a different port. Run `npm test` for the release checks. The Railway service builds the supplied Dockerfile and checks `/health`.
+Use Node.js 22.13 or later. Run `npm ci`, then `npm start` and open http://localhost:8080. The planner and MCP connector run without model credentials. Set `PORT` to choose a different port. Run `npm test` for the release checks. The Railway service builds the supplied Dockerfile and checks `/health`.
 
 ## Explore and contribute
 

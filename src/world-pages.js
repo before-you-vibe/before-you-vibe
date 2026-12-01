@@ -132,6 +132,12 @@ export function serveWorld(req, res, path, search) {
     "Content-Type": "text/html; charset=utf-8",
     "Cache-Control": "no-store",
   });
-  res.end(req.method === "HEAD" ? undefined : renderPage(page, id));
+  let body = renderPage(page, id);
+  if (
+    page === "portal" &&
+    new URLSearchParams(search).get("detail") === "detailed"
+  )
+    body = body.replaceAll("/guide?", "/guide?detail=detailed&amp;");
+  res.end(req.method === "HEAD" ? undefined : body);
   return true;
 }

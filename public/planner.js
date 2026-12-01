@@ -1,3 +1,4 @@
+import { signature } from "./decisions.js";
 import { multiple, multiGuidance } from "./multiple.js";
 import { active, stages, questions } from "./catalog.js";
 import { presets } from "./presets.js";
@@ -31,6 +32,10 @@ export function cleanAnswers(source = {}) {
       (result.notes ??= {})[q.key] = source.notes[q.key].slice(0, 8000);
     }
   }
+  for (const q of questions.flat()) {
+    if (result[q.key] && source.confirmed?.[q.key] === signature(result, q.key))
+      (result.confirmed ??= {})[q.key] = source.confirmed[q.key];
+  }
   return result;
 }
 export function visibleAnswers(source) {
@@ -43,6 +48,10 @@ export function visibleAnswers(source) {
       result[q.key] = source[q.key];
     if (source.notes?.[q.key]?.trim())
       (result.notes ??= {})[q.key] = source.notes[q.key];
+  }
+  for (const q of questions.flat()) {
+    if (result[q.key] && source.confirmed?.[q.key] === signature(result, q.key))
+      (result.confirmed ??= {})[q.key] = source.confirmed[q.key];
   }
   return result;
 }

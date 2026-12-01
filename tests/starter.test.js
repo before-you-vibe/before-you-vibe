@@ -28,7 +28,8 @@ test("all worlds serve the same catalog of complete, distinct app kits", () => {
   for (const entry of Object.values(presets)) {
     const kit = buildKit(entry.answers);
     revisions.add(kit.revision);
-    assert.equal(kit.open.length, 0);
+    assert.equal(kit.confirmed.length, 0);
+    assert.ok(kit.open.every((q) => ["markets", "budget"].includes(q.key)));
     assert.ok(
       kit.files["VERIFICATION.md"].includes(entry.answers.expectedRecovery),
     );

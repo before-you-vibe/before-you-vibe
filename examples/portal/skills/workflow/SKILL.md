@@ -7,7 +7,7 @@ description: "Use when turning an owner’s idea into the first vertical slice."
 
 Use when turning an owner’s idea into the first vertical slice.
 
-Linked requirements: REQ-01, REQ-04.
+Linked requirements: REQ-01, REQ-04, REQ-40.
 
 ## Prepare
 

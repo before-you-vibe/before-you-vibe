@@ -1,4 +1,10 @@
-export const VERSION = "0.4.0";
+import {
+  canUseDeviceStore,
+  deviceStore,
+  sharedStore,
+  isDevicePlan,
+} from "./decisions.js";
+export const VERSION = "0.5.0";
 export const stages = [
   "The idea",
   "People & access",
@@ -80,6 +86,8 @@ export const questions = [
       "signin",
       "How will people identify themselves?",
       "Describe sign-in and recovery. A public reader might need neither.",
+      null,
+      (a) => !isDevicePlan(a),
     ),
   ],
   [
@@ -176,6 +184,13 @@ export const questions = [
       "For example, orders belong to customers. A static guide can skip this.",
       ["Yes", "No"],
       (a) => a.store === "Yes",
+    ),
+    field(
+      "storage",
+      "Where should the personal records live?",
+      "Choose browser-only storage for a single device, or a server when the same records need to follow an account.",
+      [deviceStore, sharedStore],
+      canUseDeviceStore,
     ),
   ],
 ];

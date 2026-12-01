@@ -1,5 +1,14 @@
 // Each procedure includes its trigger, implementation steps, acceptance rehearsal and sources.
 export const playbooks = {
+  indexeddb: [
+    "IndexedDB for a single-device app",
+    "Use for private single-device collections without server-side sharing or account recovery.",
+    "Give each record a stable ID. Define a versioned object store and indexes only for actual lookups. Plan a migration before increasing the database version.",
+    "Group related writes in one readwrite transaction and report success only on completion. Handle quota errors with a visible retry or export action. Use a versioned JSON export, validate types and sizes on import, and upsert by ID. Anyone with access to this browser profile may access its data.",
+    "Save offline, close and reopen the browser. Import the same fictional backup twice into a clean profile. Verify IDs, counts and values. Clear site data on the disposable profile and rehearse restoration. Measure latency with a realistic collection.",
+    "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria",
+  ],
   workflow: [
     "First workflow & scope",
     "Use when turning an owner’s idea into the first vertical slice.",
