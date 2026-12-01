@@ -13,11 +13,11 @@ Read reference/schema.sql. It defines memberships and documents, turns on ENABLE
 
 ## Implement
 
-Use reference/read-document.mjs with node-postgres. Bind identity with transaction-local set_config on the same checked-out connection as the query. Derive the subject from the verified server session. This pattern assumes trusted server-issued SQL; clients with direct SQL access could set a custom session variable themselves. Give those clients a different identity mechanism.
+Use reference/read-document.mjs with node-postgres. Bind identity with transaction-local set_config on the same checked-out connection as the query. Derive the subject from the verified server session. This pattern assumes trusted server-issued SQL; clients with direct SQL access could set a custom session variable themselves. Give those clients a different identity mechanism. Inventory every tenant-owned table, view, function and background service. Check effective role membership and table ownership, review any security-definer functions separately, and restrict privileges such as TRUNCATE which row policies do not cover.
 
 ## Verify
 
-In an empty disposable Postgres database run psql -X -v ON_ERROR_STOP=1 "$DIRECT_DATABASE_URL" -f reference/schema.sql and then repeat with reference/verify-isolation.sql. The second file exercises missing identity, read-only vs editor writes, revocation and unaffected access, then rolls back fixtures. Also rehearse the same boundaries through the real application login.
+In an empty disposable Postgres database run psql -X -v ON_ERROR_STOP=1 "$DIRECT_DATABASE_URL" -f reference/schema.sql and then repeat with reference/verify-isolation.sql. The second file exercises missing identity, read-only vs editor writes, revocation and unaffected access, then rolls back fixtures. Also rehearse the same boundaries through the real application login. On the real connection pool, run normal requests for two unrelated fictional identities in succession. Each must see only their records. Confirm an unbound request sees none and the runtime login lacks DDL and TRUNCATE grants.
 
 ## Official references
 

@@ -1,3 +1,4 @@
+import { multiState } from "./multiple.js";
 import { stages, active } from "./catalog.js";
 import { presets, startingPoints as samples } from "./presets.js";
 import {
@@ -183,6 +184,71 @@ function field(q, choices) {
   group.append(custom);
   return group;
 }
+function multiField(q, advice) {
+  const group = el("fieldset", undefined, "answer-group");
+  group.append(el("legend", "Choose any that apply"));
+  const { picked, custom } = multiState(
+    answers[q.key],
+    answers.notes?.[q.key],
+    advice,
+  );
+  const boxes = [];
+  const editor = el("textarea");
+  editor.id = "own-answer";
+  editor.rows = 2;
+  function commit() {
+    const values = boxes.filter((box) => box.checked).map((box) => box.value);
+    answers[q.key] = values.length ? values.join("\n") : editor.value;
+    answers.notes ??= {};
+    if (values.length && editor.value.trim())
+      answers.notes[q.key] = editor.value;
+    else delete answers.notes[q.key];
+    persist();
+  }
+  if (advice.recommended.length) {
+    group.append(
+      el(
+        "p",
+        advice.reason + " Review the marked choices before continuing.",
+        "multi-info",
+      ),
+    );
+  }
+  for (const choice of advice.choices) {
+    const label = el("label", undefined, "answer-option");
+    const box = el("input");
+    box.type = "checkbox";
+    box.value = choice;
+    box.checked = picked.includes(choice);
+    box.onchange = commit;
+    boxes.push(box);
+    label.append(box, el("span", choice));
+    if (advice.recommended.includes(choice))
+      label.append(el("small", "Recommended", "choice-recommendation"));
+    group.append(label);
+  }
+  const actions = el("div", undefined, "multi-actions");
+  function select(values) {
+    for (const box of boxes) box.checked = values.includes(box.value);
+    commit();
+  }
+  if (advice.selectAll)
+    actions.append(button("Select all", () => select(advice.choices), "small"));
+  actions.append(button("Clear choices", () => select([]), "small"));
+  if (advice.recommended.length)
+    actions.append(
+      button("Use recommended", () => select(advice.recommended), "small"),
+    );
+  const label = el("label", "Your own answer or extra detail");
+  label.htmlFor = editor.id;
+  editor.maxLength = 8000;
+  editor.value = custom;
+  editor.oninput = commit;
+  const extra = el("div", undefined, "custom-answer");
+  extra.append(label, editor);
+  group.append(actions, extra);
+  return { group, commit };
+}
 function diff(kit) {
   const changed = kit.rows
     .filter((row) => {
@@ -337,7 +403,11 @@ function render() {
   }
   const q = path[index].q,
     advice = guidance(q, answers);
-  content.append(el("p", advice.tip, "question-tip"), field(q, advice.choices));
+  const multi = advice.mode === "multiple" ? multiField(q, advice) : null;
+  content.append(
+    el("p", advice.tip, "question-tip"),
+    multi ? multi.group : field(q, advice.choices),
+  );
   const controls = el("div", undefined, "toolbar");
   if (index > 0)
     controls.append(
@@ -347,6 +417,7 @@ function render() {
     button(
       index === path.length - 1 ? "Review handoff" : "Continue",
       () => {
+        if (!Object.hasOwn(answers, q.key)) multi?.commit();
         const live = sequence(answers),
           n = live.findIndex((s) => s.q.key === cursor);
         go(live[n + 1]?.q.key || reviewKey);

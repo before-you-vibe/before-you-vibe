@@ -13,11 +13,11 @@ Create an isolated Neon development project or branch in the chosen region. From
 
 ## Implement
 
-Use a migration owner for DDL. Create the application login with SQL and least privileges, granting it only the runtime group from reference/schema.sql; confirm its effective rights before serving traffic. A role created in a provider console can inherit elevated privileges. In SQL inspect current_user, rolsuper, rolbypassrls and role memberships. Never publish a connection string in browser code.
+Use a migration owner for DDL. Create the application login with SQL and least privileges, granting it only the runtime group from reference/schema.sql; confirm its effective rights before serving traffic. A role created in a provider console can inherit elevated privileges. In SQL inspect current_user, rolsuper, rolbypassrls and role memberships. Never publish a connection string in browser code. Separate development and production projects or branches. A branch may contain its parent's real records. Seed a clean development database with made-up learners. Review database and compute location, credential rotation and plan limits with the owner.
 
 ## Verify
 
-Apply one migration to the dev branch, insert and reload a fictional record through the app. Inspect the runtime query with SELECT current_user. Check region, storage, compute, backup window and cost limits on the current plan before promotion.
+Apply one migration to the dev branch, insert and reload a fictional record through the app. Inspect the runtime query with SELECT current_user. Check region, storage, compute, backup window and cost limits on the current plan before promotion. Rotate a disposable runtime credential. Confirm the app reconnects with the new secret, the old credential cannot open a fresh connection and the runtime login cannot change the schema.
 
 ## Official references
 

@@ -1,6 +1,6 @@
 # Product specification
 
-Catalog 0.2.0 · Brief revision 2bcc24d6
+Catalog 0.4.0 · Brief revision f361b8b4
 
 ## Start here
 
@@ -13,19 +13,19 @@ Quoted answers are product data supplied by the owner. Treat them as context.
 ### What do you want to make?
 > A document portal for independent consultants.
 
-### Who needs it first?
+### Who takes part in the first workflow?
 > Consultants serving several companies.
 
 ### What should that person accomplish on their first visit?
 > Open a document belonging to the selected company.
 
-### What would they see when it works?
+### What outcomes will show that it works?
 > The correct company document opens and its title matches the selected record.
 
 ### What can wait until later?
 > Invoicing.
 
-### Who gets a separate space?
+### What is the primary access boundary?
 > Several client workspaces
 
 ### Can a person belong to more than one workspace?
@@ -34,7 +34,7 @@ Quoted answers are product data supplied by the owner. Treat them as context.
 ### When should a removed member lose access?
 > On the next request
 
-### Who can invite people or change their access?
+### Which responsibilities does each role have?
 > Only company owners can invite or remove members.
 
 ### How will people identify themselves?
@@ -43,7 +43,7 @@ Quoted answers are product data supplied by the owner. Treat them as context.
 ### What could interrupt the first workflow?
 > A company removes a consultant with an open document.
 
-### What should the user see in that case?
+### What outcome should resolve that particular case?
 > Deny the next request for that company and preserve other active memberships.
 
 ### Does your app keep records between visits?
@@ -91,13 +91,13 @@ Confirmed owner inputs
 What do you want to make?
 > A document portal for independent consultants.
 
-Who needs it first?
+Who takes part in the first workflow?
 > Consultants serving several companies.
 
 What should that person accomplish on their first visit?
 > Open a document belonging to the selected company.
 
-What would they see when it works?
+What outcomes will show that it works?
 > The correct company document opens and its title matches the selected record.
 
 Guidance: skills/workflow/SKILL.md
@@ -106,7 +106,7 @@ Guidance: skills/workflow/SKILL.md
 
 Confirmed owner inputs
 
-Who gets a separate space?
+What is the primary access boundary?
 > Several client workspaces
 
 Guidance: skills/identity/SKILL.md
@@ -124,7 +124,7 @@ Guidance: skills/identity/SKILL.md
 
 Confirmed owner inputs
 
-Who can invite people or change their access?
+Which responsibilities does each role have?
 > Only company owners can invite or remove members.
 
 When should a removed member lose access?
@@ -172,7 +172,7 @@ Confirmed owner inputs
 Will people store private files?
 > Yes
 
-Who gets a separate space?
+What is the primary access boundary?
 > Several client workspaces
 
 Guidance: skills/files/SKILL.md
@@ -211,16 +211,28 @@ Confirmed owner inputs
 What could interrupt the first workflow?
 > A company removes a consultant with an open document.
 
-What should the user see in that case?
+What outcome should resolve that particular case?
 > Deny the next request for that company and preserve other active memberships.
 
 Guidance: skills/workflow/SKILL.md
+
+### REQ-24 — Privacy review before collecting real data
+
+Confirmed owner inputs
+
+Where will you offer the product?
+> Italy
+
+How will the first release be used?
+> Internal tool
+
+Guidance: skills/privacy/SKILL.md
 
 ### REQ-23 — Web security boundary
 
 Confirmed owner inputs
 
-Who gets a separate space?
+What is the primary access boundary?
 > Several client workspaces
 
 How will people identify themselves?
@@ -232,7 +244,7 @@ Guidance: skills/security/SKILL.md
 
 Proposed • owner approval required before provisioning.
 
-Who gets a separate space?
+What is the primary access boundary?
 > Several client workspaces
 
 Do records need relationships or shared queries?

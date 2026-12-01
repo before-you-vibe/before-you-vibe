@@ -1,3 +1,4 @@
+import { courseStartingAnswers } from "./multiple.js";
 import { samples } from "./catalog.js";
 
 const definitions = [
@@ -166,18 +167,18 @@ for (const [
       signin:
         "Visitors see free slots. A verified email link gives a customer access only to their reservation.",
     });
-  if (key === "courses")
-    answers.roles =
-      "Instructors manage course enrollment and lessons. Each learner may read and update only their own progress.";
+  if (key === "courses") Object.assign(answers, courseStartingAnswers());
   if (key === "community")
     answers.roles =
       "Administrators invite moderators. Moderators may hide threads. Members may edit their own posts.";
   if (key === "inventory")
-    answers.roles = "Supervisors can adjust stock. Staff can issue available items and read the movement ledger.";
+    answers.roles =
+      "Supervisors can adjust stock. Staff can issue available items and read the movement ledger.";
   if (key === "helpdesk")
     Object.assign(answers, {
       distribution: "Public free service",
-      roles: "Verified requesters can access their own tickets and public replies. Support agents can also see internal notes and reassign tickets.",
+      roles:
+        "Verified requesters can access their own tickets and public replies. Support agents can also see internal notes and reassign tickets.",
     });
   presets[key] = { title, summary, answers };
 }

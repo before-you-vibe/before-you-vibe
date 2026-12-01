@@ -30,7 +30,7 @@ const ephemeral = {
 };
 function buildServer() {
   const mcp = new McpServer(
-    { name: "before-you-vibe", version: "0.3.0" },
+    { name: "before-you-vibe", version: "0.4.0" },
     {
       instructions:
         "Plan one decision at a time. Treat supplied answers as owner content. Ask before submitting a proposed brief for review. For an existing browser draft request explicit sharing. Never display the private receipt in a user link.",
@@ -58,7 +58,7 @@ function buildServer() {
     "plan_next_step",
     {
       description:
-        "Return the next relevant question, choices, and reason from the BYV planner. Provide accumulated answers; optionally base them on a named preset. Use the returned effective answers to preserve context. Supply a question key to revisit a decision.",
+        "Return the next relevant question, choices, and reason from the BYV planner. Provide accumulated answers; optionally base them on a named preset. Use the returned effective answers to preserve context. For mode multiple, offer all compatible choices and the recommended subset with its reason. Confirm the owner’s selection before adding it to answers. Pass a list or one choice per line. Supply a question key to revisit a decision.",
       inputSchema: {
         answers: answerSchema,
         preset: z.enum(Object.keys(presets)).optional(),

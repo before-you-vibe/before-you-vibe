@@ -236,6 +236,19 @@ export function buildKit(input) {
       ),
     ],
   );
+  add(
+    "24",
+    "Privacy review before collecting real data",
+    ["markets", "distribution"],
+    "privacy",
+    [
+      check(
+        "A map of data flows including logs, providers and optional tracking.",
+        "Complete reference/privacy-review.md for the first release. Use fictional examples to rehearse a rights request and incident.",
+        "The owner records applicability, evidence and unresolved questions. Any required safeguards have an assigned reviewer before release.",
+      ),
+    ],
+  );
   add("23", "Web security boundary", ["access", "signin"], "security", [
     check(
       "A signed-out visitor and an ordinary account.",
@@ -334,7 +347,7 @@ export function buildKit(input) {
         "\n\nExpected\n" +
         quote(c.expected || "Resolve the expected behavior before running.") +
         "\n\nMethod: " +
-        (["21", "22", "30"].includes(r.id)
+        (["21", "22", "24", "30"].includes(r.id)
           ? "Owner review"
           : "Manual rehearsal or equivalent automated scenario") +
         "\nEligibility: " +

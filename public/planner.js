@@ -1,3 +1,4 @@
+import { multiple, multiGuidance } from "./multiple.js";
 import { active, stages, questions } from "./catalog.js";
 import { presets } from "./presets.js";
 import { suggestions } from "./shelter.js";
@@ -35,7 +36,11 @@ export function cleanAnswers(source = {}) {
 export function visibleAnswers(source) {
   const result = {};
   for (const { q } of sequence(source)) {
-    if (source[q.key]?.trim()) result[q.key] = source[q.key];
+    if (
+      source[q.key]?.trim() ||
+      (Object.hasOwn(multiple, q.key) && source[q.key] === "")
+    )
+      result[q.key] = source[q.key];
     if (source.notes?.[q.key]?.trim())
       (result.notes ??= {})[q.key] = source.notes[q.key];
   }
@@ -44,6 +49,7 @@ export function visibleAnswers(source) {
 export function guidance(q, answers) {
   if (q.key === "idea")
     return {
+      mode: "single",
       choices: Object.values(presets).map((p) => p.title),
       tip: "Pick the closest starting point. You can change every decision that follows.",
     };
@@ -51,6 +57,7 @@ export function guidance(q, answers) {
   const pattern = Object.values(presets).find((p) =>
     [p.title, p.answers.idea].includes(answers.idea),
   );
+  if (Object.hasOwn(multiple, q.key)) return multiGuidance(q.key, pattern);
   let first = "",
     tip = q.hint;
   if (q.key === "expectedRecovery") {
@@ -86,5 +93,9 @@ export function guidance(q, answers) {
   )
     tip =
       "If the app needs relationships, the kit will suggest Neon Postgres for your new hobby project.";
-  return { choices: [...new Set([first, ...options].filter(Boolean))], tip };
+  return {
+    mode: "single",
+    choices: [...new Set([first, ...options].filter(Boolean))],
+    tip,
+  };
 }

@@ -1,6 +1,10 @@
 # Before You Vibe starter kit
 
-Catalog 0.2.0 · Guided edition
+Catalog 0.4.0 · Guided edition
+
+## First time setting up accounts?
+
+Read [Free account setup](FREE_ACCOUNTS.md) for account creation, included usage and billing boundaries.
 
 ## Give this to your agent
 
@@ -25,9 +29,9 @@ For a fresh small web app, consider Next.js with TypeScript, Neon Postgres, Driz
 - [Internationalization & accessibility](skills/experience/SKILL.md) — REQ-20
 - [Private file storage & delivery](reference/skills/files/SKILL.md) — optional reference
 - [Backups, retries & restore](skills/recovery/SKILL.md) — REQ-12
-- [Personal data, export & deletion](skills/privacy/SKILL.md) — REQ-11
+- [Personal data, export & deletion](skills/privacy/SKILL.md) — REQ-11, REQ-24
 - [Hosted checkout & order reconciliation](reference/skills/payments/SKILL.md) — optional reference
 
 ## First hands-on exercise
 
-Use a fresh disposable PostgreSQL database. Read the rls skill, run reference/schema.sql and then reference/verify-isolation.sql with psql and ON_ERROR_STOP. Adapt reference/read-document.mjs at the trusted server boundary. reference/railway.toml provides the matching readiness configuration. Resolve all paths from the extracted kit root.
+Use a fresh disposable PostgreSQL database. Read the rls skill, run reference/schema.sql and then reference/verify-isolation.sql with psql and ON_ERROR_STOP. Adapt reference/read-document.mjs at the trusted server boundary. Check the deployed readiness path in Railway settings. reference/railway.toml documents the legacy mapping. Resolve all paths from the extracted kit root.

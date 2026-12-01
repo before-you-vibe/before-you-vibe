@@ -7,7 +7,7 @@ description: "Use when personal data is collected, shared, retained or deleted."
 
 Use when personal data is collected, shared, retained or deleted.
 
-Linked requirements: REQ-11.
+Linked requirements: REQ-11, REQ-24.
 
 ## Prepare
 
@@ -15,11 +15,11 @@ Create a field inventory with purpose, owner, retention, processors, region and 
 
 ## Implement
 
-Implement account export through an authenticated server endpoint scoped to the requester. Process deletion as a tracked job covering database records, uploaded files, logs and processor requests as applicable. Record treatment of backups and any required retention exceptions with the owner.
+Implement account export through an authenticated server endpoint scoped to the requester. Process deletion as a tracked job covering database records, uploaded files, logs and processor requests as applicable. Record treatment of backups and any required retention exceptions with the owner. Record the controller, processors, purposes, lawful basis per purpose, recipients, retention, access roles and any international transfers. Assess whether GDPR applies and document jurisdiction-specific duties. Use reference/privacy-review.md before inviting real learners.
 
 ## Verify
 
-With two fictional accounts, export one and inspect the archive for unrelated data. Request deletion, retry the job, then sign in or query through the normal app path. Record removed items, exceptions and outstanding copies for owner review.
+With two fictional accounts, export one and inspect the archive for unrelated data. Request deletion, retry the job, then sign in or query through the normal app path. Record removed items, exceptions and outstanding copies for owner review. Time a fictional rights request and a breach tabletop. Record who assessed the risk, applicable notification decisions, elapsed time and supporting evidence. Confirm optional tracking choices can be withdrawn where consent is required.
 
 ## Official references
 

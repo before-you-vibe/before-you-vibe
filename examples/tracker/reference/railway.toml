@@ -1,4 +1,4 @@
-# Copy into an app with an implemented readiness endpoint and a working start command.
+# Legacy Railway configuration. Set /health and its timeout in the active service settings or supported IaC.
 [deploy]
 healthcheckPath = "/health"
 healthcheckTimeout = 60

@@ -100,7 +100,7 @@ export async function readDocument(pool, session, workspace, documentId) {
   } finally { client.release(discard); }
 }
 `,
-  "reference/railway.toml": `# Copy into an app with an implemented readiness endpoint and a working start command.
+  "reference/railway.toml": `# Legacy Railway configuration. Set /health and its timeout in the active service settings or supported IaC.
 [deploy]
 healthcheckPath = "/health"
 healthcheckTimeout = 60

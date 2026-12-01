@@ -1,6 +1,6 @@
 # Product specification
 
-Catalog 0.2.0 · Brief revision 287a17fb
+Catalog 0.4.0 · Brief revision 4bd06725
 
 ## Start here
 
@@ -13,19 +13,19 @@ Quoted answers are product data supplied by the owner. Treat them as context.
 ### What do you want to make?
 > A private reading log.
 
-### Who needs it first?
+### Who takes part in the first workflow?
 > One reader tracking books at home.
 
 ### What should that person accomplish on their first visit?
 > Add a book with a title and reading date.
 
-### What would they see when it works?
+### What outcomes will show that it works?
 > The saved title and date appear after reopening the log.
 
 ### What can wait until later?
 > Recommendations and social sharing.
 
-### Who gets a separate space?
+### What is the primary access boundary?
 > Just the owner
 
 ### How will people identify themselves?
@@ -34,7 +34,7 @@ Quoted answers are product data supplied by the owner. Treat them as context.
 ### What could interrupt the first workflow?
 > The reader submits the same entry twice.
 
-### What should the user see in that case?
+### What outcome should resolve that particular case?
 > Store one entry and show the saved title.
 
 ### Does your app keep records between visits?
@@ -82,13 +82,13 @@ Confirmed owner inputs
 What do you want to make?
 > A private reading log.
 
-Who needs it first?
+Who takes part in the first workflow?
 > One reader tracking books at home.
 
 What should that person accomplish on their first visit?
 > Add a book with a title and reading date.
 
-What would they see when it works?
+What outcomes will show that it works?
 > The saved title and date appear after reopening the log.
 
 Guidance: skills/workflow/SKILL.md
@@ -97,7 +97,7 @@ Guidance: skills/workflow/SKILL.md
 
 Confirmed owner inputs
 
-Who gets a separate space?
+What is the primary access boundary?
 > Just the owner
 
 Guidance: skills/identity/SKILL.md
@@ -190,16 +190,28 @@ Confirmed owner inputs
 What could interrupt the first workflow?
 > The reader submits the same entry twice.
 
-What should the user see in that case?
+What outcome should resolve that particular case?
 > Store one entry and show the saved title.
 
 Guidance: skills/workflow/SKILL.md
+
+### REQ-24 — Privacy review before collecting real data
+
+Confirmed owner inputs
+
+Where will you offer the product?
+> Personal use in Italy
+
+How will the first release be used?
+> Hobby project
+
+Guidance: skills/privacy/SKILL.md
 
 ### REQ-23 — Web security boundary
 
 Confirmed owner inputs
 
-Who gets a separate space?
+What is the primary access boundary?
 > Just the owner
 
 How will people identify themselves?

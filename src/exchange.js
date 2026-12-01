@@ -1,3 +1,4 @@
+import { multiple } from "../public/multiple.js";
 import { randomBytes } from "node:crypto";
 import { questions } from "../public/catalog.js";
 import { cleanAnswers, visibleAnswers, sequence } from "../public/planner.js";
@@ -6,7 +7,23 @@ const fields = Object.fromEntries(
   questions.flat().map((q) => [q.key, z.string().max(8000).optional()]),
 );
 export const answerSchema = z.strictObject({
-  ...fields,
+  ...Object.fromEntries(
+    questions.flat().map(({ key }) => [
+      key,
+      Object.hasOwn(multiple, key)
+        ? z
+            .union([
+              z.string().max(8000),
+              z
+                .array(z.string().trim().min(1).max(8000))
+                .max(40)
+                .transform((items) => [...new Set(items)].join("\n"))
+                .pipe(z.string().max(8000)),
+            ])
+            .optional()
+        : fields[key],
+    ]),
+  ),
   notes: z.strictObject(fields).optional(),
 });
 const lifetime = 10 * 60 * 1000,

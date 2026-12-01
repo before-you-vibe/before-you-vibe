@@ -1,4 +1,4 @@
-export const VERSION = "0.2.0";
+export const VERSION = "0.4.0";
 export const stages = [
   "The idea",
   "People & access",
@@ -24,8 +24,8 @@ export const questions = [
     ),
     field(
       "audience",
-      "Who needs it first?",
-      "Picture one person and the situation they are in.",
+      "Who takes part in the first workflow?",
+      "Include the people who perform or support the task.",
     ),
     field(
       "workflow",
@@ -34,7 +34,7 @@ export const questions = [
     ),
     field(
       "success",
-      "What would they see when it works?",
+      "What outcomes will show that it works?",
       "For example, a saved entry still appears when they return tomorrow.",
     ),
     field(
@@ -46,8 +46,8 @@ export const questions = [
   [
     field(
       "access",
-      "Who gets a separate space?",
-      "A workspace is a place whose members can share data.",
+      "What is the primary access boundary?",
+      "Choose how private records are separated. Describe any public pages or guest access in the detail box.",
       [
         "Just the owner",
         "One shared group",
@@ -71,7 +71,7 @@ export const questions = [
     ),
     field(
       "roles",
-      "Who can invite people or change their access?",
+      "Which responsibilities does each role have?",
       "For example, only an owner can add or remove members.",
       null,
       shared,
@@ -86,11 +86,11 @@ export const questions = [
     field(
       "exception",
       "What could interrupt the first workflow?",
-      "Choose a realistic edge case to rehearse.",
+      "Choose the first failure case to rehearse. Add other cases in the detail box.",
     ),
     field(
       "expectedRecovery",
-      "What should the user see in that case?",
+      "What outcome should resolve that particular case?",
       "Describe the outcome the owner can verify.",
     ),
     field(

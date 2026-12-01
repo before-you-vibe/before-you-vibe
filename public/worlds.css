@@ -210,3 +210,11 @@ footer {
     transform: none;
   }
 }
+.account-guide {max-width:850px;margin:3rem auto}
+.account-guide h1 {font-size:clamp(2.8rem,6vw,4.4rem)}
+.account-guide h2 {font-size:clamp(1.7rem,3vw,2.3rem);margin-top:2rem}
+.account-guide section {padding:.5rem 0 1rem;border-bottom:1px solid var(--line)}
+.account-guide li {margin-bottom:.5rem}
+.account-index,.mast nav {flex-wrap:wrap}
+.account-index a {font-weight:650;color:#324e40}
+@media(max-width:680px){.mast nav{justify-content:flex-end;gap:.4rem .7rem}.mast{padding-block:.55rem}}

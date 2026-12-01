@@ -1,6 +1,6 @@
 # Verification log
 
-Catalog 0.2.0 · Brief revision 287a17fb
+Catalog 0.4.0 · Brief revision 4bd06725
 
 Keep the original expected results. For each run record Passed, Failed, Blocked or Not run, the implementation revision and redacted evidence. Recheck affected scenarios after changing the brief.
 
@@ -169,6 +169,23 @@ Expected
 > Store one entry and show the saved title.
 
 Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Ready for implementation
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-24a · REQ-24
+
+Setup
+> A map of data flows including logs, providers and optional tracking.
+
+Action
+> Complete reference/privacy-review.md for the first release. Use fictional examples to rehearse a rights request and incident.
+
+Expected
+> The owner records applicability, evidence and unresolved questions. Any required safeguards have an assigned reviewer before release.
+
+Method: Owner review
 Eligibility: Ready for implementation
 Status: Not run
 Implementation revision / environment:

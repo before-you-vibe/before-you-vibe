@@ -6,6 +6,10 @@ Before You Vibe is a free, open-source field guide for people defining a small w
 
 Choose The Morning Bakery or Signal Shelter for the same interview, technical library and AI connection. Every world offers the ten app kits. [Contribute a world, an example or a skill improvement](CONTRIBUTING.md).
 
+## First-time setup
+
+Read the [free account guide](https://before-you-vibe-production.up.railway.app/accounts) on the web or open `FREE_ACCOUNTS.md` in any kit. Read the [13-skill review](docs/SKILL-REVIEW.md) for the changes and remaining implementation checks. The privacy worksheet is in `reference/privacy-review.md`. Guided interviews offer editable recommendations on multiple-choice steps.
+
 ## Try the handoff
 
 1. Start with an idea or a fictional example. Work through purpose, people, data, distribution, and technical fit. Leave uncertain answers open.

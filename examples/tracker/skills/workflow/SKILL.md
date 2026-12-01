@@ -15,11 +15,11 @@ Write one example with a named actor, input, visible outcome and one exception. 
 
 ## Implement
 
-Map the example to one page, one server operation and the smallest durable record. Keep the acceptance criterion beside the work item. On retry, reuse an operation key where repeating the action would create a second record.
+Map the example to one page, one server operation and the smallest durable record. Keep the acceptance criterion beside the work item. On retry, reuse an operation key where repeating the action would create a second record. For a learning portal, ask a learner to finish a fictional lesson and reopen it. Give enrollment and course editing their own actors. Keep unresolved owner choices in the brief.
 
 ## Verify
 
-Run the complete task from the public entry point with a fictional user. Refresh or start a second session and compare the visible result with the agreed outcome.
+Run the complete task from the public entry point with a fictional user. Refresh or start a second session and compare the visible result with the agreed outcome. Repeat the task after a lost confirmation. In the decision log record the input, expected result, actual result, revision and who reviewed it.
 
 ## Official references
 

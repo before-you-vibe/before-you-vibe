@@ -1,9 +1,15 @@
+import {
+  accounts,
+  accountIntro,
+  checked,
+  localTools,
+} from "../public/accounts.js";
 import { readFile } from "node:fs/promises";
 import { presets } from "../public/presets.js";
 import { worlds } from "../public/worlds.js";
 
 const templates = {};
-for (const name of ["worlds", "portal", "guide", "connect"]) {
+for (const name of ["worlds", "portal", "guide", "connect", "accounts"]) {
   templates[name] = await readFile(
     new URL("./views/" + name + ".html", import.meta.url),
     "utf8",
@@ -36,7 +42,29 @@ const worldCards = Object.entries(worlds)
   )
   .join("\n");
 
+const accountFields = {
+  intro: escape(accountIntro),
+  checked,
+  local: escape(localTools),
+  index: accounts
+    .map(
+      (p, i) =>
+        `<a href="#platform-${i + 1}">${escape(p.name.split(" · ")[0])}</a>`,
+    )
+    .join(" "),
+  sections: accounts
+    .map(
+      (p, i) =>
+        `<section id="platform-${i + 1}"><h2>${escape(p.name)}</h2><p>${escape(p.offer)}</p><ol>${p.steps.map((s) => "<li>" + escape(s) + "</li>").join("")}</ol><p>${escape(p.limit)}</p><p>${p.links.map(([label, url]) => `<a href="${escape(url)}">${escape(label)}</a>`).join(" · ")}</p></section>`,
+    )
+    .join(""),
+};
 export function renderPage(page, id) {
+  if (page === "accounts")
+    return templates.accounts.replace(
+      /{{(\w+)}}/g,
+      (_, key) => accountFields[key],
+    );
   if (page === "worlds")
     return templates.worlds.replace("{{worldCards}}", worldCards);
   const world = worlds[id];
@@ -63,6 +91,7 @@ export function serveWorld(req, res, path, search) {
   const [id, view = "portal"] = parts;
   let page;
   if (path === "/" || path === "/index.html") page = "worlds";
+  else if (path === "/accounts") page = "accounts";
   else if (
     Object.hasOwn(worlds, id) &&
     parts.length <= 2 &&

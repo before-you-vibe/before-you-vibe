@@ -63,6 +63,20 @@ test("official MCP client can plan, retrieve a consented draft once, and propose
         .next.key,
       "audience",
     );
+    const guided = await call("plan_next_step", {
+      answers: {
+        idea: "Learning platform",
+        audience: ["Learners", "Instructors"],
+      },
+      question: "audience",
+    });
+    assert.equal(guided.answers.audience, "Learners\nInstructors");
+    assert.deepEqual(guided.next.recommended, ["Learners", "Instructors"]);
+    const accountGuide = await call("get_kit_file", {
+      answers: {},
+      path: "FREE_ACCOUNTS.md",
+    });
+    assert.match(accountGuide.body, /Railway/);
     const { approval_url, receipt } = await call("request_browser_draft");
     assert.equal(
       (await call("read_shared_draft", { receipt })).state,
@@ -135,4 +149,26 @@ test("official MCP client can plan, retrieve a consented draft once, and propose
     await client.close();
     await new Promise((resolve) => server.close(resolve));
   }
+});
+
+test("recommended checkboxes preserve old prose and an explicitly cleared answer", async () => {
+  const { multiState } = await import("../public/multiple.js");
+  const answers = { idea: "Learning platform" };
+  const path = sequence(answers);
+  const advice = guidance(path.find((s) => s.q.key === "audience").q, answers);
+  assert.equal(advice.mode, "multiple");
+  assert.deepEqual(advice.recommended, ["Learners", "Instructors"]);
+  assert.deepEqual(
+    multiState(undefined, "", advice).picked,
+    advice.recommended,
+  );
+  assert.deepEqual(multiState("", "", advice).picked, []);
+  assert.deepEqual(
+    multiState("Learners\nVolunteer tutors", "Evening pilot", advice),
+    { picked: ["Learners"], custom: "Volunteer tutors\nEvening pilot" },
+  );
+  assert.equal(
+    guidance(path.find((s) => s.q.key === "access").q, answers).mode,
+    "single",
+  );
 });

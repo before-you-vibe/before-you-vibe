@@ -37,3 +37,7 @@ The automated suite passed nine tests, including discovery and tool calls with t
 Chrome exercised both world entrances, their shared catalog, the support desk interview, backward navigation, AI setup and review links. Both portals served byte-identical support desk ZIPs. At 1440 and 375 CSS pixels, the sampled screens loaded their artwork and fit without horizontal overflow. The automated WCAG 2/2.1 A and AA scanner reported no violations on the 14 sampled desktop and mobile views. The suite also checked that every preset produced a completed brief and preserved its expected recovery in the verification log.
 
 [World selection](media/world-selection.webp) · [Bakery planner](media/bakery-guide.webp)
+
+## Multi-select interview and beginner guides · catalog 0.4.0
+
+The ten automated tests passed, including a real SDK exchange carrying an array of choices, preserved legacy text and an explicitly cleared selection. Chrome exercised the learning preset in both worlds at desktop and mobile widths. The check selected all participants, cleared them, returned to the question, restored recommendations, added custom text, reloaded a saved draft and extracted the final ZIP. Each download contained the chosen audiences, the custom note, 13 skills, the free-account guide and the privacy worksheet. These checks used fictional data. Account creation, billing, and operating a learner-facing deployment were outside the rehearsal.
