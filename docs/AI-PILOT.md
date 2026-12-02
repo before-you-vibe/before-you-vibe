@@ -49,6 +49,8 @@ Run `node --test tests/tutor.test.js tests/interview.test.js` to check admission
 
 ## Local development and other providers
 
+Local clients use the same consent contract as the hosted pilot. For each send, show the context and obtain the visitor’s approval, then include `consent.provider` matching the selected provider and `consent.scope` set to `question` or `interview` for that request. Missing or mismatched consent returns HTTP 403 before BYV reserves quota or calls the provider.
+
 Use Node 22.13 or later and run `npm ci` once. Place a test account’s `MINIMAX_API_KEY`, `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` in the ignored `.dev.vars` file. Restart `npm run pilot` after changing it. Open the [local pilot](http://127.0.0.1:8080/bakery/guide?start=1&pilot=1). The local runner binds to loopback and can offer each provider for which a key is configured. The production sponsor restriction is set in the Worker handler.
 
 For local Anthropic use `ANTHROPIC_MODEL` to override `claude-haiku-4-5-20251001`. For local OpenAI use `OPENAI_MODEL` to override `gpt-4.1-mini`. Each provider has a separate API contract. The local quota counter uses in-memory SQLite by default. Setting `BYV_COUNTERS_DB` to a private file also preserves it across local restarts. [Anthropic Messages](https://platform.claude.com/docs/en/api/messages/create) · [OpenAI Responses](https://developers.openai.com/api/reference/resources/responses/methods/create)

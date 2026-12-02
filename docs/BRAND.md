@@ -4,7 +4,7 @@ The [BYV enamel badge](../public/assets/byv-badge.webp) is the primary mark for 
 
 ## Signal Shelter
 
-A coastal radio station inside a cliff is the setting for the guide. Six specialists meet the visitor in six illustrated rooms. Use thick ink outlines, flat color and expressive faces. Show one decision per screen with a crew member and a room illustration. Keep choices keyboard-accessible and respect reduced motion. The landing opens with two illustrated actions, an instant download and the guided planner.
+A coastal radio station inside a cliff is the setting for the guide. Six specialists meet the visitor in six illustrated rooms. Use thick ink outlines, flat color and expressive faces. Show one decision per screen with a crew member and a room illustration. Keep choices keyboard-accessible and respect reduced motion. Bakery and Shelter each have a themed “Start your journey” button. Visitors can choose guided questions, the invited AI pilot, their own AI, or the complete kit. Only guided questions ask the visitor which stage their project has reached.
 
 The [landing illustration](../public/assets/dispatch.webp), [cutaway map](../public/assets/shelter.webp), portraits and badge were generated with the built-in ImageGen tool. The illustrations use original characters and environments. The screenshots supplied during design were visual context for the cutaway concept. No source-game artwork is included in the website.
 

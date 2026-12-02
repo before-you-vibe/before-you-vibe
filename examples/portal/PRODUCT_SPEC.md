@@ -1,6 +1,6 @@
 # Product specification
 
-Catalog 1.0.1 · Brief revision 48aeb0d5
+Catalog 1.0.2 · Brief revision 7ae32756
 
 ## Start here
 

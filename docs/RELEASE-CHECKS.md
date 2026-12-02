@@ -1,5 +1,18 @@
 # Release evidence
 
+## 1.0.2 · Reliable records of the first check
+
+The starting revision was `df16e6d` on `main`. The public catalog still served 1.0.1. These are the regression cases for 1.0.2.
+
+| Starting behavior | Acceptance check |
+| --- | --- |
+| Editing a prototype's expected result could leave an earlier pass attached to the new criterion. | Record an observation, change the criterion and export. The new check starts untested. Earlier observations keep their original criterion and enter the export only when selected. A pass requires an expected and an observed result. |
+| Erasing one open journey could remove a newer active draft from another tab. | Save a different draft in the second tab, erase the first and reload the second. Its saved answers and independent journey copies survive. |
+| The Excel lesson could still describe a solo dashboard after the owner chose team corrections. | Set INV-102 to EUR 90. The shared check expects two March invoices totaling EUR 210 in a second session. A stale EUR 200 and the later EUR 210 can both be recorded. Owner notes appear in the kit's first check. |
+| A temporary handoff error could leave the approval screen unusable. | Return a simulated HTTP 503. One explicit retry sends the same approved snapshot. The standard connection page loads the draft reader only when a share is opened. |
+
+The local release gate passed 78 tests. To repeat the browser checks from the repository, run `node scripts/verify-start-journey.mjs https://beforeyouvibe.app` with Chrome, `unzip` and `playwright-core` available. The script covers both worlds in five languages at 390 and 1440 CSS pixels. Its share-retry case supplies a simulated response. The public release notes record deployment results and archive verification. [1.0.2 release](https://github.com/before-you-vibe/before-you-vibe/releases/tag/v1.0.2)
+
 ## 1.0.1 · From the kit to the first verified change
 
 The starting main revision was `f95a2a89d5fcc5f2a2bd274d2b9dc82e65a4fe63`. It included the four-path launcher from `23ecb72`. The public home and Italian Bakery launcher responded, and Cloudflare reported Worker version `88ba4557-24d8-42e7-846b-848f5e39a4ba` at 100%. The skill-pack workspace had no unpublished changes to carry forward.

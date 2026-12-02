@@ -49,7 +49,8 @@ test("both private recovery formats reproduce a confirmed interview and reject m
 
 test("a portable prototype journey preserves the test sheet and reopens at the right step", async () => {
   const snapshot = { version:1, world:"bakery", locale:"it", stage:"prototype", cursor:"success",
-    answers:{workflow:"Prenota una stanza", success:"Una conferma"}, check:{observed:"Due conferme",outcome:"failed",rerun:"Versione B, una conferma"} };
+    answers:{workflow:"Prenota una stanza", success:"Una conferma"}, check:{observed:"Due conferme",outcome:"failed",rerun:"Versione B, una conferma",
+      previous:[{workflow:"Mostra il calendario",success:"Tre stanze",observed:"Due stanze",outcome:"failed",rerun:"Tre stanze dopo la correzione"}]} };
   const restored = checkedSnapshot(await readCode((await makeCode(snapshot)).code));
   assert.equal(restored.stage, "prototype");
   assert.equal(restored.cursor, "success");

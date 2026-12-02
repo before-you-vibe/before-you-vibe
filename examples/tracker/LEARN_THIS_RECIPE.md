@@ -4,6 +4,10 @@ Personal reading log
 
 ## Try it
 
+> Add a book with a title and reading date.
+
+> The saved title and date appear after reopening the log.
+
 [FIRST_CHECK.md](FIRST_CHECK.md)
 
 ## Storage choice

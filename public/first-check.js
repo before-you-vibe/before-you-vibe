@@ -72,7 +72,7 @@ export function customRehearsal(lesson, a) {
   return Boolean(starting && (["workflow", "success", "access", "store", "runtime", "storage", "distribution"].some(changed) ||
     (lesson[0] === "Client portal" && (changed("membership") || changed("files")))));
 }
-export function firstCheck(lesson, a, locale = "en") {
+function rehearsalSteps(lesson, a, locale) {
   const t = (english) => kitText(locale, english);
   const answer = (key) => plannerAnswer(locale, key, a[key]);
   const column = ["it", "es", "pt-BR", "fr"].indexOf(normalizeLocale(locale));
@@ -121,6 +121,14 @@ export function firstCheck(lesson, a, locale = "en") {
         t("Write the exact words, count or amount you expect before running this check."),
     ]
   );
+}
+export function firstCheck(lesson, answers, locale = "en") {
+  const [setup, action, expected] = rehearsalSteps(lesson, answers, locale);
+  const withDetail = (step, key) => {
+    const note = answers.notes?.[key]?.trim();
+    return note ? step + "\n" + kitText(locale, "Owner detail") + ": " + note : step;
+  };
+  return [setup, withDetail(action, "workflow"), withDetail(expected, "success")];
 }
 function observationFields(locale) {
   const t = (english) => kitText(locale, english);

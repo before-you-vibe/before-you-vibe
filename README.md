@@ -38,6 +38,8 @@ Built by Roberto Buonanno. [Speaking, consulting and software development at Kia
 
 ## Native MCP connector
 
+For the fixed questionnaire, call `plan_next_step` with the returned answers. When the owner approves the displayed value and note, pass that question’s key in `confirmAnswer` on the next call. The returned decisions distinguish approved answers from suggestions and open questions.
+
 The remote Streamable HTTP endpoint is `/mcp`. Clients can list kits, plan the next question, read kit files, request a browser draft with explicit owner approval, and generate a browser review link. All planning uses the same catalog as the website. A user's AI provides the conversational reasoning in its own client. The adaptive_interview tool supports free-form follow-ups, explicit approvals and a project-specific skill pack shared with the [web interview](https://beforeyouvibe.app/bakery/guide?start=1&pilot=1&interview=1).
 
 Draft transfers are optional, limited to visible answers and available for up to ten minutes. A browser approval link and the private retrieval receipt are separate random capabilities. Reading a shared draft consumes its receipt. A review link opens an isolated proposal. Opting in to device storage can replace a prior saved draft after confirmation. Production stores handoffs and practice classrooms in SQLite-backed Durable Objects. The local Node server uses in-memory handoffs. Set `BYV_PUBLIC_ORIGIN` to the exact origin of a separate deployment or local test server. Setup and account requirements are described on the connection page.

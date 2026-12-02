@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { samples, visible } from "../public/catalog.js";
 import { buildKit } from "../public/kit.js";
 import { presets } from "../public/presets.js";
+import { changeDashboardMode, dashboardModes } from "../public/dashboard.js";
 import { acceptTurn, addTurn } from "../public/interview.js";
 import { zip } from "../public/zip.js";
 import { mkdtemp, writeFile, rm, readFile, readdir } from "node:fs/promises";
@@ -159,6 +160,24 @@ test("a customized lesson uses the same workflow as the first check", () => {
     assert.ok(lesson.includes("[FIRST_CHECK.md](FIRST_CHECK.md)"));
     assert.ok(lesson.includes(a.existing));
     assert.doesNotMatch(lesson + kit.files["FIRST_CHECK.md"], /Birch/);
+  }
+});
+
+test("the chosen dashboard exercise and the owner's additions reach every working document", () => {
+  for (const locale of ["en", "it", "es", "pt-BR", "fr"]) {
+    for (const mode of dashboardModes.slice(1)) {
+      const answers = changeDashboardMode(presets.dashboard.answers, mode);
+      const before = buildKit(answers, locale);
+      assert.ok(before.files["LEARN_THIS_RECIPE.md"].includes(before.rehearsal[1]));
+      assert.ok(before.files["LEARN_THIS_RECIPE.md"].includes(before.rehearsal[2]));
+      answers.notes = {workflow: "Use test desk A.", success: "Compare both amounts before closing."};
+      const kit = buildKit(answers, locale);
+      for (const [index, note] of [[1, answers.notes.workflow], [2, answers.notes.success]]) {
+        assert.ok(kit.rehearsal[index].includes(note));
+        for (const name of ["FIRST_CHECK.md", "LEARN_THIS_RECIPE.md", "VERIFICATION.md", "PRODUCT_SPEC.md"])
+          assert.ok(kit.files[name].includes(note), locale + " " + name);
+      }
+    }
   }
 });
 

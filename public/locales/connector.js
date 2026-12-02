@@ -1,6 +1,9 @@
 import { normalizeLocale } from "../i18n.js";
 
 const copy = {
+  sending: ["Sharing the selected draft…", "Condivisione della bozza selezionata in corso…", "Enviando el borrador seleccionado…", "Enviando o rascunho selecionado…", "Envoi du brouillon sélectionné…"],
+  retryShare: ["Delivery could not be confirmed. Check the conversation or try sending this same draft again.", "La consegna è incerta. Controlla la conversazione oppure riprova a inviare la stessa bozza.", "No se pudo confirmar la entrega. Revisa la conversación o vuelve a enviar el mismo borrador.", "Não foi possível confirmar a entrega. Confira a conversa ou tente enviar o mesmo rascunho novamente.", "La remise du brouillon reste incertaine. Vérifiez la conversation ou réessayez d’envoyer le même brouillon."],
+  previewUnavailable: ["The preview could not load. Check your connection and reopen the original approval link.", "Impossibile caricare l’anteprima. Controlla la connessione e riapri il link di approvazione originale.", "No se pudo cargar la vista previa. Revisa la conexión y abre de nuevo el enlace de aprobación original.", "Não foi possível carregar a prévia. Verifique a conexão e reabra o link de aprovação original.", "L’aperçu n’a pas pu se charger. Vérifiez votre connexion et rouvrez le lien d’approbation d’origine."],
   chooseDraft: ["Choose the draft to share", "Scegli la bozza da condividere", "Elige el borrador que quieres compartir", "Escolha o rascunho para compartilhar", "Choisissez le brouillon à partager"],
   approve: ["Share these answers with my AI", "Condividi queste risposte con la mia IA", "Compartir estas respuestas con mi IA", "Compartilhar estas respostas com minha IA", "Partager ces réponses avec mon IA"],
   untitled: ["Untitled draft", "Bozza senza titolo", "Borrador sin título", "Rascunho sem título", "Brouillon sans titre"],

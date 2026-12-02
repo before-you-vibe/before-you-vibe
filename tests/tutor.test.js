@@ -9,17 +9,20 @@ import { nodeResponse } from "../src/worker-response.js";
 
 const code = "test-only-private-code";
 const keys = { BYV_PILOT_CODE: code, OPENAI_API_KEY: "test-open", ANTHROPIC_API_KEY: "test-claude", MINIMAX_API_KEY: "test-mini" };
-const question = { locale: "it", question: "idea", message: "Which choice fits?", provider: "openai" };
+const consentedQuestion = provider => ({
+  locale: "it", question: "idea", message: "Which choice fits?", provider,
+  consent: { provider, scope: "question" },
+});
+const question = consentedQuestion("openai");
 const advice = { explanation: "Organizza le fatture per mese.", check: "Confronta il totale con il foglio." };
-function call(handler, data, headers = {}) {
-  const origin = "https://example.org";
+function call(handler, data, headers = {}, origin = "https://example.org") {
   return nodeResponse(new Request(origin + "/api/tutor", data && {
     method: "POST", body: JSON.stringify(data),
     headers: { origin, "content-type": "application/json", "x-byv-pilot": code, ...headers },
   }), handler);
 }
 const reserve = () => true;
-const miniQuestion = { ...question, provider: "minimax", consent: { provider: "minimax", scope: "question" } };
+const miniQuestion = consentedQuestion("minimax");
 const miniReply = () => Response.json({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(advice) }] });
 
 for (const [provider, host, key] of [
@@ -51,7 +54,7 @@ for (const [provider, host, key] of [
     } else assert.equal(options.headers["anthropic-version"], "2023-06-01");
     return Response.json({ stop_reason: "end_turn", content: [{ type: "thinking", thinking: "hidden" }, { type: "text", text }] });
   } });
-  const response = await call(handler, { ...question, recipe: "dashboard", provider });
+  const response = await call(handler, { ...consentedQuestion(provider), recipe: "dashboard" });
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), advice);
   assert.equal(calls, 1);
@@ -93,10 +96,28 @@ for (const fault of ["timeout", "network", "rate limit", "invalid JSON", "incomp
     assert.deepEqual(await first.json(), { error: "unavailable" });
     assert.equal((await call(handler, question)).status, 503);
     assert.equal(calls, 1);
-    await call(handler, { ...question, provider: "anthropic" });
+    await call(handler, consentedQuestion("anthropic"));
     assert.equal(calls, 2);
   });
 }
+
+test("Node and loopback pilots require per-request consent before quota or provider access", async () => {
+  for (const local of [false, true]) {
+    const origin = local ? "http://127.0.0.1:8080" : "https://example.org";
+    let attempts = 0, sends = 0;
+    const handler = createTutor(keys, {
+      local,
+      reserve() { attempts++; return true; },
+      send() { sends++; return miniReply(); },
+    });
+    for (const missing of [{ ...miniQuestion, consent: undefined }, { ...miniQuestion, interview: {} }]) {
+      assert.equal((await call(handler, missing, {}, origin)).status, 403);
+    }
+    assert.deepEqual([attempts, sends], [0, 0]);
+    assert.equal((await call(handler, miniQuestion, {}, origin)).status, 200);
+    assert.deepEqual([attempts, sends], [1, 1]);
+  }
+});
 
 test("the sponsored Worker requires bound consent, admits MiniMax only, and never bills a denied request", async () => {
   let attempts = 0;

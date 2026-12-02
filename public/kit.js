@@ -10,7 +10,7 @@ import { skillFiles } from "./starter.js";
 
 import { browserOnly, stackAdvice, editorAdvice } from "./build-profile.js";
 import { firstCheck, checkMarkdown, customRehearsal } from "./first-check.js";
-import { isDashboard, invoiceCSV } from "./dashboard.js";
+import { dashboardModes, isDashboard, invoiceCSV } from "./dashboard.js";
 import { localPath } from "./i18n.js";
 import { kitMessage, kitText, localizedLesson, localHandoff } from "./kit-copy.js";
 import { plannerAnswer, plannerText } from "./planner-copy.js";
@@ -373,7 +373,7 @@ export function buildKit(input, locale = "en") {
         ),
       ],
     );
-  const rehearsal = firstCheck(lesson, a, locale);
+  const rehearsal = firstCheck(lesson, { ...a, notes: input.notes }, locale);
   add("41", "Response time at expected volume", ["workflow", "device"], "experience", [
     check(
       t("A representative fictional input and a response-time target agreed for the intended device."),
@@ -492,9 +492,10 @@ export function buildKit(input, locale = "en") {
   files["FIRST_CHECK.md"] = checkMarkdown(rehearsal, "V-40a", locale, planning ? boundaryNotice : "");
   if (isDashboard(a)) files["fixtures/invoices.csv"] = invoiceCSV;
   if (lesson) {
-    files["LEARN_THIS_RECIPE.md"] = customRehearsal(lesson, a)
+    const sharedDashboard = isDashboard(a) && dashboardModes.slice(1).includes(a.dashboardMode);
+    files["LEARN_THIS_RECIPE.md"] = sharedDashboard || customRehearsal(lesson, a) || detail("workflow") || detail("success")
       ? ["# " + t("Learn the recipe"), p(lesson[0]), "## " + t("Try it"),
-          "[FIRST_CHECK.md](FIRST_CHECK.md)", "## " + t("Storage choice"),
+          quote(rehearsal[1]), quote(rehearsal[2]), "[FIRST_CHECK.md](FIRST_CHECK.md)", "## " + t("Storage choice"),
           planning ? boundaryNotice : stackAdvice(a, locale), "[PRODUCT_SPEC.md](PRODUCT_SPEC.md)"].join("\n\n") + "\n"
       : localizedLesson(lesson, locale);
   }

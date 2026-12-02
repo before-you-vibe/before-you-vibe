@@ -10,6 +10,8 @@ import { join } from "node:path";
 import { questions } from "../public/catalog.js";
 import { localPath, locales } from "../public/i18n.js";
 import { plannerText } from "../public/planner-copy.js";
+import { builderCopy } from "../public/locales/builder-handoff.js";
+import { connectorText } from "../public/locales/connector.js";
 import { startCopy } from "../src/locales/start.js";
 import { siteHandler } from "../src/site-handler.js";
 import { verifyBuilderHandoff } from "./check-builder-handoff.mjs";
@@ -17,6 +19,12 @@ import { verifyBuilderHandoff } from "./check-builder-handoff.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright-core");
 const sizes = [{ width: 390, height: 844 }, { width: 1440, height: 900 }];
 const stages = ["discover", "idea", "prototype"];
+const invoiceCheck = {
+  action: "INV-102 · 80 → 90",
+  before: "2026-03 · 2 · EUR 200",
+  expected: "2026-03 · 2 · EUR 210",
+  observed: "INV-102 · EUR 90 / Σ EUR 200",
+};
 const capture = process.env.BYV_START_SCREENSHOTS;
 const handoffOnly = process.argv.includes("--handoff");
 const remote = process.argv.slice(2).find(arg => arg !== "--handoff");
@@ -24,6 +32,41 @@ const languages = process.env.BYV_START_LOCALE ? [process.env.BYV_START_LOCALE] 
 for (const language of languages) assert.ok(Object.hasOwn(locales, language), "Unsupported test language: " + language);
 const headings = new Map();
 const fileNames = new Map();
+
+async function checkShareRetry(browser, origin) {
+  const page = await browser.newPage({ viewport: sizes[0], serviceWorkers: "block" });
+  try {
+    const posts = [];
+    const idea = "Registro fittizio delle ricevute";
+    await page.addInitScript(idea => {
+      if (location.protocol.startsWith("http"))
+        localStorage.setItem("byv.field-guide.v1", JSON.stringify({ answers: {idea}, cursor: "workflow" }));
+    }, idea);
+    await page.route("**/api/share", route => {
+      posts.push(route.request().postDataJSON());
+      return route.fulfill({status: posts.length === 1 ? 503 : 200, json: {}});
+    });
+    const connect = origin + "/it/bakery/connect";
+    await page.goto(connect);
+    assert.equal(await page.locator("#copy-assistant-prompt").isEnabled(), true);
+    assert.ok(await page.evaluate(() => !performance.getEntriesByType("resource")
+      .some(r => new URL(r.name).pathname === "/planner.js")));
+    // A fresh navigation opens the actual approval UI. The server reply is a fixture.
+    await page.goto("about:blank");
+    await page.goto(connect + "#share=" + "a".repeat(43));
+    const approve = page.locator("#preview-draft button");
+    await approve.waitFor();
+    assert.ok((await page.locator("#preview-draft pre").innerText()).includes(idea));
+    assert.equal(posts.length, 0);
+    await approve.press("Enter");
+    await page.getByText(connectorText("it", "retryShare"), {exact:true}).waitFor();
+    assert.equal(posts.length, 1);
+    await approve.press("Enter");
+    await page.getByText(connectorText("it", "shared"), {exact:true}).waitFor();
+    assert.deepEqual(posts[0], posts[1]);
+    assert.equal(posts.length, 2);
+  } finally { await page.close(); }
+}
 
 async function clickable(link) {
   await link.scrollIntoViewIfNeeded();
@@ -142,7 +185,7 @@ async function checkRoute(browser, origin, world, locale, viewport) {
       for (const part of startCopy[locale][key]) assert.ok(label.includes(part));
       await clickable(link);
     }
-    if (locale === "it") await keyboardChoices(page, "[data-start-choice]");
+    await keyboardChoices(page, "[data-start-choice]");
     currentStep = "download";
     assert.equal(await choice("kit").getAttribute("href"), localPath("/downloads/starter.zip", locale));
     await downloadKit(page, choice("kit"), locale);
@@ -181,7 +224,7 @@ async function checkRoute(browser, origin, world, locale, viewport) {
     await checkLayout(page, "[data-guide-stage]", viewport);
     if (locale === "it") await screenshot(page, id + "-stage");
     for (const link of await stageSelector.all()) await clickable(link);
-    if (locale === "it") await keyboardChoices(page, "[data-guide-stage]");
+    await keyboardChoices(page, "[data-guide-stage]");
     const prompts = [];
     for (const stage of stages) {
       currentStep = stage;
@@ -192,26 +235,33 @@ async function checkRoute(browser, origin, world, locale, viewport) {
       const title = await page.locator("#stage-title").innerText();
       assert.ok(title.trim());
       prompts.push(title);
-      if (locale === "it" && stage !== "prototype") {
-        await page.locator("#own-answer").fill("Raccogliere le ricevute di una prova");
+      if (stage !== "prototype") {
+        await page.locator("#own-answer").fill("INV-102");
         await page.locator(".dock-next").click();
         const nextTitle = stage === "discover" ? "Which part of that task would you like an app to handle?"
           : questions.flat().find(question => question.key === "audience").title;
         await page.getByRole("heading", {level: 1, name: plannerText(locale, nextTitle), exact: true}).waitFor();
       }
-      if (locale === "it" && stage === "prototype") {
-        await page.locator("#own-answer").fill("Ritrovare una ricevuta fittizia");
+      if (stage === "prototype") {
+        await page.locator("#own-answer").fill(invoiceCheck.action);
         await page.locator(".dock-next").click();
         await page.locator("#prototype-check").waitFor();
-        await page.locator("#check-expected").fill("Un documento visibile");
+        await page.locator("#check-expected").fill(invoiceCheck.before);
         await page.locator("#check-outcome").selectOption("passed");
-        await page.locator("#check-expected").fill("Una ricevuta visibile");
+        await page.locator("#download-check").press("Enter");
+        assert.equal(await page.locator("#check-observed").evaluate(el => document.activeElement === el && el.validationMessage), builderCopy(locale).needObserved);
+        await page.locator("#check-observed").fill(invoiceCheck.before);
+        await page.locator("#check-expected").fill(invoiceCheck.expected);
         assert.equal(await page.locator("#check-outcome").inputValue(), "not-run", "Editing the expectation requires a fresh result");
-        await page.locator("#check-observed").fill("Due ricevute visibili");
+        assert.equal(await page.locator("#check-observed").inputValue(), "");
+        await page.locator("#previous-checks summary").press("Enter");
+        assert.ok((await page.locator("#previous-checks li").innerText()).includes(invoiceCheck.before));
+        await page.locator("#check-observed").fill(invoiceCheck.observed);
         await page.locator("#check-outcome").selectOption("failed");
         const [exported] = await Promise.all([page.waitForEvent("download"), page.locator("#download-check").click()]);
         const report = await readFile(await exported.path(), "utf8");
-        for (const note of ["Ritrovare una ricevuta fittizia", "Una ricevuta visibile", "Due ricevute visibili"]) assert.ok(report.includes(note));
+        for (const note of [invoiceCheck.action, invoiceCheck.expected, invoiceCheck.observed, builderCopy(locale).repair]) assert.ok(report.includes(note));
+        assert.ok(!report.includes(invoiceCheck.before), "Earlier checks require explicit inclusion");
       }
       await page.goBack();
       await page.waitForURL(stageURL);
@@ -219,15 +269,21 @@ async function checkRoute(browser, origin, world, locale, viewport) {
     assert.equal(new Set(prompts).size, 3, "Each stage needs its own opening question");
     await page.goBack();
     await page.waitForURL(start);
-    if (locale === "it") {
-      currentStep = "resume";
-      await page.goto(origin + base);
-      const resume = page.locator("[data-resume-journey]");
-      await resume.waitFor();
-      await resume.click();
-      await page.locator("#prototype-check").waitFor();
-      assert.equal(await page.locator("#check-observed").inputValue(), "Due ricevute visibili");
-    }
+    currentStep = "resume and switch language";
+    await page.goto(origin + base);
+    const resume = page.locator("[data-resume-journey]");
+    await resume.waitFor();
+    await resume.click();
+    await page.locator("#prototype-check").waitFor();
+    await page.reload();
+    const nextLocale = locale === "en" ? "it" : "en";
+    const menu = page.locator(".language-menu");
+    await menu.locator("summary").press("Enter");
+    await menu.locator('[hreflang="' + nextLocale + '"]').press("Enter");
+    await page.waitForURL(url => url.pathname === localPath("/" + world + "/guide", nextLocale));
+    assert.equal(await page.locator("#check-expected").inputValue(), invoiceCheck.expected);
+    assert.equal(await page.locator("#check-observed").inputValue(), invoiceCheck.observed);
+    assert.equal(await page.locator("#check-outcome").inputValue(), "failed");
     assert.deepEqual(errors, []);
     assert.deepEqual(writes, [], "No choice can start an inference request");
     console.log(id + " passed");
@@ -251,6 +307,7 @@ try {
     origin = "http://127.0.0.1:" + server.address().port;
   }
   browser = await chromium.launch({ channel: "chrome" });
+  await checkShareRetry(browser, origin);
   for (const viewport of sizes) {
     await verifyBuilderHandoff(browser, origin, viewport);
     if (handoffOnly) continue;

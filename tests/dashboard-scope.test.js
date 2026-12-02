@@ -97,3 +97,41 @@ test("fixed MCP planning can return a previously edited team draft to solo", asy
     await client.close();
   }
 });
+
+test("fixed MCP approval advances one decision, survives export, and rejects hidden or undecided values", async () => {
+  const client = new Client({ name: "explicit-approval", version: "1" });
+  const exchange = createExchange();
+  const transport = new StreamableHTTPClientTransport(new URL("https://example.test/mcp"), {
+    fetch: (url, init) => workerConnector(new Request(url, init), exchange),
+  });
+  const plan = async args => {
+    const result = await client.callTool({name: "plan_next_step", arguments: args});
+    assert.ok(!result.isError, result.content[0].text);
+    return JSON.parse(result.content[0].text);
+  };
+  try {
+    await client.connect(transport);
+    const original = await plan({preset: "dashboard", answers: {}});
+    assert.deepEqual(original.confirmed, []);
+    const current = original.next.key;
+    const first = await plan({answers: original.answers, confirmAnswer: current});
+    assert.deepEqual(first.confirmed, [current]);
+    assert.notEqual(first.next.key, current);
+    const restored = await plan({answers: first.answers, confirmAnswer: current});
+    assert.deepEqual(restored.confirmed, [current]);
+    const letter = await client.callTool({name: "get_kit_file", arguments: {answers: restored.answers, path: "PRODUCT_SPEC.md"}});
+    assert.ok(JSON.parse(letter.content[0].text).body.includes(" · Confirmed\n"));
+    const edited = await plan({answers: {...first.answers, notes: {[current]: "Revised detail"}}});
+    assert.deepEqual(edited.confirmed, []);
+    for (const invalid of [
+      {answers: first.answers, confirmAnswer: "membership"},
+      {answers: {...first.answers, idea: ""}, confirmAnswer: "idea"},
+      {answers: {...first.answers, access: "Undecided"}, confirmAnswer: "access"},
+    ]) {
+      const result = await client.callTool({name: "plan_next_step", arguments: invalid});
+      assert.equal(result.isError, true);
+    }
+  } finally {
+    await client.close();
+  }
+});

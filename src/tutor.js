@@ -164,7 +164,7 @@ export function createTutor(env, { local = false, sponsored = false, reserve, se
     } catch { return finish(400, { error: "input" }); }
     if (!configured.includes(data.provider)) return finish(503, { error: "unavailable" });
     const scope = data.interview ? "interview" : "question";
-    if ((sponsored || data.consent) && (data.consent?.provider !== data.provider || data.consent?.scope !== scope))
+    if (data.consent?.provider !== data.provider || data.consent?.scope !== scope)
       return finish(403, { error: "consent" });
     const paused = cooldown.get(data.provider);
     const pauseRemaining = (paused?.until ?? 0) - clock();

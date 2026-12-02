@@ -79,6 +79,40 @@ export async function verifyBuilderHandoff(browser, origin, viewport) {
     const [record] = await Promise.all([page.waitForEvent("download"), page.locator("#download-check").press("Enter")]);
     const text = await readFile(await record.path(), "utf8");
     for (const note of [action, expected, observed, builderCopy("fr").repair, rerun]) assert.ok(text.includes(note), note);
+
+    const revised = "One April invoice, EUR 50.";
+    await page.locator("#check-expected").fill(revised);
+    assert.equal(await page.locator("#check-observed").inputValue(), "");
+    assert.equal(await page.locator("#check-outcome").inputValue(), "not-run");
+    await page.locator("#previous-checks summary").press("Enter");
+    const originalRun = await page.locator("#previous-checks li").innerText();
+    for (const note of [action, expected, observed, rerun]) assert.ok(originalRun.includes(note));
+    await page.locator("#check-outcome").selectOption("passed");
+    await page.locator("#download-check").press("Enter");
+    assert.equal(await page.locator("#check-observed").evaluate(el => document.activeElement === el && el.validationMessage), builderCopy("fr").needObserved);
+    await page.locator("#check-observed").fill("April: one invoice, EUR 50.");
+    await page.locator(".dock-back").press("Enter");
+    await page.locator("#own-answer").fill("Independent booking check");
+    await page.locator(".dock-next").press("Enter");
+    assert.equal(await page.locator("#check-expected").inputValue(), "");
+    assert.equal(await page.locator("#check-observed").inputValue(), "");
+    await page.reload();
+    const [onlyCurrent] = await Promise.all([page.waitForEvent("download"), page.locator("#download-check").press("Enter")]);
+    const currentText = await readFile(await onlyCurrent.path(), "utf8");
+    assert.ok(currentText.includes("Independent booking check"));
+    assert.ok(!currentText.includes(observed), "A separate check stays private unless included explicitly");
+    await page.locator("#previous-checks summary").press("Enter");
+    await page.getByRole("checkbox", {name: builderCopy("fr").includePrevious}).check();
+    const [changed] = await Promise.all([page.waitForEvent("download"), page.locator("#download-check").press("Enter")]);
+    const sections = (await readFile(await changed.path(), "utf8")).split("## " + builderCopy("fr").previous + "\n");
+    assert.equal(sections.length, 2);
+    assert.ok(sections[0].includes("Independent booking check"));
+    for (const note of [expected, observed, rerun, revised]) {
+      assert.ok(!sections[0].includes(note));
+      assert.ok(sections[1].includes(note));
+    }
+
+    if (!mobile) await verifyErase(page, context, origin);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     assert.deepEqual(writes, [], "Neither exporting nor recording a discrepancy should upload it");
     assert.deepEqual(failures, []);
@@ -86,4 +120,43 @@ export async function verifyBuilderHandoff(browser, origin, viewport) {
   } finally {
     await context.close();
   }
+}
+
+async function verifyErase(page, context, origin) {
+  const autosave = () => page.evaluate(() => localStorage.getItem("byv.field-guide.v1"));
+  const erase = async tab => {
+    await tab.locator(".draft-tools").filter({ has: tab.locator("#erase") }).locator("summary").press("Enter");
+    await tab.locator("#erase").press("Enter");
+    await tab.waitForURL(url => url.pathname.endsWith("/start"));
+  };
+  page.on("dialog", dialog => dialog.accept());
+  await page.locator("#save").check();
+  const first = await autosave();
+  assert.ok(first.includes("Independent booking check"));
+  await page.locator("#journeys > summary").press("Enter");
+  await page.locator("#save-journey").press("Enter");
+  await page.locator("#back-to-guide").press("Enter");
+
+  const other = await context.newPage();
+  other.on("dialog", dialog => dialog.accept());
+  const otherURL = origin + "/bakery/guide?start=1&stage=idea";
+  await other.goto(otherURL);
+  await other.locator("#own-answer").fill("Unrelated unsaved idea");
+  await erase(other);
+  assert.equal(await autosave(), first);
+  await other.goto(otherURL);
+  await other.locator("#own-answer").fill("Newer idea saved elsewhere");
+  await other.locator("#save").check();
+  const newer = await autosave();
+  assert.ok(newer.includes("Newer idea saved elsewhere"));
+  await erase(page);
+  assert.equal(await autosave(), newer);
+  await erase(other);
+  assert.equal(await autosave(), null);
+  await page.goto(origin + "/fr/shelter/guide?start=1#saved-journeys");
+  await page.locator("#journey-list button").first().press("Enter");
+  await page.locator("#previous-checks summary").press("Enter");
+  await page.locator("#previous-checks li").first().waitFor();
+  assert.equal(await page.locator("#previous-checks li").count(), 2, "Private recovery retains both earlier checks");
+  await other.close();
 }

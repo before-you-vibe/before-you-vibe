@@ -1,6 +1,6 @@
 import { guideCounter } from "./usage-client.js";
 import { mountJourneys } from "./journeys.js";
-import { guideStage, cleanCheck, stageOpening, prototypeSheet } from "./guided-stage.js";
+import { guideStage, cleanCheck, revisePrototypeCheck, stageOpening, prototypeSheet } from "./guided-stage.js";
 import { recordJourneyRoute, safeJourneySearch } from "./journey-resume.js";
 import { journeyText } from "./locales/journeys.js";
 import { addTurn, acceptTurn } from "./interview.js";
@@ -187,7 +187,7 @@ if (shortReview && cursor !== reviewKey) {
 let initialValues = restored?.initialValues
   ? cleanAnswers(restored.initialValues)
   : structuredClone(answers);
-let original = buildKit(initialValues, locale);
+let originalRows;
 let ready = false;
 function journeySnapshot() {
   return {version:1, world:worldId, locale, answers, initialValues, cursor, sample, short:shortReview,
@@ -225,7 +225,8 @@ function restoreJourney(s) {
   if (shortReview && s.cursor !== reviewKey && !guideSteps().some(step => step.q.key === s.cursor)) fullInterview();
   depth.value = s.depth; save.checked = false; tutorMessage = s.tutorMessage;
   started = true; progressed = s.progressed; countedStart = s.countedStart; countedFinish = s.countedFinish;
-  original = buildKit(initialValues,locale); go(s.cursor);
+  originalRows = undefined;
+  go(s.cursor);
   return true;
 }
 
@@ -310,9 +311,7 @@ function persist(confirmReplace = false) {
     savedVersion = serialized;
   } catch {
     save.checked = false;
-    alert(
-      t("This browser could not save the draft. Download your kit to keep a copy."),
-    );
+    alert(journeyText(locale, "Device storage is unavailable. Use a private code instead."));
   }
   rememberTab();
 }
@@ -335,29 +334,14 @@ document.querySelector("#erase").addEventListener("click", () => {
   if (!confirm(t("Erase the current answers and device draft? Copies in My journeys will stay available.")))
     return;
   try {
-    localStorage.removeItem(key);
+    if (save.checked && localStorage.getItem(key) === savedVersion) localStorage.removeItem(key);
   } catch {
     alert(
       t("Browser storage is unavailable. Check your browser settings to clear site data."),
     );
   }
   try { if (tabKey()) sessionStorage.removeItem(tabKey()); } catch {}
-  save.checked = false;
-  answers = {};
-  started = progressed = countedStart = countedFinish = false;
-  tutorMessage = "";
-
-  sample = null;
-  stage = null;
-  check = cleanCheck();
-  externalKey = null;
-  for (const name of [...params.keys()]) params.delete(name);
-  params.set("start","1");
-  initialValues = {};
-  original = buildKit(answers, locale);
-  history.replaceState(null, "", localPath("/" + worldId + "/guide?start=1", locale));
-  shortReview = false;
-  go("idea");
+  location.replace(localPath("/" + worldId + "/start", locale));
 });
 const dock = document.querySelector("#step-controls");
 const controls = dock.querySelector(".dock-inner");
@@ -576,9 +560,10 @@ function multiField(q, advice) {
   return { group, commit };
 }
 function diff(kit) {
+  originalRows ??= buildKit(initialValues, locale).rows;
   const changed = kit.rows
     .filter((row) => {
-      const prev = original.rows.find((r) => r.id === row.id);
+      const prev = originalRows.find((r) => r.id === row.id);
       return (
         !prev ||
         JSON.stringify(prev) !== JSON.stringify(row) ||
@@ -591,7 +576,7 @@ function diff(kit) {
       );
     })
     .map((r) => "REQ-" + r.id);
-  for (const r of original.rows)
+  for (const r of originalRows)
     if (!kit.rows.some((n) => n.id === r.id))
       changed.push(t("{id} removed", { id: "REQ-" + r.id }));
   return changed;
@@ -740,11 +725,12 @@ function stagedPage() {
   const isSheet = stage === "prototype" && cursor === "success";
   const answerKey = stage === "prototype" ? "workflow" : "idea";
   const update = (key, value) => {
-    if (answers[key] === value) return;
+    if (answers[key] === value) return false;
+    const archived = stage === "prototype" && revisePrototypeCheck(check, answers, key);
     answers[key] = value;
     if (answers.confirmed) delete answers.confirmed[key];
-    if (stage === "prototype") check.outcome = "not-run";
     persist();
+    return archived;
   };
   const page = isSheet
     ? prototypeSheet(locale, answers, check, value => update("success",value), persist)
@@ -1019,7 +1005,7 @@ async function start() {
       answers = cleanAnswers((await response.json()).answers);
       cursor = reviewKey;
       initialValues = structuredClone(answers);
-      original = buildKit(answers, locale);
+      originalRows = undefined;
     } catch {
       screen.textContent =
         t("This review link has expired. Ask your connected AI to open a fresh plan review.");

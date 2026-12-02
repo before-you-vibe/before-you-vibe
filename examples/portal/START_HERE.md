@@ -1,6 +1,6 @@
 # Before You Vibe starter kit
 
-Catalog 1.0.1 · Guided edition
+Catalog 1.0.2 · Guided edition
 
 ## Open your project
 

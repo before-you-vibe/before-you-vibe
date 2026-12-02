@@ -107,7 +107,7 @@ for (const provider of ["openai","anthropic","minimax"]) test(provider+" receive
     return Response.json(provider==="openai"?{status:"completed",output:[{type:"message",content:[{type:"output_text",text}]}]}:{stop_reason:"end_turn",content:[{type:"text",text}]});
   }});
   const r=await nodeResponse(new Request("https://example.test/api/tutor",{method:"POST",headers:{origin:"https://example.test","content-type":"application/json","x-byv-pilot":code},body:JSON.stringify({
-    provider,locale:"it",question:"workflow",message:"Next",interview:answers,selection:["current choice"],
+    provider,locale:"it",question:"workflow",message:"Next",interview:answers,selection:["current choice"],consent:{provider,scope:"interview"},
   })}),handler);
   assert.equal(r.status,200);
   assert.deepEqual(await r.json(),extra);

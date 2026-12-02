@@ -2,6 +2,12 @@ import { normalizeLocale } from "../i18n.js";
 
 const editions = {
   en: {
+    previous: "Previous checks",
+    moved: "You can find the earlier task and its result under Previous checks.",
+    includePrevious: "Include earlier checks in this download",
+    needExpected: "Record the expected result before exporting this outcome.",
+    needObserved: "Record what you saw or where you got stuck before exporting this outcome.",
+    incomplete: "incomplete record",
     steps: [
       "Choose the folder that contains your app. For a new app, create an empty folder, for example MyDashboard.",
       "Extract the ZIP into a new subfolder of that folder, for example byv-kit. Open the application folder in your coding agent using Open Folder or Open Project. In its file list, check that you can see byv-kit/START_HERE.md.",
@@ -15,6 +21,12 @@ const editions = {
     record: "Record what you saw at {id} in VERIFICATION.md. Mark Passed, Failed or Blocked. If you got stuck, name the missing step.",
   },
   it: {
+    previous: "Prove precedenti",
+    moved: "Trovi l’attività di prima e il suo risultato in Prove precedenti.",
+    includePrevious: "Includi le prove precedenti in questo download",
+    needExpected: "Indica il risultato atteso prima di esportare questo esito.",
+    needObserved: "Prima di esportare questo esito, indica cosa hai visto o dove ti sei bloccato.",
+    incomplete: "scheda incompleta",
     steps: [
       "Scegli la cartella che contiene l’app. Per una nuova app crea una cartella vuota, per esempio MiaDashboard.",
       "Estrai lo ZIP in una nuova sottocartella, per esempio byv-kit. Nell’agente di coding scegli Apri cartella o Apri progetto e apri la cartella dell’app. Nell’elenco dei file verifica che si veda byv-kit/START_HERE.md.",
@@ -28,6 +40,12 @@ const editions = {
     record: "Registra cosa hai visto alla voce {id} in VERIFICATION.md. Segna Superato, Fallito o Bloccato. Se ti sei bloccato, indica il passaggio mancante.",
   },
   es: {
+    previous: "Pruebas anteriores",
+    moved: "Encontrarás la tarea anterior y su resultado en Pruebas anteriores.",
+    includePrevious: "Incluir las pruebas anteriores en esta descarga",
+    needExpected: "Indica el resultado esperado antes de exportar este resultado.",
+    needObserved: "Antes de exportar, indica qué viste o dónde te atascaste.",
+    incomplete: "registro incompleto",
     steps: [
       "Elige la carpeta que contiene tu aplicación. Para una aplicación nueva, crea una carpeta vacía, por ejemplo MiPanel.",
       "Extrae el ZIP en una subcarpeta nueva, por ejemplo byv-kit. En el agente de programación, elige Abrir carpeta o Abrir proyecto y abre la carpeta de la aplicación. Comprueba que en la lista de archivos aparece byv-kit/START_HERE.md.",
@@ -41,6 +59,12 @@ const editions = {
     record: "Anota lo que viste en {id} de VERIFICATION.md. Marca la prueba como superada, fallida o bloqueada. Si te atascaste, indica el paso que falta.",
   },
   "pt-BR": {
+    previous: "Testes anteriores",
+    moved: "Você encontra a tarefa anterior e o resultado em Testes anteriores.",
+    includePrevious: "Incluir os testes anteriores neste download",
+    needExpected: "Informe o resultado esperado antes de exportar este teste.",
+    needObserved: "Antes de exportar o teste, descreva o que você viu ou onde teve dificuldade.",
+    incomplete: "registro incompleto",
     steps: [
       "Escolha a pasta que contém seu aplicativo. Para um aplicativo novo, crie uma pasta vazia, por exemplo MeuPainel.",
       "Extraia o ZIP em uma nova subpasta, por exemplo byv-kit. No agente de programação, escolha Abrir pasta ou Abrir projeto e abra a pasta do aplicativo. Confira se byv-kit/START_HERE.md aparece na lista de arquivos.",
@@ -54,6 +78,12 @@ const editions = {
     record: "Registre o que você viu em {id} no arquivo VERIFICATION.md. Marque o teste como aprovado, reprovado ou bloqueado. Se não conseguiu continuar, indique a etapa que faltou.",
   },
   fr: {
+    previous: "Essais précédents",
+    moved: "Tu retrouveras la tâche précédente et son résultat dans Essais précédents.",
+    includePrevious: "Inclure les essais précédents dans ce téléchargement",
+    needExpected: "Indique le résultat attendu avant d’exporter cet essai.",
+    needObserved: "Avant d’exporter cet essai, indique ce que tu as vu ou à quelle étape tu es resté bloqué.",
+    incomplete: "fiche incomplète",
     steps: [
       "Choisis le dossier de ton application. Pour une nouvelle application, crée un dossier vide, par exemple MonTableau.",
       "Décompresse le ZIP dans un nouveau sous-dossier, par exemple byv-kit. Dans ton agent de programmation, choisis Ouvrir un dossier ou Ouvrir un projet et ouvre le dossier de l’application. Vérifie que byv-kit/START_HERE.md apparaît dans la liste des fichiers.",
