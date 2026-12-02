@@ -3,3 +3,6 @@ node_modules/
 .railway/
 .env*
 test-results/
+.wrangler/
+.worker-build/
+.dev.vars*

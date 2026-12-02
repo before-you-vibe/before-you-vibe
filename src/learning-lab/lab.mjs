@@ -1,8 +1,5 @@
 // A practice classroom with pre-issued fictional sessions. Each browser gets a separate room.
-import { DatabaseSync } from "node:sqlite";
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { labCopy } from "./lab-copy.mjs";
 const basePath = "/learning-lab";
 const token = () => randomBytes(24).toString("hex");
@@ -43,18 +40,7 @@ function frame(root, locale, heading, body, t) {
   return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${heading} · BYV Learning Lab</title><link rel="stylesheet" href="${root}/lab.css"></head>
   <body><header><a href="${root}">BYV Learning Lab</a><a href="${root}/download">${t("Download local lab")}</a></header><main><h1>${heading}</h1>${body}</main></body></html>`;
 }
-export function learningLab({
-  database = process.env.BYV_LAB_DB || join(tmpdir(), "byv-learning-v1.sqlite"),
-  asset,
-} = {}) {
-  const db = new DatabaseSync(database);
-  db.exec(
-    "PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS classrooms (id TEXT PRIMARY KEY, expires INTEGER NOT NULL, data TEXT NOT NULL)",
-  );
-  const load = db.prepare(
-    "SELECT data FROM classrooms WHERE id=? AND expires>?",
-  );
-  const write = db.prepare("UPDATE classrooms SET data=? WHERE id=?");
+export function learningLab({ rooms, asset }) {
   return async function handle(req, res, url, {
     locale = "en",
     root = basePath,
@@ -104,7 +90,7 @@ export function learningLab({
     const legacy = !Object.hasOwn(cookies, cookieName("room")) && locale === "en";
     const value = (name) => cookies[legacy ? "byv-lab-" + name : cookieName(name)];
     const id = value("room") || "";
-    const row = load.get(id, Date.now());
+    const row = rooms.load(id, Date.now());
     const room = row ? JSON.parse(row.data) : null;
     const sessionCookies = legacy && room
       ? ["room", ...Object.keys(people)].flatMap((name) => {
@@ -131,8 +117,8 @@ export function learningLab({
         return deny(res, "Use a form in your own classroom.");
       if (route === "start") {
         if (room) return redirect("");
-        db.prepare("DELETE FROM classrooms WHERE expires<=?").run(Date.now());
-        if (db.prepare("SELECT count(*) AS n FROM classrooms").get().n >= 5000)
+        rooms.removeExpired(Date.now());
+        if (rooms.count() >= 5000)
           return send(res, 503, "Classrooms are full", t("Try again later."));
         const newId = token(),
           sessions = { anna: token(), bruno: token(), instructor: token() };
@@ -145,7 +131,7 @@ export function learningLab({
           lossAt: null,
           elapsed: null,
         };
-        db.prepare("INSERT INTO classrooms VALUES (?,?,?)").run(
+        rooms.insert(
           newId,
           Date.now() + ttl,
           JSON.stringify(initial),
@@ -169,7 +155,7 @@ export function learningLab({
             res,
             200,
             "Learning Portal demo",
-            `<p>${t("Practice a one-lesson course with Anna, Bruno and their instructor. Your browser controls three fictional accounts in a private practice classroom. Rooms expire after 24 hours. Hosted redeployments can clear this lab.")}</p>${actionForm("Start my practice classroom", "start")}${instructions(t)}`,
+            `<p>${t("Practice a one-lesson course with Anna, Bruno and their instructor. Your browser controls three fictional accounts in a private practice classroom. Rooms expire after 24 hours.")}</p>${actionForm("Start my practice classroom", "start")}${instructions(t)}`,
           );
     const [actor, action, extra] = route.split("/");
     const msg = Object.hasOwn(messages, url.searchParams.get("result"))
@@ -198,11 +184,11 @@ export function learningLab({
         if (body.length > 512) return deny(res, "Invalid practice message.");
       }
       submitted = new URLSearchParams(body).get("code");
-      const latest = load.get(id, Date.now());
+      const latest = rooms.load(id, Date.now());
       if (!latest) return deny(res, "Classroom expired.");
       Object.assign(room, JSON.parse(latest.data));
     }
-    const save = () => write.run(JSON.stringify(room), id);
+    const save = () => rooms.write(id, JSON.stringify(room));
     const signedIn = same(value(actor), room.sessions[actor]);
     if (actor === "anna" && action === "recover" && req.method === "POST") {
       room.recovery = { code: token(), expires: Date.now() + 300000 };

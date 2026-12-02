@@ -5,6 +5,7 @@ import {
 
 } from "../public/teaching.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
 import { presets } from "../public/presets.js";
@@ -15,19 +16,9 @@ import { guidance, sequence } from "../public/planner.js";
 import { localPath, locales, normalizeLocale } from "../public/i18n.js";
 import { connectorText } from "../public/locales/connector.js";
 import { plannerAnswer, plannerText } from "../public/planner-copy.js";
-import {
-  answerSchema,
-  approveShare,
-  createReview,
-  readReview,
-  requestShare,
-  takeShare,
-} from "./exchange.js";
+import { answerSchema, inMemoryExchange } from "./exchange.js";
+import { siteOrigin } from "./localized-page.js";
 
-const origin = new URL(
-  process.env.BYV_PUBLIC_ORIGIN ||
-    "https://before-you-vibe-production.up.railway.app",
-).origin;
 const secret = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 const requestedLocale = z.enum(Object.keys(locales)).optional().describe("Language for content and browser links.");
 const asResult = (value) => ({
@@ -40,7 +31,8 @@ const ephemeral = {
   openWorldHint: false,
   idempotentHint: false,
 };
-function buildServer(defaultLocale) {
+function buildServer(defaultLocale, origin, exchange) {
+  const { requestShare, takeShare, createReview } = exchange;
   const mcp = new McpServer(
     { name: "before-you-vibe", version: VERSION },
     {
@@ -211,6 +203,7 @@ async function readJson(req) {
 }
 export async function connector(req, res, path) {
   res.setHeader("Cache-Control", "no-store");
+  const origin = siteOrigin;
   const browserOrigin = req.headers.origin;
   if (browserOrigin && browserOrigin !== origin) {
     res.writeHead(403).end();
@@ -235,7 +228,7 @@ export async function connector(req, res, path) {
   }
   if (path === "/mcp") {
     const url = new URL(req.url, origin);
-    const mcp = buildServer(normalizeLocale(url.searchParams.get("lang"))),
+    const mcp = buildServer(normalizeLocale(url.searchParams.get("lang")), origin, inMemoryExchange),
       transport = new StreamableHTTPServerTransport({
         sessionIdGenerator: undefined,
         enableJsonResponse: true,
@@ -252,16 +245,50 @@ export async function connector(req, res, path) {
     }
     return;
   }
-  res.setHeader("Content-Type", "application/json");
+  const result = browserAction(path, body, inMemoryExchange);
+  res.writeHead(result.status, { "Content-Type": "application/json" }).end(JSON.stringify(result.body));
+}
+
+function browserAction(path, body, exchange) {
   try {
     const key = secret.parse(body?.key);
     if (path === "/api/share") {
-      approveShare(key, body.answers, body.cursor);
-      res.end('{"ok":true}');
-    } else res.end(JSON.stringify({ answers: readReview(key) }));
+      exchange.approveShare(key, body.answers, body.cursor);
+      return { status: 200, body: { ok: true } };
+    }
+    return { status: 200, body: { answers: exchange.readReview(key) } };
   } catch {
-    res
-      .writeHead(400)
-      .end(JSON.stringify({ error: connectorText(body?.locale, "handoffError") }));
+    return { status: 400, body: { error: connectorText(body?.locale, "handoffError") } };
+  }
+}
+
+export async function workerConnector(request, exchange) {
+  const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" };
+  const empty = (status, extra) => new Response(null, { status, headers: { ...headers, ...extra } });
+  const browserOrigin = request.headers.get("origin");
+  if (browserOrigin && browserOrigin !== siteOrigin) return empty(403);
+  if (request.method !== "POST") return empty(405, { Allow: "POST" });
+  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") || "")) return empty(415);
+  let body;
+  try {
+    body = await readJson(request.body ?? []);
+  } catch (error) {
+    return empty(error.message === "Request too large" ? 413 : 400);
+  }
+  const url = new URL(request.url);
+  if (url.pathname !== "/mcp") {
+    const result = browserAction(url.pathname, body, exchange);
+    return Response.json(result.body, { status: result.status, headers });
+  }
+  const mcp = buildServer(normalizeLocale(url.searchParams.get("lang")), siteOrigin, exchange);
+  const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
+  try {
+    await mcp.connect(transport);
+    const result = await transport.handleRequest(request, { parsedBody: body });
+    const response = new Response(result.body, result);
+    for (const [key, value] of Object.entries(headers)) response.headers.set(key, value);
+    return response;
+  } catch {
+    return empty(500);
   }
 }

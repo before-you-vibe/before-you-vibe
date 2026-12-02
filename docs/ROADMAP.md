@@ -4,7 +4,7 @@
 
 ## Available in the alpha
 
-Ten worked recipes, two illustrated worlds, the beginner account guide, an MCP handoff, and downloadable skills and checks. Try the [Learning Portal lab](https://before-you-vibe-production.up.railway.app/learning-lab). The five exercises use fictional people and display the result of each action.
+Ten worked recipes, two illustrated worlds, the beginner account guide, an MCP handoff, and downloadable skills and checks. Try the [Learning Portal lab](https://beforeyouvibe.app/learning-lab). The five exercises use fictional people and display the result of each action.
 
 ## Community roadmap review
 

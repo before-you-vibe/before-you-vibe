@@ -40,7 +40,7 @@ const practice = {
   "Learning platform": [
     "Enroll Anna and Bruno in a test course with two lessons. Give each a separate browser session.",
     "Complete the first lesson twice as Anna. Refresh both learners’ progress screens.",
-    "Anna has one of two lessons complete. Bruno has zero. You can also practice at https://before-you-vibe-production.up.railway.app/learning-lab.",
+    "Anna has one of two lessons complete. Bruno has zero. You can also practice at https://beforeyouvibe.app/learning-lab.",
   ],
   "Member community": [
     "Prepare a moderator and a member with a thread called Picnic and one reply.",
@@ -63,7 +63,7 @@ export function firstCheck(lesson, a, locale = "en") {
   const answer = (key) => plannerAnswer(locale, key, a[key]);
   const column = ["it", "es", "pt-BR", "fr"].indexOf(normalizeLocale(locale));
   const localPractice = practiceCopy[lesson?.[0]];
-  const lab = "https://before-you-vibe-production.up.railway.app" + localPath("/learning-lab", locale);
+  const lab = "https://beforeyouvibe.app" + localPath("/learning-lab", locale);
   const preset = Object.values(presets).find(
     (entry) => entry.title === lesson?.[0],
   );

@@ -33,64 +33,72 @@ export const answerSchema = z.strictObject({
     .optional(),
   notes: z.strictObject(fields).optional(),
 });
-const lifetime = 10 * 60 * 1000,
-  maxEntries = 160;
-const entries = new Map();
-const aliases = new Map();
+export const handoffLifetime = 10 * 60 * 1000;
+const maxEntries = 160;
 const token = () => randomBytes(32).toString("base64url");
-function remove(id, item) {
-  entries.delete(id);
-  if (item.share) aliases.delete(item.share);
-}
-const sweep = setInterval(() => {
-  for (const [id, item] of entries)
-    if (item.until <= Date.now()) remove(id, item);
-}, 30000);
-sweep.unref();
-function put(item) {
-  if (entries.size >= maxEntries)
-    throw new Error("Temporary handoff capacity is full. Try again shortly.");
-  const id = token();
-  entries.set(id, { ...item, until: Date.now() + lifetime });
-  return id;
-}
-function lookup(id, kind) {
-  const item = entries.get(id);
-  if (!item || item.kind !== kind || item.until <= Date.now())
-    throw new Error("This link is invalid or expired. Start a new handoff.");
-  return item;
-}
-export function requestShare() {
-  const share = token();
-  const receipt = put({ kind: "share", share });
-  aliases.set(share, receipt);
-  return { share, receipt };
-}
-export function approveShare(share, answers, cursor) {
-  const item = lookup(aliases.get(share), "share");
-  if (item.answers) throw new Error("Already shared.");
-  item.answers = visibleAnswers(cleanAnswers(answerSchema.parse(answers)));
-  item.cursor = sequence(item.answers).some((s) => s.q.key === cursor)
-    ? cursor
-    : null;
-  aliases.delete(share);
-}
-export function takeShare(receipt) {
-  const item = lookup(receipt, "share");
-  if (!item.answers) return { state: "awaiting_user" };
-  remove(receipt, item);
+
+function memoryStore() {
+  const entries = new Map();
   return {
-    state: "approved",
-    answers: item.answers,
-    focused_question: item.cursor,
+    read: (id) => entries.get(id),
+    findShare: (share) => [...entries.values()].find((item) => item.share === share),
+    write: (item) => entries.set(item.id, item),
+    remove: (id) => entries.delete(id),
+    removeExpired: (now) => {
+      for (const [id, item] of entries) if (item.until <= now) entries.delete(id);
+    },
+    count: () => entries.size,
   };
 }
-export function createReview(answers) {
-  return put({
-    kind: "review",
-    answers: visibleAnswers(cleanAnswers({ ...answers, confirmed: {} })),
-  });
+
+export function createExchange(store = memoryStore()) {
+  function put(item) {
+    const now = Date.now();
+    store.removeExpired(now);
+    if (store.count() >= maxEntries)
+      throw new Error("Temporary handoff capacity is full. Try again shortly.");
+    const id = token();
+    store.write({ ...item, id, until: now + handoffLifetime });
+    return id;
+  }
+
+  function lookup(item, kind) {
+    if (!item || item.kind !== kind || item.until <= Date.now())
+      throw new Error("This link is invalid or expired. Start a new handoff.");
+    return item;
+  }
+
+  return {
+    requestShare() {
+      const share = token();
+      return { share, receipt: put({ kind: "share", share }) };
+    },
+    approveShare(share, answers, cursor) {
+      const item = lookup(store.findShare(share), "share");
+      const visible = visibleAnswers(cleanAnswers(answerSchema.parse(answers)));
+      store.write({
+        ...item,
+        share: null,
+        answers: visible,
+        cursor: sequence(visible).some((s) => s.q.key === cursor) ? cursor : null,
+      });
+    },
+    takeShare(receipt) {
+      const item = lookup(store.read(receipt), "share");
+      if (!item.answers) return { state: "awaiting_user" };
+      store.remove(receipt);
+      return { state: "approved", answers: item.answers, focused_question: item.cursor };
+    },
+    createReview(answers) {
+      return put({ kind: "review", answers: visibleAnswers(cleanAnswers({ ...answers, confirmed: {} })) });
+    },
+    readReview(id) {
+      return lookup(store.read(id), "review").answers;
+    },
+  };
 }
-export function readReview(id) {
-  return lookup(id, "review").answers;
-}
+
+const store = memoryStore();
+export const inMemoryExchange = createExchange(store);
+export const sweepMemoryExchange = () => store.removeExpired(Date.now());
+export const { requestShare, approveShare, takeShare, createReview, readReview } = inMemoryExchange;

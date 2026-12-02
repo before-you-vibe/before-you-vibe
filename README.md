@@ -1,16 +1,16 @@
 # Before You Vibe
 
-[Full starter ZIP](https://before-you-vibe-production.up.railway.app/downloads/starter.zip) · [Choose your world](https://before-you-vibe-production.up.railway.app/) · [Eleven app kits](https://before-you-vibe-production.up.railway.app/bakery#presets) · [Step-by-step planner](https://before-you-vibe-production.up.railway.app/guide?start=1) · [Connect your AI](https://before-you-vibe-production.up.railway.app/connect.html) · [Explore a client portal](https://before-you-vibe-production.up.railway.app/guide?sample=portal) · [Try a personal reading log](https://before-you-vibe-production.up.railway.app/guide?sample=tracker)
+[Full starter ZIP](https://beforeyouvibe.app/downloads/starter.zip) · [Choose your world](https://beforeyouvibe.app/) · [Eleven app kits](https://beforeyouvibe.app/bakery#presets) · [Step-by-step planner](https://beforeyouvibe.app/guide?start=1) · [Connect your AI](https://beforeyouvibe.app/connect.html) · [Explore a client portal](https://beforeyouvibe.app/guide?sample=portal) · [Try a personal reading log](https://beforeyouvibe.app/guide?sample=tracker)
 
 Before You Vibe is a free, open-source field guide for people defining a small web app with a coding agent. Describe a real task, decide who can do what, and leave with a kit you can edit in any text editor.
 
-Choose The Morning Bakery or Signal Shelter for the same interview, technical library and AI connection. Every world offers eleven app kits. Start with the [Excel invoice dashboard](https://before-you-vibe-production.up.railway.app/bakery/guide?sample=dashboard&start=1). Its ZIP includes a fictional workbook. Each guided kit includes a first check for the owner to run in a preview. [Contribute a world, an example or a skill improvement](CONTRIBUTING.md).
+Choose The Morning Bakery or Signal Shelter for the same interview, technical library and AI connection. Every world offers eleven app kits. Start with the [Excel invoice dashboard](https://beforeyouvibe.app/bakery/guide?sample=dashboard&start=1). Its ZIP includes a fictional workbook. Each guided kit includes a first check for the owner to run in a preview. [Contribute a world, an example or a skill improvement](CONTRIBUTING.md).
 
-**Make vibe coding a craft people can trust.** [Practice five checks in the Learning Portal](https://before-you-vibe-production.up.railway.app/learning-lab) or explore the [community roadmap and upcoming Hall of Fame](docs/ROADMAP.md).
+**Make vibe coding a craft people can trust.** [Practice five checks in the Learning Portal](https://beforeyouvibe.app/learning-lab) or explore the [community roadmap and upcoming Hall of Fame](docs/ROADMAP.md).
 
 ## First-time setup
 
-Read the [free developer tools guide](https://before-you-vibe-production.up.railway.app/accounts) on the web or open `FREE_ACCOUNTS.md` in any kit. Read the [14-skill review](docs/SKILL-REVIEW.md) for the changes and remaining implementation checks. The privacy worksheet is in `reference/privacy-review.md`. Guided interviews offer editable recommendations on multiple-choice steps.
+Read the [free developer tools guide](https://beforeyouvibe.app/accounts) on the web or open `FREE_ACCOUNTS.md` in any kit. Read the [14-skill review](docs/SKILL-REVIEW.md) for the changes and remaining implementation checks. The privacy worksheet is in `reference/privacy-review.md`. Guided interviews offer editable recommendations on multiple-choice steps.
 
 ## Try the handoff
 
@@ -23,7 +23,9 @@ The web interview runs in the browser and shows one question at a time. Answers 
 
 ## Run locally
 
-Use Node.js 22.13 or later. Run `npm ci`, then `npm start` and open http://localhost:8080. The planner and MCP connector run without model credentials. Set `PORT` to choose a different port. Run `npm test` for the release checks. The Railway service builds the supplied Dockerfile and checks `/health`.
+Use Node.js 22.13 or later. Run `npm ci`, then `npm start` and open http://localhost:8080. The planner and MCP connector run without model credentials. Set `PORT` to choose a different port. Run `npm test` for the release checks.
+
+For a local Workers runtime, run `wrangler dev --infer-origin-from-routes=false --var BYV_PUBLIC_ORIGIN:http://127.0.0.1:8787`. Run `node scripts/verify-worker.mjs` against it to exercise localized pages, downloads, MCP and a fictional classroom. Production uses Cloudflare Workers. Deploy with `wrangler deploy` and run the same verification with `https://beforeyouvibe.app` as its argument.
 
 ## Explore and contribute
 
@@ -36,7 +38,7 @@ Built by Roberto Buonanno. [Speaking, consulting and software development at Kia
 
 The remote Streamable HTTP endpoint is `/mcp`. Clients can list kits, plan the next question, read kit files, request a browser draft with explicit owner approval, and generate a browser review link. All planning uses the same catalog as the website. A user's AI provides the conversational reasoning in its own client.
 
-Draft transfers are optional, limited to visible answers and kept in bounded process memory for up to ten minutes. A browser approval link and the private retrieval receipt are separate random capabilities. Reading a shared draft consumes its receipt. A review link opens an isolated proposal. Opting in to device storage can replace a prior saved draft after confirmation. Run one service instance for temporary handoffs; a restart clears them. Set `BYV_PUBLIC_ORIGIN` to the exact origin of a separate deployment or local test server. Setup and account requirements are described on the connection page.
+Draft transfers are optional, limited to visible answers and available for up to ten minutes. A browser approval link and the private retrieval receipt are separate random capabilities. Reading a shared draft consumes its receipt. A review link opens an isolated proposal. Opting in to device storage can replace a prior saved draft after confirmation. Production stores handoffs and practice classrooms in SQLite-backed Durable Objects. The local Node server uses in-memory handoffs. Set `BYV_PUBLIC_ORIGIN` to the exact origin of a separate deployment or local test server. Setup and account requirements are described on the connection page.
 
 ## Localizing content
 

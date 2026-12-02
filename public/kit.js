@@ -449,7 +449,7 @@ export function buildKit(input, locale = "en") {
   if (lesson?.[0] === "Learning platform")
     files["LEARN_THIS_RECIPE.md"] +=
       "\n[" + t("Try the five checks in the Learning Portal lab") +
-      "](https://before-you-vibe-production.up.railway.app" + localPath("/learning-lab", locale) + ").\n";
+      "](https://beforeyouvibe.app" + localPath("/learning-lab", locale) + ").\n";
   const checks = rows.flatMap((r) =>
     r.checks.map(
       (c, i) =>

@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { content } from "#site-content";
 import { editorial, editorialMarkup } from "./locales/editorial.js";
 import { normalizeLocale } from "../public/i18n.js";
 import { plannerText } from "../public/planner-copy.js";
@@ -28,10 +28,6 @@ const posts = [
 ].sort((a, b) => b.date.localeCompare(a.date));
 
 const pages = new Map();
-const contents = new Map();
-for (const post of posts) {
-  contents.set(post.slug, await readFile(new URL("./blog/" + post.slug + ".html", import.meta.url), "utf8"));
-}
 export const blogPaths = ["/blog", ...posts.map((post) => "/blog/" + post.slug)];
 
 function localPost(post, locale) {
@@ -73,9 +69,9 @@ function makePages(locale) {
   for (const original of posts) {
     const post = localPost(original, locale);
     const url = "/blog/" + post.slug;
-    let content = contents.get(post.slug);
+    let story = content["blog/" + post.slug + ".html"];
     for (const label of plannerLabels) {
-      content = content.replace(`<strong>${label}</strong>`, `<strong>${plannerText(locale, label)}</strong>`);
+      story = story.replace(`<strong>${label}</strong>`, `<strong>${plannerText(locale, label)}</strong>`);
     }
     cards.push(`<article class="story-card"><img src="${post.image}" alt="" width="1200" height="800">
       <div>${byline(post, locale)}<h2><a href="${url}">${post.title}</a></h2><p>${post.description}</p></div></article>`);
@@ -83,7 +79,7 @@ function makePages(locale) {
       <header class="story-head"><a class="section-link" href="/blog">BYV Blog</a>
       <h1>${post.title}</h1><p class="deck">${post.description}</p>${byline(post, locale)}</header>
       <img class="story-cover" src="${post.image}" alt="${post.imageAlt}" width="1440" height="810">
-      ${content}</article>`, locale);
+      ${story}</article>`, locale);
     result.set(url, page);
   }
   const description = editorial(locale, "Practical field notes on choosing tools, building a first app and checking what your coding agent delivers.");
@@ -93,9 +89,11 @@ function makePages(locale) {
 }
 
 export function blogPage(path, locale = "en") {
+  const route = path.replace(/\/$/, "");
+  if (!blogPaths.includes(route)) return undefined;
   locale = normalizeLocale(locale);
   if (!pages.has(locale)) pages.set(locale, makePages(locale));
-  return pages.get(locale).get(path.replace(/\/$/, ""));
+  return pages.get(locale).get(route);
 }
 
 export function editorialBoard(locale = "en") {

@@ -4,6 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { existsSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { learningLab } from "./lab.mjs";
+import { localClassrooms } from "./lab-database.mjs";
 import { labCopy } from "./lab-copy.mjs";
 import locale from "./language.mjs";
 const t = (text, fields) => labCopy(locale, text, fields);
@@ -27,7 +28,7 @@ if (values.backup) {
 }
 const port = Number(process.env.PORT || 8081);
 const handle = learningLab({
-  database,
+  rooms: localClassrooms(database),
   asset: async (route, res) => {
     if (route === "lab.css") {
       res.setHeader("Content-Type", "text/css");
@@ -37,7 +38,7 @@ const handle = learningLab({
     res
       .writeHead(302, {
         Location:
-          "https://before-you-vibe-production.up.railway.app" +
+          "https://beforeyouvibe.app" +
           (locale === "en" ? "" : "/" + locale.toLowerCase()) +
           "/learning-lab/download",
       })

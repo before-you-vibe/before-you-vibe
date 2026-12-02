@@ -3,7 +3,8 @@ import {
   checked,
   localTools,
 } from "../public/accounts.js";
-import { readFile } from "node:fs/promises";
+import { content } from "#site-content";
+import { templates as templateNames } from "./content-files.js";
 import { appExamples, presets } from "../public/presets.js";
 import { codingIntro } from "../public/coding-plans.js";
 import { accountArtAlt } from "../public/account-art.js";
@@ -16,13 +17,9 @@ import { accountCopy } from "../public/locales/accounts.js";
 import { editorial, editorialMarkup } from "./locales/editorial.js";
 import { siteOrigin } from "./localized-page.js";
 
-const templates = {};
-for (const name of ["worlds", "portal", "guide", "connect", "accounts", "partners"]) {
-  templates[name] = await readFile(
-    new URL("./views/" + name + ".html", import.meta.url),
-    "utf8",
-  );
-}
+const templates = Object.fromEntries(
+  templateNames.map((name) => [name, content["views/" + name + ".html"]]),
+);
 const escape = (value) =>
   String(value)
     .replaceAll("&", "&amp;")
@@ -147,6 +144,7 @@ export function renderPage(page, id, locale = "en") {
       ]),
     ),
     base,
+    origin: escape(siteOrigin),
     world: id,
     cards: page === "portal" ? appCards(base, locale) : "",
     ...(page === "connect" ? connectionFields(locale) : {}),

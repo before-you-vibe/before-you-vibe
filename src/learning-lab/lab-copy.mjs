@@ -30,7 +30,7 @@ const rows = [
   ["Your room is missing or expired.", "La tua aula non esiste o è scaduta.", "Tu aula no existe o ha caducado.", "Sua sala não existe ou expirou.", "Votre salle est introuvable ou a expiré."],
   ["Start a new classroom", "Avvia una nuova aula", "Iniciar una nueva aula", "Iniciar uma nova sala", "Ouvrir une nouvelle salle"],
   ["Learning Portal demo", "Demo del portale didattico", "Demostración del portal de aprendizaje", "Demonstração do portal de aprendizagem", "Démo du portail de formation"],
-  ["Practice a one-lesson course with Anna, Bruno and their instructor. Your browser controls three fictional accounts in a private practice classroom. Rooms expire after 24 hours. Hosted redeployments can clear this lab.", "Prova un corso di una lezione con Anna, Bruno e il loro docente. Il browser controlla tre account fittizi in un’aula di prova privata. Le aule scadono dopo 24 ore. Una nuova pubblicazione del sito può azzerare il laboratorio.", "Practica con un curso de una lección con Anna, Bruno y su docente. Tu navegador controla tres cuentas ficticias en un aula de práctica privada. Las aulas caducan después de 24 horas. Una nueva publicación del sitio puede borrar el laboratorio.", "Pratique com um curso de uma lição com Anna, Bruno e seu instrutor. Seu navegador controla três contas fictícias em uma sala de treinamento privada. As salas expiram após 24 horas. Uma nova publicação do site pode limpar o laboratório.", "Testez un cours d’une leçon avec Anna, Bruno et leur formateur. Votre navigateur contrôle trois comptes fictifs dans une salle d’exercice privée. Les salles expirent après 24 heures. Une nouvelle mise en ligne du site peut réinitialiser le labo."],
+  ["Practice a one-lesson course with Anna, Bruno and their instructor. Your browser controls three fictional accounts in a private practice classroom. Rooms expire after 24 hours.", "Prova un corso di una lezione con Anna, Bruno e il loro docente. Il browser controlla tre account fittizi in un’aula di prova privata. Le aule scadono dopo 24 ore.", "Practica con un curso de una lección con Anna, Bruno y su docente. Tu navegador controla tres cuentas ficticias en un aula de práctica privada. Las aulas caducan después de 24 horas.", "Pratique com um curso de uma lição com Anna, Bruno e seu instrutor. Seu navegador controla três contas fictícias em uma sala de treinamento privada. As salas expiram após 24 horas.", "Testez un cours d’une leçon avec Anna, Bruno et leur formateur. Votre navigateur contrôle trois comptes fictifs dans une salle d’exercice privée. Les salles expirent après 24 heures."],
   ["Start my practice classroom", "Avvia la mia aula di prova", "Iniciar mi aula de práctica", "Iniciar minha sala de treinamento", "Ouvrir ma salle d’exercice"],
   ["Your practice classroom", "La tua aula di prova", "Tu aula de práctica", "Sua sala de treinamento", "Votre salle d’exercice"],
   ["Open each desk in a separate tab. The classroom controller has access to all three fictional identities.", "Apri ogni postazione in una scheda separata. Chi gestisce l’aula ha accesso a tutte e tre le identità fittizie.", "Abre cada espacio en una pestaña distinta. Quien controla el aula tiene acceso a las tres identidades ficticias.", "Abra cada área em uma aba diferente. Quem controla a sala tem acesso às três identidades fictícias.", "Ouvrez chaque espace dans un onglet distinct. La personne qui contrôle la salle a accès aux trois identités fictives."],
@@ -99,7 +99,7 @@ Installa Node.js 24 o successivo. Estrai la cartella, apri un terminale al suo i
 4. Dalla postazione del docente esegui il ripristino a tempo. Annota il tempo e verifica che l’iscrizione sia corretta. Il punto di ripristino salva solo i progressi nello stesso database.
 5. Per una copia indipendente, con il server attivo esegui \`node run.mjs --backup classroom-backup.sqlite\` in un secondo terminale nella stessa cartella. Usa ogni volta un nuovo nome. Modifica i progressi, arresta il server e avvia \`node run.mjs --database classroom-backup.sqlite\`. Ricarica la scheda e confronta i dati con il momento del backup. Il ripristino dell’intero file recupera anche lo stato degli accessi di quel momento. In un servizio reale occorre riconciliare revoche e cancellazioni prima di riaprire l’accesso.
 
-L’aula usa SQLite e scade dopo 24 ore. La versione online usa un disco temporaneo e può essere azzerata da una pubblicazione. Nella tua applicazione dovrai implementare autenticazione, invio effettivo delle email, hosting persistente e backup indipendenti. Usa solo dati fittizi.
+L’aula usa SQLite e scade dopo 24 ore. Nella tua applicazione dovrai implementare autenticazione, invio effettivo delle email, hosting persistente e backup indipendenti. Usa solo dati fittizi.
 `,
   es: `# Laboratorio del portal de aprendizaje
 
@@ -113,7 +113,7 @@ Instala Node.js 24 o posterior. Extrae esta carpeta, abre una terminal dentro de
 4. Cronometra la restauración desde el espacio docente. Anota el tiempo y comprueba la inscripción. El punto de restauración guarda solo el progreso en la misma base de datos.
 5. Para guardar una copia independiente, mantén el servidor en marcha y ejecuta \`node run.mjs --backup classroom-backup.sqlite\` en otra terminal dentro de la misma carpeta. Usa un nombre nuevo cada vez. Cambia el progreso, detén el servidor y ejecuta \`node run.mjs --database classroom-backup.sqlite\`. Recarga la pestaña y compara los datos con el momento de la copia. Restaurar el archivo entero recupera también el estado de los accesos de aquel momento. Antes de reabrir el acceso en un servicio real, incorpora las revocaciones y eliminaciones posteriores.
 
-El aula usa SQLite y caduca a las 24 horas. La versión alojada usa un disco temporal y puede reiniciarse con una nueva publicación. Tu aplicación deberá implementar la autenticación, el envío real de correos, el alojamiento persistente y las copias independientes. Usa solo datos ficticios.
+El aula usa SQLite y caduca a las 24 horas. Tu aplicación deberá implementar la autenticación, el envío real de correos, el alojamiento persistente y las copias independientes. Usa solo datos ficticios.
 `,
   "pt-BR": `# Laboratório do portal de aprendizagem
 
@@ -127,7 +127,7 @@ Instale o Node.js 24 ou mais recente. Extraia esta pasta, abra um terminal nela 
 4. Cronometre a restauração na área do instrutor. Anote o tempo e confira a matrícula. O ponto de restauração salva só o progresso no mesmo banco de dados.
 5. Para criar uma cópia independente, mantenha o servidor aberto e execute \`node run.mjs --backup classroom-backup.sqlite\` em outro terminal na mesma pasta. Dê um novo nome ao arquivo a cada vez. Altere o progresso, pare o servidor e execute \`node run.mjs --database classroom-backup.sqlite\`. Recarregue a aba e compare os dados com os do momento do backup. A restauração do arquivo inteiro recupera também o estado dos acessos daquele momento. Em um serviço real, reconcilie revogações e exclusões antes de reabrir o acesso.
 
-A sala usa SQLite e expira após 24 horas. A versão hospedada usa um disco temporário e pode ser reiniciada após uma publicação. Implemente autenticação, envio real de e-mail, hospedagem persistente e backups independentes no seu aplicativo. Use apenas dados fictícios.
+A sala usa SQLite e expira após 24 horas. Implemente autenticação, envio real de e-mail, hospedagem persistente e backups independentes no seu aplicativo. Use apenas dados fictícios.
 `,
   fr: `# Labo du portail de formation
 
@@ -141,7 +141,7 @@ Installez Node.js 24 ou une version ultérieure. Extrayez ce dossier, ouvrez-y u
 4. Chronométrez la restauration depuis l’espace de formation. Notez le temps et vérifiez l’inscription. Le point de restauration sauvegarde uniquement la progression, dans la même base de données.
 5. Pour créer une copie indépendante, laissez le serveur tourner et exécutez \`node run.mjs --backup classroom-backup.sqlite\` dans un second terminal, dans le même dossier. Utilisez un nouveau nom à chaque fois. Modifiez la progression, arrêtez le serveur, puis lancez \`node run.mjs --database classroom-backup.sqlite\`. Rechargez l’onglet et comparez les données à celles du moment de la sauvegarde. Restaurer le fichier entier rétablit aussi l’état des accès à cet instant. Dans un service réel, réconciliez les révocations et suppressions avant de rouvrir l’accès.
 
-La salle utilise SQLite et expire après 24 heures. La version hébergée utilise un disque temporaire et peut être réinitialisée à chaque mise en ligne. Dans votre application, prévoyez l’authentification, l’envoi réel des courriels, un hébergement persistant et des sauvegardes indépendantes. Utilisez uniquement des données fictives.
+La salle utilise SQLite et expire après 24 heures. Dans votre application, prévoyez l’authentification, l’envoi réel des courriels, un hébergement persistant et des sauvegardes indépendantes. Utilisez uniquement des données fictives.
 `,
 };
 

@@ -4,7 +4,7 @@
 
 **Creator** — Roberto Buonanno, [Kiarity](https://www.kiarity.com)
 
-**Website** — https://before-you-vibe-production.up.railway.app
+**Website** — https://beforeyouvibe.app
 
 **Source** — https://github.com/before-you-vibe/before-you-vibe
 
@@ -14,7 +14,7 @@ When I returned to programming, I wanted someone to ask questions like this: if 
 
 I built Before You Vibe to make those decisions visible before the first prompt. Bring a small web app idea. Leave with a product specification, instructions for your coding agent, and checks you can run yourself. The guide is free, open source and works without an account.
 
-[Try the client portal example](https://before-you-vibe-production.up.railway.app/guide?sample=portal).
+[Try the client portal example](https://beforeyouvibe.app/guide?sample=portal).
 
 ## Demo script
 

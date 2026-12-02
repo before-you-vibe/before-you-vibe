@@ -1,15 +1,9 @@
-import { readFile } from "node:fs/promises";
-import { locales } from "../../public/i18n.js";
+import it from "./editorial.it.json" with { type: "json" };
+import es from "./editorial.es.json" with { type: "json" };
+import ptBR from "./editorial.pt-BR.json" with { type: "json" };
+import fr from "./editorial.fr.json" with { type: "json" };
 
-const languages = Object.keys(locales).filter((locale) => locale !== "en");
-const tables = new Map(
-  await Promise.all(
-    languages.map(async (locale) => {
-      const file = new URL(`./editorial.${locale}.json`, import.meta.url);
-      return [locale, JSON.parse(await readFile(file, "utf8"))];
-    }),
-  ),
-);
+const tables = new Map([["it", it], ["es", es], ["pt-BR", ptBR], ["fr", fr]]);
 
 export function hasEditorialTranslation(locale, message) {
   const table = tables.get(locale);
