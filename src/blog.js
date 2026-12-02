@@ -1,14 +1,24 @@
 import { readFile } from "node:fs/promises";
 
+// Put the newest entry first when two articles share a publication date.
 const posts = [
+  {
+    slug: "excel-dashboard-from-pc-to-team",
+    title: "Turn an Excel file on your PC into a dashboard your team can share",
+    description: "Build a dashboard with three sample invoices. Then change one amount and check that a colleague sees the same total on a second laptop.",
+    date: "2026-12-02",
+    author: "Roberto Buonanno",
+    image: "/assets/blog-excel-dashboard.webp",
+    imageAlt: "Two colleagues comparing an invoice dashboard on their laptops beside an open ledger.",
+  },
   {
     slug: "free-coding-stack-december-2026",
     title: "What can you build on a free coding stack?",
     description: "A beginner’s guide to free coding assistants, databases and hosting, with the limits that matter when a personal project becomes a shared app.",
     date: "2026-12-02",
     author: "Roberto Buonanno",
-    image: "/assets/dispatch.webp",
-    covers: { bakery: "/assets/bake-0.webp", shelter: "/assets/room-0.webp" },
+    image: "/assets/blog-free-coding-stack.webp",
+    imageAlt: "An illustrated coding toolkit with a laptop, a database and a server.",
   },
 ].sort((a, b) => b.date.localeCompare(a.date));
 
@@ -31,7 +41,7 @@ function layout(title, description, body) {
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="mast"><a class="wordmark" href="/"><img src="/assets/byv-badge.webp" width="78" height="36" alt="">Before You Vibe</a>
-    <nav aria-label="Main"><a href="/blog">Blog</a><a href="/accounts">Free account guide</a></nav></header>
+    <nav aria-label="Main"><a href="/blog">Blog</a><a href="/accounts">Free developer tools</a></nav></header>
   <main id="main">${body}</main>
   <footer><a href="/">Choose your world</a> · <a href="/blog">BYV Blog</a> · <a href="https://github.com/before-you-vibe/before-you-vibe">Source on GitHub</a></footer>
 </body></html>`;
@@ -45,7 +55,9 @@ for (const post of posts) {
     <div>${byline(post)}<h2><a href="${url}">${post.title}</a></h2><p>${post.description}</p></div></article>`);
   pages.set(url, layout(post.title, post.description, `<article class="story">
     <header class="story-head"><a class="section-link" href="/blog">BYV Blog</a>
-    <h1>${post.title}</h1><p class="deck">${post.description}</p>${byline(post)}</header>${content}</article>`));
+    <h1>${post.title}</h1><p class="deck">${post.description}</p>${byline(post)}</header>
+    <img class="story-cover" src="${post.image}" alt="${post.imageAlt}" width="1440" height="810">
+    ${content}</article>`));
 }
 const description = "Practical field notes on choosing tools, building a first app and checking what your coding agent delivers.";
 pages.set("/blog", layout("BYV Blog", description, `<header class="index-head"><h1>BYV Blog</h1>
@@ -55,14 +67,13 @@ export function blogPage(path) {
   return pages.get(path.replace(/\/$/, ""));
 }
 
-export function editorialBoard(world) {
+export function editorialBoard() {
   const post = posts[0];
   if (!post) return "";
-  const cover = post.covers?.[world] ?? post.image;
   return `<section class="editorial-board" aria-labelledby="editorial-heading">
     <div class="board-heading"><h2 id="editorial-heading">From the BYV blog</h2><a href="/blog">View all articles <span aria-hidden="true">↗</span></a></div>
     <article><a class="board-story" href="/blog/${post.slug}" aria-labelledby="board-title">
-      <div class="board-cover"><img src="${cover}" alt="" loading="lazy" width="512" height="420"></div>
+      <div class="board-cover"><img src="${post.image}" alt="" loading="lazy" width="512" height="420"></div>
       <div class="board-copy">${byline(post)}<h3 id="board-title">${post.title}</h3><p class="board-deck">${post.description}</p>
         <span class="board-read">Read article <span aria-hidden="true">→</span></span>
       </div>

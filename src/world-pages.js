@@ -1,6 +1,5 @@
 import {
   accounts,
-  accountIntro,
   checked,
   localTools,
 } from "../public/accounts.js";
@@ -30,7 +29,7 @@ function exploreNav(world) {
   const links = [
     ["Blog", "/blog"],
     ...(world ? [["App kits", "#presets"], ["Choose a world", "/"]] : []),
-    ["Free account guide", world ? "/accounts?world=" + world : "/accounts"],
+    ["Free developer tools", world ? "/accounts?world=" + world : "/accounts"],
     ["Connect your AI", world ? "/" + world + "/connect" : "/connect.html"],
     ["Contribute", world ? "/#community" : "#community"],
     ["Partners", "/partners"],
@@ -92,7 +91,7 @@ function accountCard(p, world) {
 function renderAccounts(world) {
   const fields = {
     world, worldName: escape(worlds[world].name), hero: escape(worlds[world].hero),
-    intro: escape(accountIntro), checked: escape(checked), local: escape(localTools),
+    checked: escape(checked), local: escape(localTools),
     editions: Object.keys(worlds).map(id => `<a href="/accounts?world=${id}"${id === world ? ' aria-current="page"' : ""}>${id === "bakery" ? "Bakery" : "Shelter"} edition</a>`).join(" "),
     index: chapters.map(([id,title]) => `<a href="#${id}">${escape(title)}</a>`).join(" "),
     sections: chapters.map(([id,title,intro]) => `<section class="chapter" id="${id}" aria-labelledby="${id}-heading">
@@ -122,7 +121,7 @@ export function renderPage(page, id) {
     base,
     world: id,
     cards: appCards(base),
-    ...(page === "portal" ? { exploreNav: exploreNav(id), editorialBoard: editorialBoard(id) } : {}),
+    ...(page === "portal" ? { exploreNav: exploreNav(id), editorialBoard: editorialBoard() } : {}),
     style: world.stylesheet
       ? `<link rel="stylesheet" href="/${escape(world.stylesheet)}" />`
       : "",

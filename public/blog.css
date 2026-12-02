@@ -27,3 +27,11 @@
   .story-card {grid-template-columns:1fr}
   .story-card img {height:auto; aspect-ratio:2}
 }
+.story-cover {display:block;width:100%;height:auto;border-radius:.65rem;margin:0 0 1.5rem}
+.story .invoice-sample {width:100%;border-collapse:collapse;margin:1rem 0;font-variant-numeric:tabular-nums}
+.invoice-sample caption {text-align:left;padding-bottom:.5rem;color:#465747}
+.invoice-sample th,.invoice-sample td {padding:.5rem;text-align:left;border-bottom:1px solid var(--line)}
+.invoice-sample th:last-child,.invoice-sample td:last-child {text-align:right}
+.story blockquote {margin:1rem 0;padding:.1rem 1rem;border-left:3px solid #56734e;background:#eeecdf}
+.story li {margin-block:.5rem}
+@media(max-width:420px){.invoice-sample th,.invoice-sample td{padding:.4rem .2rem;font-size:.9rem}}

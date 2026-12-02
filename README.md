@@ -10,7 +10,7 @@ Choose The Morning Bakery or Signal Shelter for the same interview, technical li
 
 ## First-time setup
 
-Read the [free account guide](https://before-you-vibe-production.up.railway.app/accounts) on the web or open `FREE_ACCOUNTS.md` in any kit. Read the [14-skill review](docs/SKILL-REVIEW.md) for the changes and remaining implementation checks. The privacy worksheet is in `reference/privacy-review.md`. Guided interviews offer editable recommendations on multiple-choice steps.
+Read the [free developer tools guide](https://before-you-vibe-production.up.railway.app/accounts) on the web or open `FREE_ACCOUNTS.md` in any kit. Read the [14-skill review](docs/SKILL-REVIEW.md) for the changes and remaining implementation checks. The privacy worksheet is in `reference/privacy-review.md`. Guided interviews offer editable recommendations on multiple-choice steps.
 
 ## Try the handoff
 

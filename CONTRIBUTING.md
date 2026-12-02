@@ -17,3 +17,7 @@ Add a fictional product to `public/presets.js`. Define its first user and workfl
 Edit the relevant entry in `public/playbooks.js` and any affected example in `public/recipes.js`. Link the official source behind a technical change and give a repeatable check with an observable result. Run the affected tests and refresh the worked examples if their exported files change.
 
 [Propose an idea in an issue](https://github.com/before-you-vibe/before-you-vibe/issues/new) or [open a pull request](https://github.com/before-you-vibe/before-you-vibe/compare).
+
+## Publish a blog article
+
+Write the article in English in `src/blog/` and register it in `src/blog.js`. Generate an original cover for each post, save it as an optimized WebP in `public/assets/`, and provide its path and descriptive alternative text. The article, blog index and all three editorial boards use that same cover. Put the newer article first when two posts share a date.
