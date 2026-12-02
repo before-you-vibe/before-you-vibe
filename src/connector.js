@@ -1,4 +1,5 @@
 import { interviewRules, interviewContext, interviewQuestion, addTurn, acceptTurn } from "../public/interview.js";
+import { hasKitProposal } from "../public/interview-state.js";
 import { proposalSchema } from "./interview-schema.js";
 import { cleanAnswers, visibleAnswers } from "../public/planner.js";
 import { VERSION } from "../public/catalog.js";
@@ -82,8 +83,9 @@ function buildServer(defaultLocale, origin, exchange, record) {
         ? (pending.proposal.complete ? "finish" : "decision") : null;
       if (event) { try { await record(event); } catch {} }
     }
+    const latest = current.interview?.at(-1);
     return asResult({ answers: current, instructions: interviewRules, context: interviewContext(current, key, locale, message),
-      nextQuestion: interviewQuestion(current, key, locale), pendingApproval: current.interview?.at(-1)?.accepted === false,
+      nextQuestion: interviewQuestion(current, key, locale), pendingApproval: Boolean(latest && !latest.accepted && hasKitProposal(latest.proposal)),
       revision: buildKit(current, locale).revision });
   });
   mcp.registerTool(

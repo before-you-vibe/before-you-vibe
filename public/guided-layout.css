@@ -194,6 +194,27 @@
 .tutor-panel [hidden] { display: none; }
 .tutor-panel pre { max-height: 15rem; white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; }
 .tutor-panel button { margin: .25rem .4rem .25rem 0; }
+.tutor-panel > div > h2 { font-size: 1.35rem; margin: .9rem 0 .6rem; }
+.tutor-panel textarea { display: block; resize: vertical; box-sizing: border-box; }
+.tutor-panel label[for="tutor-message"] { font-weight: 650; margin-bottom: .3rem; }
+.tutor-panel button.primary { min-height: 2.75rem; }
+.tutor-panel button:disabled { opacity: .6; cursor: default; }
+.tutor-conversation { display: grid; gap: .7rem; }
+.tutor-conversation:empty { display: none; }
+.tutor-bubble {
+  max-width: 92%; padding: .65rem .9rem; border-radius: .65rem;
+  background: var(--bg); border: 1px solid var(--line);
+}
+.tutor-bubble > strong { display: block; font-size: .83rem; }
+.tutor-bubble > p { white-space: pre-wrap; margin: .25rem 0 0; }
+.tutor-bubble h3 { font-size: 1.08rem; line-height: 1.45; margin: .5rem 0 0; }
+.tutor-owner { justify-self: end; border-inline-end: .2rem solid var(--step-accent); }
+.tutor-assistant { justify-self: start; }
+.tutor-conversation details .tutor-bubble { margin-block: .4rem; }
+.tutor-panel details > summary { padding-block: .5rem; }
+.tutor-kit { margin-top: .65rem; border-top: 1px solid var(--line); }
+.guide-page:has(.tutor-panel[open][data-chat-step]) :is(#step-controls, a[href="#step-controls"]),
+.tutor-panel[open][data-chat-step] ~ :is(.answer-group, .question-tip, .decision-status) { display: none; }
 
 .journey-tools { margin: .4rem 0 .8rem; }
 .journey-tools[open] { max-width: 48rem; padding-bottom: .7rem; }

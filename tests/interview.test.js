@@ -14,6 +14,46 @@ const first = { explanation:"Two colleagues need shared corrections.", check:"Co
 const extra = { explanation:"Record the manager's approval.", check:"Reopen the approved correction in both sessions.",
   nextQuestion:"", complete:true, decision:{key:"project",value:"Only a manager approves a correction."},skills:["workflow"],
   extension:{title:"Approval procedure",instruction:"Store the approving manager and the correction together.",targetSkill:"workflow"} };
+test("MiniMax can explore an uncertain idea for two turns without requiring a kit decision", async () => {
+  const discovery = {
+    explanation: "Possiamo partire dalla tua giornata.", nextQuestion: "Quale cosa riscrivi spesso a mano?",
+    check: "", complete: false, decision: null, skills: [], extension: null,
+  };
+  const followUp = { ...discovery, explanation: "Prendiamo gli appunti delle tue riunioni.",
+    nextQuestion: "Che cosa ti serve ritrovare dopo una riunione?" };
+  const messages = [];
+  const env = { BYV_PILOT_CODE: "test-invitation-code", MINIMAX_API_KEY: "fixture" };
+  const handler = createTutor(env, { sponsored: true, reserve: () => true, send: async (_, options) => {
+    const upstream = JSON.parse(options.body);
+    messages.push(JSON.parse(upstream.messages[0].content));
+    const proposal = messages.length === 1 ? discovery : followUp;
+    return Response.json({stop_reason: "end_turn", content: [{type: "text", text: JSON.stringify(proposal)}]});
+  }});
+  const ask = async (message, answers) => {
+    const response = await nodeResponse(new Request("https://example.test/api/tutor", {
+      method: "POST", headers: {origin: "https://example.test", "content-type": "application/json", "x-byv-pilot": env.BYV_PILOT_CODE},
+      body: JSON.stringify({provider: "minimax", locale: "it", question: "idea", message,
+        interview: answers, consent: {provider: "minimax", scope: "interview"}}),
+    }), handler);
+    assert.equal(response.status, 200);
+    return response.json();
+  };
+  const opening = "Non so cosa fare";
+  const answer = "Riscrivo gli appunti delle riunioni.";
+  const draft = addTurn({}, "Quale idea hai?", opening, await ask(opening, {}), "minimax");
+  assert.equal(visibleAnswers(cleanAnswers(draft)).interview[0].provider, "minimax");
+  const reply = await ask(answer, draft);
+  assert.deepEqual(reply, followUp);
+  assert.equal(messages[1].message, answer);
+  assert.deepEqual(messages[1].recentConversation, [{question: "Quale idea hai?", message: opening,
+    reply: discovery.explanation, next: discovery.nextQuestion, accepted: false}]);
+  assert.deepEqual(messages[1].approved, []);
+  assert.throws(() => acceptTurn(draft), /only asks a follow-up/);
+  assert.throws(() => addTurn({}, "", opening, {...discovery, skills: ["workflow"]}), /Invalid/);
+  assert.throws(() => addTurn({}, "", opening, discovery, "unrecognized-provider"), /provider/);
+  const legacy = addTurn({}, "", opening, discovery);
+  assert.equal(Object.hasOwn(cleanAnswers(legacy).interview[0], "provider"), false);
+});
 test("an interview-selected skill uses the same existing-stack procedure as a linked requirement", () => {
   const answers = { ...presets.portal.answers, stack: "Keep an existing stack", existing: "Laravel, MySQL, PayPal", files: "No" };
   const proposal = { ...extra, skills: ["payments"], extension: null };

@@ -4,10 +4,10 @@ MiniMax sponsors optional AI help for invited Before You Vibe testers. The same 
 
 ## A tester’s first question
 
-1. Open the [Bakery pilot](https://beforeyouvibe.app/bakery/guide?start=1&pilot=1) or [Shelter pilot](https://beforeyouvibe.app/shelter/guide?start=1&pilot=1). Open the AI panel on the question you want help with.
-2. Read the recipient and scope, then enter the private invitation code. Use fictional information during the rehearsal.
-3. For help with one question, check the catalog question, recipe, language and your optional message. For an interview, inspect the preview of the active draft, selected answers, recent conversation, relevant approved decisions and catalog guidance.
-4. Confirm the displayed scope and send. The standard guide also accepts your own answer. A proposal changes the brief when you approve it.
+1. Open the [Bakery pilot](https://beforeyouvibe.app/bakery/guide?start=1&pilot=1) or [Shelter pilot](https://beforeyouvibe.app/shelter/guide?start=1&pilot=1). Enter your invitation code in the MiniMax panel.
+2. Write a first message. “I don’t know what to make” is enough. If you have already described your idea in the planner, you can start with that draft. Read the sharing notice, check the consent box and select **Start conversation**.
+3. Read MiniMax’s question and type in **Your reply to MiniMax**. Check the consent box for this message and select **Send reply**. MiniMax receives the recent exchange so you can build on your answer. Opening **Earlier messages** shows the preceding turns.
+4. Open **Kit suggestions** when you want to review a proposal or ask for a summary. A proposal changes the brief when you confirm it. For help with just the current planner question, open **Conversation settings** and turn off **Personalized interview**.
 
 Opening the panel or checking available providers makes no inference request. The hosted server checks the invitation, same origin, provider and scope before spending an attempt. A failed request leaves the draft available. BYV sends the chosen context to the international MiniMax API. The access code and provider key stay out of the model prompt. The tutor does not store visitor messages or model replies in the quota database. MiniMax’s processing is governed by its agreement and privacy policy. [MiniMax API privacy policy](https://platform.minimax.io/protocol/privacy-policy)
 

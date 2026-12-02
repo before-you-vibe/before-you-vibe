@@ -766,7 +766,7 @@ function render() {
     stopTutor = showTutor(content, { locale, question: isReview ? "idea" : path[index].q.key, isReview, getRecipe,
       getAnswers: () => visibleAnswers(answers),
       draft: {get: () => tutorMessage, set: text => { tutorMessage = text; persist(); }},
-      onTurn(asked, message, proposal) { answers = addTurn(answers, asked, message, proposal); interact("turn"); persist(); },
+      onTurn(asked, message, proposal, provider) { answers = addTurn(answers, asked, message, proposal, provider); interact("turn"); persist(); },
       onApprove() {
         answers = acceptTurn(answers); interact("decision");
         if (cursor !== reviewKey && !guideSteps().some(step => step.q.key === cursor)) cursor = reviewKey;

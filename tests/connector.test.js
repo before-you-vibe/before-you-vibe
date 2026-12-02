@@ -85,6 +85,15 @@ test("official MCP client can plan, retrieve a consented draft once, and propose
     assert.match(new URL(portuguese[0].download).pathname, /^\/pt-br\/downloads\//);
     const adaptive = (args) => call("adaptive_interview", args);
     const context = await adaptive({action:"context", answers:{}, preset:"dashboard"});
+    const discovery = await adaptive({action:"propose", answers:{}, message:"I have no idea yet.",
+      proposal:{explanation:"Let's start with something familiar.", check:"", nextQuestion:"What do you often write down?",
+        complete:false, decision:null, skills:[], extension:null}});
+    assert.equal(discovery.pendingApproval, false);
+    assert.equal(discovery.nextQuestion, "What do you often write down?");
+    const browserDraft = structuredClone(discovery.answers);
+    browserDraft.interview[0].provider = "minimax";
+    const resumed = await adaptive({action:"context", answers:browserDraft});
+    assert.equal(resumed.answers.interview[0].provider, "minimax");
     const proposal = {explanation:"The owner wants a correction log.", check:"Reopen the changed invoice.",
       complete:true, nextQuestion:"", decision:{key:"project",value:"Keep a correction log."}, skills:["workflow"],
       extension:{title:"Invoice changes",instruction:"Record the previous invoice amount."}};
