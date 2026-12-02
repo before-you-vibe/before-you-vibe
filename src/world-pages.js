@@ -10,6 +10,11 @@ import { accountArtAlt } from "../public/account-art.js";
 import { worlds } from "../public/worlds.js";
 
 import { blogPage, editorialBoard } from "./blog.js";
+import { localPath, normalizeLocale } from "../public/i18n.js";
+import { plannerText } from "../public/planner-copy.js";
+import { accountCopy } from "../public/locales/accounts.js";
+import { editorial, editorialMarkup } from "./locales/editorial.js";
+import { siteOrigin } from "./localized-page.js";
 
 const templates = {};
 for (const name of ["worlds", "portal", "guide", "connect", "accounts", "partners"]) {
@@ -25,7 +30,20 @@ const escape = (value) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 
-function exploreNav(world) {
+function connectionFields(locale) {
+  const endpoint = new URL("/mcp", siteOrigin);
+  if (locale !== "en") endpoint.searchParams.set("lang", locale);
+  const config = Buffer.from(JSON.stringify({ url: endpoint.href })).toString("base64");
+  return {
+    mcpEndpoint: escape(endpoint.href),
+    cursorInstall: escape(
+      "cursor://anysphere.cursor-deeplink/mcp/install?name=before-you-vibe&config=" +
+        encodeURIComponent(config),
+    ),
+  };
+}
+
+function exploreNav(world, locale) {
   const links = [
     ["Blog", "/blog"],
     ...(world ? [["App kits", "#presets"], ["Choose a world", "/"]] : []),
@@ -35,33 +53,40 @@ function exploreNav(world) {
     ["Partners", "/partners"],
     ...(world ? [["GitHub", "https://github.com/before-you-vibe/before-you-vibe"]] : []),
   ];
-  return `<nav class="explore-nav" aria-label="Main">
+  return `<nav class="explore-nav" aria-label="${escape(editorial(locale, "Main"))}">
     <details class="explore-menu">
-      <summary><span class="explore-compass" aria-hidden="true"></span>Explore BYV<span class="explore-caret" aria-hidden="true"></span></summary>
-      <div class="explore-links">${links.map(([name, href]) => `<a href="${href}">${name}</a>`).join("")}</div>
+      <summary><span class="explore-compass" aria-hidden="true"></span>${escape(editorial(locale, "Explore BYV"))}<span class="explore-caret" aria-hidden="true"></span></summary>
+      <div class="explore-links">${links.map(([name, href]) => `<a href="${href}">${escape(editorial(locale, name))}</a>`).join("")}</div>
     </details>
   </nav>`;
 }
 
-function appCards(base) {
+function appCards(base, locale) {
+  const t = (message) => escape(editorial(locale, message));
   return Object.entries(presets)
     .map(
-      ([id, kit]) => `<article class="kit-card">
-    <div class="app-type-row"><h3>${escape(kit.title)}</h3><app-example data-title="${escape(kit.title)}">${escape(appExamples[id])}</app-example></div><p>${escape(kit.summary)}</p>
-    <div class="kit-links"><a class="download" download href="/downloads/${id}.zip" aria-label="Download ZIP for ${escape(kit.title)}">Download ZIP</a>
-    <a href="${base}/guide?sample=${id}&amp;start=1" aria-label="Customize ${escape(kit.title)}">Customize</a></div>
-  </article>`,
+      ([id, kit]) => {
+        const title = escape(plannerText(locale, kit.title));
+        return `<article class="kit-card">
+    <div class="app-type-row"><h3>${title}</h3><app-example data-title="${title}">${escape(plannerText(locale, appExamples[id]))}</app-example></div><p>${escape(plannerText(locale, kit.summary))}</p>
+    <div class="kit-links"><a class="download" download href="/downloads/${id}.zip" aria-label="${locale === "en" ? "Download ZIP for " : t("Download ZIP") + ": "}${title}">${t("Download ZIP")}</a>
+    <a href="${base}/guide?sample=${id}&amp;start=1" aria-label="${locale === "en" ? "Customize " : t("Customize") + ": "}${title}">${t("Customize")}</a></div>
+  </article>`;
+      },
     )
     .join("\n");
 }
-const worldCards = Object.entries(worlds)
-  .map(
-    ([id, world]) => `<a class="world-card" href="/${id}">
+function worldCards(locale) {
+  const t = (message) => escape(editorial(locale, message));
+  return Object.entries(worlds)
+    .map(
+      ([id, world]) => `<a class="world-card" href="/${id}">
   <img src="/assets/${escape(world.hero)}" alt="" width="1536" height="1024" />
-  <div class="world-caption"><span>${escape(world.name)}</span><h3>${escape(world.mood)}</h3>
-  <p>${escape(world.invitation)}</p><b aria-hidden="true">↗</b></div></a>`,
-  )
-  .join("\n");
+  <div class="world-caption"><span>${t(world.name)}</span><h3>${t(world.mood)}</h3>
+  <p>${t(world.invitation)}</p><b aria-hidden="true">↗</b></div></a>`,
+    )
+    .join("\n");
+}
 
 const chapters = [
   ["source", "Source control", "Keep a copy of your project and its history so you can recover an earlier version."],
@@ -74,66 +99,72 @@ const chapters = [
 
 const legacyAccountIds = ["github", "neon", "railway", "stripe", "s3", "codex", "claude", "cursor"];
 
-function accountCard(p, world) {
+function accountCard(p, world, locale) {
+  const t = (message) => escape(accountCopy(locale, editorial(locale, message)));
   const legacy = legacyAccountIds.indexOf(p.id);
-  const links = p.links.map(([label, url]) => `<a href="${escape(url)}">${escape(label)}</a>`).join(" ");
+  const links = p.links.map(([label, url]) => `<a href="${escape(url)}">${t(label)}</a>`).join(" ");
   return `<article id="${escape(p.id)}" class="provider">
-    <img class="diagram" loading="lazy" width="560" height="230" src="/assets/account-${world}-${escape(p.id)}.svg" alt="${escape(accountArtAlt[p.id])}">
-    <div class="provider-body"><h3${legacy < 0 ? "" : ` id="platform-${legacy + 1}"`}>${escape(p.name)}</h3>
-    <p>${escape(p.offer)}</p>
-    <dl><div><dt>What works well</dt><dd>${escape(p.pro)}</dd></div>
-    <div><dt>What to watch</dt><dd>${escape(p.con)}</dd></div></dl>
-    <details><summary>Set up and verify ${escape(p.name.split(" · ")[0])}</summary>
-    <ol>${p.steps.map(step => `<li>${escape(step)}</li>`).join("")}</ol><p>${escape(p.limit)}</p></details>
+    <img class="diagram" loading="lazy" width="560" height="230" src="${locale === "en" ? "" : "/" + locale.toLowerCase()}/assets/account-${world}-${escape(p.id)}.svg" alt="${t(accountArtAlt[p.id])}">
+    <div class="provider-body"><h3${legacy < 0 ? "" : ` id="platform-${legacy + 1}"`}>${t(p.name)}</h3>
+    <p>${t(p.offer)}</p>
+    <dl><div><dt>${t("What works well")}</dt><dd>${t(p.pro)}</dd></div>
+    <div><dt>${t("What to watch")}</dt><dd>${t(p.con)}</dd></div></dl>
+    <details><summary>${t("Set up and verify")} ${escape(p.name.split(" · ")[0])}</summary>
+    <ol>${p.steps.map(step => `<li>${t(step)}</li>`).join("")}</ol><p>${t(p.limit)}</p></details>
     <div class="source-links">${links}</div></div></article>`;
 }
 
-function renderAccounts(world) {
+function renderAccounts(world, locale) {
+  const t = (message) => escape(accountCopy(locale, editorial(locale, message)));
   const fields = {
-    world, worldName: escape(worlds[world].name), hero: escape(worlds[world].hero),
-    checked: escape(checked), local: escape(localTools),
-    editions: Object.keys(worlds).map(id => `<a href="/accounts?world=${id}"${id === world ? ' aria-current="page"' : ""}>${id === "bakery" ? "Bakery" : "Shelter"} edition</a>`).join(" "),
-    index: chapters.map(([id,title]) => `<a href="#${id}">${escape(title)}</a>`).join(" "),
+    world, worldName: t(worlds[world].name), hero: escape(worlds[world].hero),
+    checked: t(checked), local: t(localTools),
+    editions: Object.keys(worlds).map(id => `<a href="/accounts?world=${id}"${id === world ? ' aria-current="page"' : ""}>${t(id === "bakery" ? "Bakery edition" : "Shelter edition")}</a>`).join(" "),
+    index: chapters.map(([id,title]) => `<a href="#${id}">${t(title)}</a>`).join(" "),
     sections: chapters.map(([id,title,intro]) => `<section class="chapter" id="${id}" aria-labelledby="${id}-heading">
-      <h2 id="${id}-heading">${escape(title)}</h2><p class="chapter-intro">${escape(intro)}</p>
-      <div class="providers">${accounts.filter(p => p.category === id).map(p => accountCard(p,world)).join("")}</div></section>`).join(""),
+      <h2 id="${id}-heading">${t(title)}</h2><p class="chapter-intro">${t(intro)}</p>
+      <div class="providers">${accounts.filter(p => p.category === id).map(p => accountCard(p, world, locale)).join("")}</div></section>`).join(""),
   };
-  return templates.accounts.replace(/{{(\w+)}}/g, (_, key) => fields[key]);
+  return editorialMarkup(locale, templates.accounts).replace(/{{(\w+)}}/g, (_, key) => fields[key]);
 }
 
-export function renderPage(page, id) {
-  if (page === "partners") return templates.partners;
-  if (page === "accounts") return renderAccounts(id ?? "bakery");
+export function renderPage(page, id, locale = "en") {
+  locale = normalizeLocale(locale);
+  if (page === "partners") return editorialMarkup(locale, templates.partners);
+  if (page === "accounts") return renderAccounts(id ?? "bakery", locale);
   if (page === "worlds")
-    return templates.worlds
-      .replace("{{exploreNav}}", exploreNav())
-      .replace("{{worldCards}}", worldCards)
-      .replace("{{editorialBoard}}", editorialBoard());
+    return editorialMarkup(locale, templates.worlds)
+      .replace("{{exploreNav}}", exploreNav(undefined, locale))
+      .replace("{{worldCards}}", worldCards(locale))
+      .replace("{{editorialBoard}}", editorialBoard(locale));
   const world = worlds[id];
   const base = "/" + id;
   const fields = {
     ...Object.fromEntries(
       ["name", "hero", "starterArt", "catalogTitle", "intro"].map((k) => [
         k,
-        escape(world[k]),
+        escape(editorial(locale, world[k])),
       ]),
     ),
     base,
     world: id,
-    cards: appCards(base),
-    ...(page === "portal" ? { exploreNav: exploreNav(id), editorialBoard: editorialBoard() } : {}),
+    cards: page === "portal" ? appCards(base, locale) : "",
+    ...(page === "connect" ? connectionFields(locale) : {}),
+    ...(page === "portal" ? { exploreNav: exploreNav(id, locale), editorialBoard: editorialBoard(locale) } : {}),
     style: world.stylesheet
       ? `<link rel="stylesheet" href="/${escape(world.stylesheet)}" />`
       : "",
   };
-  return templates[page].replace(/{{(\w+)}}/g, (_, key) => fields[key]);
+  return editorialMarkup(locale, templates[page]).replace(/{{(\w+)}}/g, (_, key) => fields[key]);
 }
 
-export function serveWorld(req, res, path, search) {
+export function serveWorld(req, res, path, search, locale = "en", finalize = (body) => body) {
   const parts = path.replace(/\/$/, "").split("/").slice(1);
   const [id, view = "portal"] = parts;
-  const lastWorld = /(?:^|;\s*)byv-world=([a-z0-9-]+)(?:;|$)/.exec(req.headers.cookie || "")?.[1];
-  const blog = blogPage(path);
+  const lastWorld = /(?:^|;\s*)byv-world=([a-z0-9-]+)(?:;|$)/.exec(
+    req.headers.cookie || "",
+  )?.[1];
+  const blog = blogPage(path, locale);
   let page;
   if (path === "/" || path === "/index.html") page = "worlds";
   else if (path === "/partners" || path === "/partners/") page = "partners";
@@ -160,13 +191,25 @@ export function serveWorld(req, res, path, search) {
         : "/" + world + "/" + legacy[path] + search;
     res
       .writeHead(302, {
-        Location: target,
+        Location: localPath(target, locale),
         "Cache-Control": "no-store",
         Vary: "Cookie",
       })
       .end();
     return true;
   }
+  const params = new URLSearchParams(search);
+  const edition = params.get("world");
+  const explicitEdition = Object.hasOwn(worlds, edition);
+  const accountWorld = (explicitEdition && edition) ||
+    (Object.hasOwn(worlds, lastWorld) && lastWorld) || "bakery";
+  let body = blog ?? renderPage(page, page === "accounts" ? accountWorld : id, locale);
+  if (
+    page === "portal" &&
+    params.get("detail") === "detailed"
+  )
+    body = body.replaceAll("/guide?", "/guide?detail=detailed&amp;");
+  body = finalize(body);
   if (page === "portal")
     res.setHeader(
       "Set-Cookie",
@@ -174,16 +217,10 @@ export function serveWorld(req, res, path, search) {
     );
   res.writeHead(200, {
     "Content-Type": "text/html; charset=utf-8",
+    "Content-Language": locale,
     "Cache-Control": "no-store",
+    ...(page === "accounts" && !explicitEdition ? { Vary: "Cookie" } : {}),
   });
-  const edition = new URLSearchParams(search).get("world");
-  const accountWorld = Object.hasOwn(worlds, edition) ? edition : Object.hasOwn(worlds, lastWorld) ? lastWorld : "bakery";
-  let body = blog ?? renderPage(page, page === "accounts" ? accountWorld : id);
-  if (
-    page === "portal" &&
-    new URLSearchParams(search).get("detail") === "detailed"
-  )
-    body = body.replaceAll("/guide?", "/guide?detail=detailed&amp;");
   res.end(req.method === "HEAD" ? undefined : body);
   return true;
 }

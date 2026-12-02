@@ -169,18 +169,18 @@ export const technologyNotes = [
     "Message keys and locale formatting simplify translation. Every supported locale adds content review, layout and keyboard tests.",
   ],
 ];
-export function lessonMarkdown(lesson) {
+export function lessonMarkdown(lesson, heading = (text) => text) {
   return (
     [
-      "# Learn the recipe",
+      "# " + heading("Learn the recipe"),
       lesson[0],
-      "## Principle",
+      "## " + heading("Principle"),
       lesson[1],
-      "## Trade-off",
+      "## " + heading("Trade-off"),
       lesson[2],
-      "## Try it",
+      "## " + heading("Try it"),
       lesson[3],
-      "## Storage choice",
+      "## " + heading("Storage choice"),
       lesson[4],
     ].join("\n\n") + "\n"
   );

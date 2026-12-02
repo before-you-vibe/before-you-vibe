@@ -1,3 +1,4 @@
+import { profileText } from "./locales/build-profile.js";
 import { isDevicePlan } from "./decisions.js";
 
 export const agentChoices = [
@@ -13,71 +14,39 @@ export const editorChoices = [
   "Inside my existing editor",
   "My existing terminal workflow",
 ];
-export function editorAdvice(a) {
+export function editorAdvice(a, locale = "en") {
+  const t = (key, fields) => profileText(locale, key, fields);
   const apps = {
-    Claude: "Claude Code in the Claude desktop app",
-    ChatGPT: "Codex in the desktop app",
-    "Cursor / Grok Build":
-      "the agent window in your Cursor / Grok Build editor",
-    Google: "your Google coding workspace",
+    Claude: "claude",
+    ChatGPT: "chatgpt",
+    "Cursor / Grok Build": "cursor",
+    Google: "google",
   };
-  const account = apps[a.agentPlan];
+  const account = Object.hasOwn(apps, a.agentPlan) && t(apps[a.agentPlan]);
   const reuse = account
-    ? "Start with your existing " +
-      a.agentPlan +
-      " account. Check its included coding access before paying for anything else."
-    : a.agentPlan === "Another tool I already use"
-      ? "Open the coding tool you already have and check its included usage."
-      : "Start with one free or already-included coding tool. Use FREE_ACCOUNTS.md to compare the available allowance before subscribing.";
-  const desktop = account
-    ? "Open " + account + "."
-    : "Choose a visual editor where you can open a folder and inspect changed files, such as VS Code with an available coding extension.";
+    ? t("existingAccount", { plan: a.agentPlan })
+    : t(a.agentPlan === "Another tool I already use" ? "existingTool" : "freeTool");
   const surface =
-    a.editor === editorChoices[1]
-      ? "Open your usual editor and enable a supported integration for that account. If there is no integration, open the same folder in the provider’s desktop app."
-      : a.editor === editorChoices[2]
-        ? "Keep your existing terminal agent and review its file changes in your editor."
-        : desktop;
-  return (
-    reuse +
-    " " +
-    surface +
-    " Open the project folder, read START_HERE.md with the agent and ask it to show the first change before running it."
-  );
+    a.editor === editorChoices[1] ? t("editor")
+    : a.editor === editorChoices[2] ? t("terminal")
+    : account ? t("open", { account }) : t("visual");
+  return [reuse, surface, t("first")].join(" ");
 }
 export const browserOnly = (a) =>
   a.store === "No" &&
   a.access === "Just the owner" &&
   a.runtime === "In this browser only";
-export function stackAdvice(a) {
+export function stackAdvice(a, locale = "en") {
+  const t = (key, fields) => profileText(locale, key, fields);
   const existing = a.stack === "Keep an existing stack";
-  const keep = existing
-    ? "Keep the existing project: " +
-      (a.existing || "ask the owner which tools and versions must stay") +
-      ". Inspect its manifests, conventions and services before editing. Get approval before introducing a dependency or service. "
-    : "";
-  if (browserOnly(a))
-    return (
-      keep +
-      "Read the file in browser memory. Skip sign-in, persistent storage and database accounts. Close the tab to discard imported records. Revisit storage when people need shared corrections."
-    );
-  if (isDevicePlan(a))
-    return (
-      keep +
-      "Keep data in IndexedDB on this device. Rehearse export and restore before depending on it. Revisit hosting and identity if sharing becomes necessary."
-    );
-  if (existing)
-    return (
-      keep +
-      "Use its existing authentication, data access, migration, locale and deployment mechanisms where required."
-    );
-  if (a.stack !== "Starting fresh")
-    return "Ask which tools and services must stay before choosing libraries or provisioning services.";
-  if (a.store === "No")
-    return "Skip a product database. Confirm where processing runs and whether any private operation needs identity before adding services.";
-  if (a.store === "Yes" && a.relational === "Yes")
-    return "Use a shared relational store when users need the same records. For a fresh hobby prototype consider Neon Postgres. Confirm the choice, access rules and budget before provisioning.";
-  return "Confirm the smallest storage and access boundary for the first task before choosing or provisioning services.";
+  const keep = existing ? t("keep", { stack: a.existing || t("ask") }) + " " : "";
+  if (browserOnly(a)) return keep + t("browser");
+  if (isDevicePlan(a)) return keep + t("device");
+  if (existing) return keep + t("project");
+  if (a.stack !== "Starting fresh") return t("before");
+  if (a.store === "No") return t("noStore");
+  if (a.store === "Yes" && a.relational === "Yes") return t("relational");
+  return t("smallest");
 }
 
 // Stack-specific procedures are replaced in the active kit. The full starter keeps the reference stack.

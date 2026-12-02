@@ -3,7 +3,8 @@ import { DatabaseSync } from "node:sqlite";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-const root = "/learning-lab";
+import { labCopy } from "./lab-copy.mjs";
+const basePath = "/learning-lab";
 const token = () => randomBytes(24).toString("hex");
 const same = (a, b) =>
   typeof a === "string" &&
@@ -14,15 +15,19 @@ const same = (a, b) =>
   timingSafeEqual(Buffer.from(a), Buffer.from(b));
 const people = { anna: "Anna", bruno: "Bruno", instructor: "Instructor" };
 const ttl = 24 * 60 * 60 * 1000;
-const cookieName = (id) => "byv-lab-" + id;
-const form = (label, action, hidden = "") =>
+const cookieName = (id) => "byv-lab-session-" + id;
+const form = (root, label, action, hidden = "") =>
   `<form method="post" action="${root}/${action}">${hidden}<button>${label}</button></form>`;
-const instructions = `<section><h2>Five checks to try</h2>
-<ol><li><b>Persistence.</b> Open Anna’s desk, complete the lesson twice, then reload. Expect 1 of 1 completed. For a real process restart, follow the local drill in the download.</li>
-<li><b>Isolation.</b> Open Bruno’s desk. Expect 0 of 1. Use “Read Anna’s progress as Bruno”. Expect access denied.</li>
-<li><b>Revocation.</b> Leave Anna’s desk open. In another tab open the instructor desk and revoke Anna. Reload Anna’s tab. Expect access denied, while Bruno still has access. Re-enroll Anna to continue.</li>
-<li><b>Account recovery.</b> On Anna’s desk sign out the fictional session. Request a recovery message, then open the practice inbox and redeem it. Anna can read her progress again. Reuse the message and observe rejection. This lab simulates delivery to a test mailbox.</li>
-<li><b>Recovery time.</b> Complete Anna’s lesson. As instructor, take a checkpoint, start the loss drill, then restore. Aim for 60 seconds. Compare the measured time and both learners’ values with the checkpoint. Enrollment and sign-in changes remain in force.</li></ol></section>`;
+const checks = [
+  ["Persistence.", "Open Anna’s desk, complete the lesson twice, then reload. Expect 1 of 1 completed. For a real process restart, follow the local drill in the download."],
+  ["Isolation.", "Open Bruno’s desk. Expect 0 of 1. Use “Read Anna’s progress as Bruno”. Expect access denied."],
+  ["Revocation.", "Leave Anna’s desk open. In another tab open the instructor desk and revoke Anna. Reload Anna’s tab. Expect access denied, while Bruno still has access. Re-enroll Anna to continue."],
+  ["Account recovery.", "On Anna’s desk sign out the fictional session. Request a recovery message, then open the practice inbox and redeem it. Anna can read her progress again. Reuse the message and observe rejection. This lab simulates delivery to a test mailbox."],
+  ["Recovery time.", "Complete Anna’s lesson. As instructor, take a checkpoint, start the loss drill, then restore. Aim for 60 seconds. Compare the measured time and both learners’ values with the checkpoint. Enrollment and sign-in changes remain in force."],
+];
+const instructions = (t) => `<section><h2>${t("Five checks to try")}</h2><ol>${
+  checks.map(([name, copy]) => `<li><b>${t(name)}</b> ${t(copy)}</li>`).join("")
+}</ol></section>`;
 const messages = {
   saved: "Lesson complete. Repeating this action counts once.",
   revoked: "Anna’s enrollment was revoked.",
@@ -34,9 +39,9 @@ const messages = {
   sent: "A fresh recovery message is waiting in the practice inbox.",
   recovered: "A new Anna session is active.",
 };
-function frame(heading, body) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${heading} · BYV Learning Lab</title><link rel="stylesheet" href="${root}/lab.css"></head>
-  <body><header><a href="${root}">BYV Learning Lab</a><a href="${root}/download">Download local lab</a></header><main><h1>${heading}</h1>${body}</main></body></html>`;
+function frame(root, locale, heading, body, t) {
+  return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${heading} · BYV Learning Lab</title><link rel="stylesheet" href="${root}/lab.css"></head>
+  <body><header><a href="${root}">BYV Learning Lab</a><a href="${root}/download">${t("Download local lab")}</a></header><main><h1>${heading}</h1>${body}</main></body></html>`;
 }
 export function learningLab({
   database = process.env.BYV_LAB_DB || join(tmpdir(), "byv-learning-v1.sqlite"),
@@ -50,18 +55,24 @@ export function learningLab({
     "SELECT data FROM classrooms WHERE id=? AND expires>?",
   );
   const write = db.prepare("UPDATE classrooms SET data=? WHERE id=?");
-  const send = (res, n, h, b) => {
-    res.writeHead(n, { "Content-Type": "text/html; charset=utf-8" });
-    res.end(frame(h, b));
-  };
-  const deny = (res, reason) =>
-    send(
-      res,
-      403,
-      "Access denied",
-      `<p>${reason}</p><a href="${root}">Return to the classroom</a>`,
-    );
-  return async function handle(req, res, url) {
+  return async function handle(req, res, url, {
+    locale = "en",
+    root = basePath,
+    finalize = (html) => html,
+  } = {}) {
+    const t = (text, fields) => labCopy(locale, text, fields);
+    const actionForm = (label, action, hidden) => form(root, t(label), action, hidden);
+    const send = (res, n, h, b) => {
+      res.writeHead(n, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(req.method === "HEAD" ? undefined : finalize(frame(root, locale, t(h), b, t)));
+    };
+    const deny = (res, reason) =>
+      send(
+        res,
+        403,
+        "Access denied",
+        `<p>${t(reason)}</p><a href="${root}">${t("Return to the classroom")}</a>`,
+      );
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Referrer-Policy", "same-origin");
     res.setHeader("X-Content-Type-Options", "nosniff");
@@ -69,11 +80,11 @@ export function learningLab({
       "Content-Security-Policy",
       "default-src 'none'; style-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
     );
-    const route = url.pathname.slice(root.length).replace(/^\//, "");
-    if (req.method === "GET" && ["lab.css", "download"].includes(route))
-      return asset(route, res);
-    if (!["GET", "POST"].includes(req.method)) {
-      res.writeHead(405, { Allow: "GET, POST" }).end();
+    const route = url.pathname.slice(basePath.length).replace(/^\//, "");
+    if (["GET", "HEAD"].includes(req.method) && ["lab.css", "download"].includes(route))
+      return asset(route, res, locale, req.method);
+    if (!["GET", "HEAD", "POST"].includes(req.method)) {
+      res.writeHead(405, { Allow: "GET, HEAD, POST" }).end();
       return;
     }
     const cookies = Object.fromEntries(
@@ -88,13 +99,22 @@ export function learningLab({
       cookieName(name) +
       "=" +
       value +
-      "; Path=" +
-      root +
-      "; HttpOnly; SameSite=Strict; Max-Age=86400" +
+      "; Path=/; HttpOnly; SameSite=Strict; Max-Age=86400" +
       (secure ? "; Secure" : "");
-    const id = cookies[cookieName("room")] || "";
+    const legacy = !Object.hasOwn(cookies, cookieName("room")) && locale === "en";
+    const value = (name) => cookies[legacy ? "byv-lab-" + name : cookieName(name)];
+    const id = value("room") || "";
     const row = load.get(id, Date.now());
     const room = row ? JSON.parse(row.data) : null;
+    const sessionCookies = legacy && room
+      ? ["room", ...Object.keys(people)].flatMap((name) => {
+        const existing = value(name);
+        return existing && (name === "room" || same(existing, room.sessions[name]))
+          ? [cookie(name, existing)]
+          : [];
+      })
+      : [];
+    if (sessionCookies.length) res.setHeader("Set-Cookie", sessionCookies);
     const redirect = (dest, msg) =>
       res
         .writeHead(303, {
@@ -113,7 +133,7 @@ export function learningLab({
         if (room) return redirect("");
         db.prepare("DELETE FROM classrooms WHERE expires<=?").run(Date.now());
         if (db.prepare("SELECT count(*) AS n FROM classrooms").get().n >= 5000)
-          return send(res, 503, "Classrooms are full", "Try again later.");
+          return send(res, 503, "Classrooms are full", t("Try again later."));
         const newId = token(),
           sessions = { anna: token(), bruno: token(), instructor: token() };
         const initial = {
@@ -143,29 +163,29 @@ export function learningLab({
             res,
             401,
             "Classroom unavailable",
-            `<p>Your room is missing or expired.</p><a href="${root}">Start a new classroom</a>`,
+            `<p>${t("Your room is missing or expired.")}</p><a href="${root}">${t("Start a new classroom")}</a>`,
           )
         : send(
             res,
             200,
             "Learning Portal demo",
-            `<p>Practice a one-lesson course with Anna, Bruno and their instructor. Your browser controls three fictional accounts in a private practice classroom. Rooms expire after 24 hours. Hosted redeployments can clear this lab.</p>${form("Start my practice classroom", "start")}${instructions}`,
+            `<p>${t("Practice a one-lesson course with Anna, Bruno and their instructor. Your browser controls three fictional accounts in a private practice classroom. Rooms expire after 24 hours. Hosted redeployments can clear this lab.")}</p>${actionForm("Start my practice classroom", "start")}${instructions(t)}`,
           );
     const [actor, action, extra] = route.split("/");
     const msg = Object.hasOwn(messages, url.searchParams.get("result"))
       ? messages[url.searchParams.get("result")]
       : "";
-    const notice = msg ? "<p role=status>" + msg + "</p>" : "";
-    if (!route && req.method === "GET")
+    const notice = msg ? "<p role=status>" + t(msg) + "</p>" : "";
+    if (!route && req.method !== "POST")
       return send(
         res,
         200,
         "Your practice classroom",
-        `<p>Open each desk in a separate tab. The classroom controller has access to all three fictional identities.</p><nav>${Object.entries(
+        `<p>${t("Open each desk in a separate tab. The classroom controller has access to all three fictional identities.")}</p><nav>${Object.entries(
           people,
         )
-          .map(([k, n]) => `<a href="${root}/${k}">${n}’s desk</a>`)
-          .join(" ")}</nav>${instructions}`,
+          .map(([k, n]) => `<a href="${root}/${k}">${k === "instructor" ? t("Instructor’s desk") : t("{name}’s desk", { name: n })}</a>`)
+          .join(" ")}</nav>${instructions(t)}`,
       );
     if (!Object.hasOwn(people, actor) || extra)
       return send(res, 404, "Page not found", "");
@@ -183,16 +203,16 @@ export function learningLab({
       Object.assign(room, JSON.parse(latest.data));
     }
     const save = () => write.run(JSON.stringify(room), id);
-    const signedIn = same(cookies[cookieName(actor)], room.sessions[actor]);
+    const signedIn = same(value(actor), room.sessions[actor]);
     if (actor === "anna" && action === "recover" && req.method === "POST") {
       room.recovery = { code: token(), expires: Date.now() + 300000 };
       save();
       return redirect("anna/inbox", "sent");
     }
-    if (actor === "anna" && action === "inbox" && req.method === "GET") {
+    if (actor === "anna" && action === "inbox" && req.method !== "POST") {
       const body = room.recovery
-        ? `<p>Practice recovery for Anna. This one-use message expires after five minutes.</p>${form("Redeem recovery message", "anna/redeem", `<input type="hidden" name="code" value="${room.recovery.code}">`)}`
-        : "<p>The inbox is empty.</p>";
+        ? `<p>${t("Practice recovery for Anna. This one-use message expires after five minutes.")}</p>${actionForm("Redeem recovery message", "anna/redeem", `<input type="hidden" name="code" value="${room.recovery.code}">`)}`
+        : `<p>${t("The inbox is empty.")}</p>`;
       return send(res, 200, "Practice inbox", notice + body);
     }
     if (actor === "anna" && action === "redeem" && req.method === "POST") {
@@ -208,7 +228,7 @@ export function learningLab({
       room.recovery = null;
       room.sessions.anna = token();
       save();
-      res.setHeader("Set-Cookie", cookie("anna", room.sessions.anna));
+      res.setHeader("Set-Cookie", [...sessionCookies.filter((entry) => !entry.startsWith(cookieName("anna") + "=")), cookie("anna", room.sessions.anna)]);
       return redirect("anna", "recovered");
     }
     if (!signedIn)
@@ -217,30 +237,30 @@ export function learningLab({
         401,
         "Signed out",
         actor === "anna"
-          ? form("Request recovery message", "anna/recover")
-          : "Open a new practice classroom.",
+          ? actionForm("Request recovery message", "anna/recover")
+          : t("Open a new practice classroom."),
       );
     if (actor === "anna" && !room.enrolled)
       return deny(res, "Anna’s enrollment has been revoked.");
-    if (req.method === "GET" && !action) {
+    if (req.method !== "POST" && !action) {
       if (actor === "instructor") {
         const summary = Object.entries(room.progress)
-          .map(([k, v]) => people[k] + ": " + Number(v) + " of 1")
+          .map(([k, v]) => people[k] + ": " + t("{count} of 1", { count: Number(v) }))
           .join(" · ");
         return send(
           res,
           200,
           "Instructor desk",
           notice +
-            `<p>${summary}</p><p>Anna’s enrollment: ${room.enrolled ? "active" : "revoked"}.</p>` +
-            form("Revoke Anna", "instructor/revoke") +
-            form("Re-enroll Anna", "instructor/enroll") +
-            form("Take progress checkpoint", "instructor/backup") +
-            form("Start practice loss", "instructor/loss") +
-            form("Restore progress", "instructor/restore") +
+            `<p>${summary}</p><p>${t("Anna’s enrollment: {status}.", { status: t(room.enrolled ? "active" : "revoked") })}</p>` +
+            actionForm("Revoke Anna", "instructor/revoke") +
+            actionForm("Re-enroll Anna", "instructor/enroll") +
+            actionForm("Take progress checkpoint", "instructor/backup") +
+            actionForm("Start practice loss", "instructor/loss") +
+            actionForm("Restore progress", "instructor/restore") +
             (room.elapsed === null
               ? ""
-              : `<p>Measured recovery: ${room.elapsed.toFixed(2)} seconds. Target: 60 seconds. ${room.elapsed <= 60 ? "Target met." : "Repeat to improve recovery time."}</p>`),
+              : `<p>${t("Measured recovery: {time} seconds. Target: 60 seconds.", { time: new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(room.elapsed) })} ${t(room.elapsed <= 60 ? "Target met." : "Repeat to improve recovery time.")}</p>`),
         );
       }
       if (
@@ -254,13 +274,13 @@ export function learningLab({
       return send(
         res,
         200,
-        people[actor] + "’s desk",
+        t("{name}’s desk", { name: people[actor] }),
         notice +
-          `<h2>Lesson · Reliable retries</h2><p>A lesson completion belongs to one learner and one lesson. Submitting the same completion twice should leave one result.</p><p>Progress: ${Number(room.progress[actor])} of 1 completed.</p>` +
-          form("Complete lesson", actor + "/complete") +
+          `<h2>${t("Lesson · Reliable retries")}</h2><p>${t("A lesson completion belongs to one learner and one lesson. Submitting the same completion twice should leave one result.")}</p><p>${t("Progress: {count} of 1 completed.", { count: Number(room.progress[actor]) })}</p>` +
+          actionForm("Complete lesson", actor + "/complete") +
           (actor === "anna"
-            ? form("Sign out Anna", "anna/signout")
-            : `<a href="${root}/bruno?record=anna">Read Anna’s progress as Bruno</a>`),
+            ? actionForm("Sign out Anna", "anna/signout")
+            : `<a href="${root}/bruno?record=anna">${t("Read Anna’s progress as Bruno")}</a>`),
       );
     }
     if (req.method !== "POST") return send(res, 404, "Page not found", "");
@@ -293,7 +313,7 @@ export function learningLab({
               res,
               409,
               "Take a fresh checkpoint first",
-              "Return to the instructor desk.",
+              t("Return to the instructor desk."),
             );
           room.progress = { anna: false, bruno: false };
           room.lossAt = Date.now();
@@ -306,7 +326,7 @@ export function learningLab({
               res,
               409,
               "Start the drill first",
-              "Take a checkpoint, then start the practice loss.",
+              t("Take a checkpoint, then start the practice loss."),
             );
           room.progress = { ...room.checkpoint };
           room.elapsed = (Date.now() - room.lossAt) / 1000;

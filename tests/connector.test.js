@@ -44,6 +44,7 @@ test("official MCP client can plan, retrieve a consented draft once, and propose
   await once(server, "listening");
   const base = "http://127.0.0.1:" + server.address().port;
   const client = new Client({ name: "byv-release-test", version: "1.0.0" });
+  const localizedClient = new Client({ name: "byv-locale-test", version: "1.0.0" });
   const call = async (name, args = {}) => {
     const result = await client.callTool({ name, arguments: args });
     assert.ok(!result.isError, JSON.stringify(result));
@@ -72,6 +73,18 @@ test("official MCP client can plan, retrieve a consented draft once, and propose
     });
     assert.equal(guided.answers.audience, "Learners\nInstructors");
     assert.deepEqual(guided.next.recommended, ["Learners", "Instructors"]);
+    const french = await call("plan_next_step", {
+      answers: { idea: "Learning platform" },
+      question: "audience",
+      locale: "fr",
+    });
+    assert.notEqual(french.next.question, guided.next.question);
+    assert.deepEqual(french.next.recommended, ["Learners", "Instructors"]);
+    assert.equal(french.next.choiceLabels.length, french.next.choices.length);
+    const portuguese = await call("list_app_kits", { locale: "pt-BR" });
+    assert.match(new URL(portuguese[0].download).pathname, /^\/pt-br\/downloads\//);
+    const frenchReview = await call("open_plan_review", { answers: {}, locale: "fr" });
+    assert.equal(new URL(frenchReview.review_url).pathname, "/fr/guide");
     const accountGuide = await call("get_kit_file", {
       answers: {},
       path: "FREE_ACCOUNTS.md",
@@ -145,7 +158,13 @@ test("official MCP client can plan, retrieve a consented draft once, and propose
     ).get("review");
     const review = await (await post("/api/review", { key: reviewKey })).json();
     assert.deepEqual(review.answers, proposed);
+    await localizedClient.connect(new StreamableHTTPClientTransport(new URL(base + "/mcp?lang=fr")));
+    const result = await localizedClient.callTool({ name: "list_app_kits", arguments: {} });
+    assert.ok(!result.isError);
+    const kits = JSON.parse(result.content[0].text);
+    assert.match(new URL(kits[0].download).pathname, /^\/fr\/downloads\//);
   } finally {
+    await localizedClient.close();
     await client.close();
     await new Promise((resolve) => server.close(resolve));
   }

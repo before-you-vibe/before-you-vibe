@@ -4,6 +4,9 @@ import { DatabaseSync } from "node:sqlite";
 import { existsSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { learningLab } from "./lab.mjs";
+import { labCopy } from "./lab-copy.mjs";
+import locale from "./language.mjs";
+const t = (text, fields) => labCopy(locale, text, fields);
 const { values } = parseArgs({
   options: { database: { type: "string" }, backup: { type: "string" } },
 });
@@ -11,7 +14,7 @@ const database = values.database || process.env.BYV_LAB_DB || "practice.sqlite";
 if (values.backup) {
   if (!existsSync(database) || existsSync(values.backup))
     throw new Error(
-      "Use an existing classroom database and a new backup file name.",
+      t("Use an existing classroom database and a new backup file name."),
     );
   const source = new DatabaseSync(database, { readOnly: true });
   try {
@@ -19,7 +22,7 @@ if (values.backup) {
   } finally {
     source.close();
   }
-  console.log("Practice database backed up to " + values.backup);
+  console.log(t("Practice database backed up to {path}", { path: values.backup }));
   process.exit(0);
 }
 const port = Number(process.env.PORT || 8081);
@@ -34,7 +37,9 @@ const handle = learningLab({
     res
       .writeHead(302, {
         Location:
-          "https://before-you-vibe-production.up.railway.app/learning-lab/download",
+          "https://before-you-vibe-production.up.railway.app" +
+          (locale === "en" ? "" : "/" + locale.toLowerCase()) +
+          "/learning-lab/download",
       })
       .end();
   },
@@ -46,12 +51,12 @@ const server = createServer(async (req, res) => {
     return;
   }
   try {
-    await handle(req, res, url);
+    await handle(req, res, url, { locale });
   } catch {
-    res.writeHead(400).end("Unable to process this practice request.");
+    res.writeHead(400).end(t("Unable to process this practice request."));
   }
 }).listen(port, "127.0.0.1", () =>
   console.log(
-    "Open http://127.0.0.1:" + server.address().port + "/learning-lab",
+    t("Open {url}", { url: "http://127.0.0.1:" + server.address().port + "/learning-lab" }),
   ),
 );

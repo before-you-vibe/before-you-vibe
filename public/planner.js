@@ -4,6 +4,7 @@ import { multiple, multiGuidance } from "./multiple.js";
 import { active, stages, questions } from "./catalog.js";
 import { presets } from "./presets.js";
 import { suggestions } from "./shelter.js";
+import { plannerText } from "./planner-copy.js";
 
 export function sequence(answers) {
   return stages.flatMap((_, room) =>
@@ -56,7 +57,7 @@ export function visibleAnswers(source) {
   }
   return result;
 }
-export function guidance(q, answers) {
+export function guidance(q, answers, locale = "en") {
   if (q.key === "idea")
     return {
       mode: "single",
@@ -99,9 +100,9 @@ export function guidance(q, answers) {
   ) {
     first = pattern.answers[q.key];
     tip =
-      "Here is one starting point for a " +
-      pattern.title.toLowerCase() +
-      ". Choose it only if it fits your app.";
+      plannerText(locale, "Here is one starting point for a {recipe}. Choose it only if it fits your app.", {
+        recipe: locale === "en" ? pattern.title.toLowerCase() : plannerText(locale, pattern.title),
+      });
   }
   if (q.key === "roles" && answers.access === "Several client workspaces")
     tip =

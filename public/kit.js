@@ -2,7 +2,6 @@ import { decision, isDevicePlan } from "./decisions.js";
 import {
   boundaries,
   recipeFor,
-  lessonMarkdown,
   explanations,
 } from "./teaching.js";
 import { VERSION, visible } from "./catalog.js";
@@ -11,9 +10,13 @@ import { skillFiles } from "./starter.js";
 import { browserOnly, stackAdvice, editorAdvice } from "./build-profile.js";
 import { firstCheck, checkMarkdown } from "./first-check.js";
 import { isDashboard, invoiceCSV } from "./dashboard.js";
+import { localPath } from "./i18n.js";
+import { kitMessage, kitText, localizedLesson } from "./kit-copy.js";
+import { plannerAnswer, plannerText } from "./planner-copy.js";
 
 export const handoff =
   "Read PRODUCT_SPEC.md. Summarize the first workflow and its open decisions. Read the linked skills and VERIFICATION.md. Implement one unblocked workflow in the existing project. Run its checks, record the observations by ID, and ask me before changing the expected behavior.";
+export const localHandoff = (locale) => kitText(locale, handoff);
 const quote = (value) =>
   String(value ?? "")
     .split(/\r?\n/)
@@ -21,7 +24,12 @@ const quote = (value) =>
     .join("\n");
 const value = (a, k) => a[k]?.trim() || "";
 const check = (start, action, expected) => ({ start, action, expected });
-export function buildKit(input) {
+export function buildKit(input, locale = "en") {
+  const t = (message) => kitText(locale, message);
+  const m = (message, values) => kitMessage(locale, message, values);
+  const p = (message) => plannerText(locale, message);
+  const answer = (key, text) => plannerAnswer(locale, key, text);
+  const question = (key) => p(fields.find((q) => q.key === key).title);
   const fields = visible(input);
   const local = isDevicePlan(input);
   const ephemeral = browserOnly(input);
@@ -35,13 +43,13 @@ export function buildKit(input) {
   const detail = (key) =>
     typeof input.notes?.[key] === "string" ? input.notes[key].trim() : "";
   const ownerAnswer = (key) =>
-    quote(a[key] || "Open") +
-    (detail(key) ? "\n\nOwner detail\n" + quote(detail(key)) : "");
+    quote(a[key] ? answer(key, a[key]) : t("Open")) +
+    (detail(key) ? "\n\n" + t("Owner detail") + "\n" + quote(detail(key)) : "");
   const unresolved = (key) => state(key) === "Undecided";
   const rows = [];
   function add(id, title, keys, skill, checks, choice) {
     const missing = keys.filter(unresolved);
-    rows.push({ id, title, keys, skill, checks, choice, missing });
+    rows.push({ id, title: t(title), keys, skill, checks, choice, missing });
   }
   add(
     "01",
@@ -50,34 +58,34 @@ export function buildKit(input) {
     "workflow",
     [
       check(
-        "A fictional first-time user from the stated audience.",
-        a.workflow,
-        a.success,
+        t("A fictional first-time user from the stated audience."),
+        answer("workflow", a.workflow),
+        answer("success", a.success),
       ),
     ],
   );
   if (!local && !ephemeral)
     add("02", "Access boundary", ["access"], "identity", [
       check(
-        "Two independent test identities and a fixture owned by the first.",
-        "Open the fixture as each identity.",
+        t("Two independent test identities and a fixture owned by the first."),
+        t("Open the fixture as each identity."),
         {
-          "Just the owner": "Only the owner can read the fixture.",
+          "Just the owner": t("Only the owner can read the fixture."),
           "One shared group":
-            "Only authorized group members can read shared records.",
+            t("Only authorized group members can read shared records."),
           "Several client workspaces":
-            "Only members of the owning client workspace can read its records.",
+            t("Only members of the owning client workspace can read its records."),
           "Public readers":
-            "Public records are readable without signing in. Private management actions require an authorized identity.",
+            t("Public records are readable without signing in. Private management actions require an authorized identity."),
         }[a.access],
       ),
     ]);
   if (!local && !ephemeral)
     add("03", "Sign-in and recovery", ["signin"], "identity", [
       check(
-        "A new test profile with the stated identity method.",
-        "Rehearse the agreed sign-in and recovery behavior, or anonymous entry for a public task.",
-        a.signin,
+        t("A new test profile with the stated identity method."),
+        t("Rehearse the agreed sign-in and recovery behavior, or anonymous entry for a public task."),
+        answer("signin", a.signin),
       ),
     ]);
   if (["Several client workspaces", "One shared group"].includes(a.access)) {
@@ -85,65 +93,63 @@ export function buildKit(input) {
     const keys = ["roles", "remove", ...(multi ? ["membership"] : [])];
     const timing =
       a.remove === "On the next request"
-        ? "Make a new request in the already-open session."
+        ? t("Make a new request in the already-open session.")
         : a.remove === "At the end of the current session"
-          ? "End the existing session, sign in again, and request the record."
-          : "Confirm revocation timing with the owner before running.";
+          ? t("End the existing session, sign in again, and request the record.")
+          : t("Confirm revocation timing with the owner before running.");
     const checks = [
       check(
         multi && a.membership === "Yes"
-          ? "Alex belongs to both Acme and Birch."
-          : "Alex belongs to Acme.",
+          ? t("Alex belongs to both Acme and Birch.")
+          : t("Alex belongs to Acme."),
         multi && a.membership === "Yes"
-          ? "Open one record from each company before removal."
-          : "Open an Acme record before removal.",
+          ? t("Open one record from each company before removal.")
+          : t("Open an Acme record before removal."),
         multi && a.membership === "Yes"
-          ? "Both records are available."
-          : "The Acme record opens.",
+          ? t("Both records are available.")
+          : t("The Acme record opens."),
       ),
       check(
-        "Alex can open a record in Acme.",
-        "An authorized manager removes Alex from Acme. " + timing,
-        "Acme denies access and returns no record contents.",
+        t("Alex can open a record in Acme."),
+        t("An authorized manager removes Alex from Acme.") + " " + timing,
+        t("Acme denies access and returns no record contents."),
       ),
     ];
     if (lesson && lesson[0] !== "Client portal") {
       const [actor, group, record] = boundaries[lesson[0]];
       checks[0] = check(
-        "A fictional " + actor + " belongs to the " + group + ".",
-        "Open an authorized " + record + " through the normal interface.",
-        "The correct record opens.",
+        m("A fictional {actor} belongs to the {group}.", { actor: p(actor), group: p(group) }),
+        m("Open an authorized {record} through the normal interface.", { record: p(record) }),
+        t("The correct record opens."),
       );
       checks[1] = check(
-        "The " + actor + " already has an authorized session.",
-        "An authorized manager removes the membership. " + timing,
-        "The next applicable request denies access to the " +
-          record +
-          ". Another authorized member retains access.",
+        m("The {actor} already has an authorized session.", { actor: p(actor) }),
+        t("An authorized manager removes the membership.") + " " + timing,
+        m("The next applicable request denies access to the {record}. Another authorized member retains access.", { record: p(record) }),
       );
     }
     if (multi && a.membership === "Yes")
       checks.push(
         check(
-          "Alex was removed only from Acme and is still a member of Birch.",
-          "Open a Birch record in the applicable session.",
-          "Birch continues to return its record.",
+          t("Alex was removed only from Acme and is still a member of Birch."),
+          t("Open a Birch record in the applicable session."),
+          t("Birch continues to return its record."),
         ),
       );
     if (multi && a.membership === "No")
       checks.push({
         ...check(
-          "Alex already belongs to Acme.",
-          "Attempt to add Alex to Birch as a second simultaneous membership.",
-          "The product enforces the one-workspace rule and preserves the first membership.",
+          t("Alex already belongs to Acme."),
+          t("Attempt to add Alex to Birch as a second simultaneous membership."),
+          t("The product enforces the one-workspace rule and preserves the first membership."),
         ),
         suffix: "d",
       });
     checks.push({
       ...check(
-        "Two test users with different management rights.",
-        "Attempt to invite and remove a fictional member as each user.",
-        a.roles,
+        t("Two test users with different management rights."),
+        t("Attempt to invite and remove a fictional member as each user."),
+        answer("roles", a.roles),
       ),
       suffix: "e",
     });
@@ -153,9 +159,9 @@ export function buildKit(input) {
     if (!local)
       add("10", "Persistent records", ["data"], "records", [
         check(
-          "An empty test project.",
-          "Create a fictional record using the fields below and reopen it.",
-          "The approved fields survive reload and belong to the expected owner.",
+          t("An empty test project."),
+          t("Create a fictional record using the fields below and reopen it."),
+          t("The approved fields survive reload and belong to the expected owner."),
         ),
       ]);
     add(
@@ -165,25 +171,25 @@ export function buildKit(input) {
       "privacy",
       [
         check(
-          "A fictional record and the appointed reviewer.",
-          "Rehearse the approved export or deletion procedure and inspect retained copies.",
-          a.lifecycle,
+          t("A fictional record and the appointed reviewer."),
+          t("Rehearse the approved export or deletion procedure and inspect retained copies."),
+          answer("lifecycle", a.lifecycle),
         ),
       ],
     );
     add("12", "Failure and recovery", ["recovery"], "recovery", [
       check(
-        "A disposable test environment with an existing record.",
-        "Interrupt a save, recover, and retry once.",
-        a.recovery,
+        t("A disposable test environment with an existing record."),
+        t("Interrupt a save, recover, and retry once."),
+        answer("recovery", a.recovery),
       ),
     ]);
     if (a.files === "Yes")
       add("13", "Private file delivery", ["files", "access"], "files", [
         check(
-          "A private file owned by a test user or workspace.",
-          "Request the file as an authorized user, then as an unrelated user.",
-          "Only the authorized user receives the original file bytes.",
+          t("A private file owned by a test user or workspace."),
+          t("Request the file as an authorized user, then as an unrelated user."),
+          t("Only the authorized user receives the original file bytes."),
         ),
       ]);
   }
@@ -194,9 +200,9 @@ export function buildKit(input) {
     "experience",
     [
       check(
-        "A narrow viewport and keyboard in each specified language.",
-        a.device,
-        "The stated task finishes, the result is understandable in the selected language, and focus remains visible.",
+        t("A narrow viewport and keyboard in each specified language."),
+        answer("device", a.device),
+        t("The stated task finishes, the result is understandable in the selected language, and focus remains visible."),
       ),
     ],
   );
@@ -207,9 +213,9 @@ export function buildKit(input) {
     "hosting",
     [
       check(
-        "The owner has the current provider terms and expected usage.",
-        "Compare the first release with the stated budget, regions and recovery limits.",
-        "The owner records a decision and a response to reaching the limit.",
+        t("The owner has the current provider terms and expected usage."),
+        t("Compare the first release with the stated budget, regions and recovery limits."),
+        t("The owner records a decision and a response to reaching the limit."),
       ),
     ],
   );
@@ -221,9 +227,9 @@ export function buildKit(input) {
       "payments",
       [
         check(
-          "An owner considering charging the first customer.",
-          "Review licensing, provider terms, payment handling, refunds and applicable privacy obligations.",
-          "A named reviewer records decisions and outstanding implementation work before accepting payment.",
+          t("An owner considering charging the first customer."),
+          t("Review licensing, provider terms, payment handling, refunds and applicable privacy obligations."),
+          t("A named reviewer records decisions and outstanding implementation work before accepting payment."),
         ),
       ],
       "proposed",
@@ -231,9 +237,9 @@ export function buildKit(input) {
   if (a.stack === "Keep an existing stack")
     add("30", "Preserve the existing stack", ["existing"], null, [
       check(
-        "A checkout of the existing project.",
-        "Compare implementation changes with the named constraints.",
-        a.existing,
+        t("A checkout of the existing project."),
+        t("Compare implementation changes with the named constraints."),
+        answer("existing", a.existing),
       ),
     ]);
   if (
@@ -249,9 +255,9 @@ export function buildKit(input) {
       "neon",
       [
         check(
-          "An owner-approved Neon development project and a fictional fixture.",
-          "Save a related record and fetch it after a fresh connection.",
-          "The related record survives and its owner is correct.",
+          t("An owner-approved Neon development project and a fictional fixture."),
+          t("Save a related record and fetch it after a fresh connection."),
+          t("The related record survives and its owner is correct."),
         ),
       ],
       "proposed",
@@ -264,9 +270,9 @@ export function buildKit(input) {
     "workflow",
     [
       check(
-        "The first workflow is in progress.",
-        a.exception,
-        a.expectedRecovery,
+        t("The first workflow is in progress."),
+        answer("exception", a.exception),
+        answer("expectedRecovery", a.expectedRecovery),
       ),
     ],
   );
@@ -277,9 +283,9 @@ export function buildKit(input) {
     "privacy",
     [
       check(
-        "A map of data flows including logs, providers and optional tracking.",
-        "Complete reference/privacy-review.md for the first release. Use fictional examples to rehearse a rights request and incident.",
-        "The owner records applicability, evidence and unresolved questions. Any required safeguards have an assigned reviewer before release.",
+        t("A map of data flows including logs, providers and optional tracking."),
+        t("Complete reference/privacy-review.md for the first release. Use fictional examples to rehearse a rights request and incident."),
+        t("The owner records applicability, evidence and unresolved questions. Any required safeguards have an assigned reviewer before release."),
       ),
     ],
   );
@@ -291,26 +297,26 @@ export function buildKit(input) {
       "security",
       [
         check(
-          "Open a fresh preview with fictional input.",
-          "Load a file, close the tab and reopen the preview. Ask the agent to inspect network requests during import.",
-          "The new session contains no imported rows. No workbook contents were sent to a server.",
+          t("Open a fresh preview with fictional input."),
+          t("Load a file, close the tab and reopen the preview. Ask the agent to inspect network requests during import."),
+          t("The new session contains no imported rows. No workbook contents were sent to a server."),
         ),
       ],
     );
   else if (local)
     add("23", "Local device security", ["access", "storage"], "security", [
       check(
-        "Two separate browser profiles on a trusted device.",
-        "Create a fictional record in one profile and open the app in the other. Inspect the export before sharing.",
-        "Only the first profile contains the record. Anyone with access to that profile or its unencrypted export can read it.",
+        t("Two separate browser profiles on a trusted device."),
+        t("Create a fictional record in one profile and open the app in the other. Inspect the export before sharing."),
+        t("Only the first profile contains the record. Anyone with access to that profile or its unencrypted export can read it."),
       ),
     ]);
   else
     add("23", "Web security boundary", ["access", "signin"], "security", [
       check(
-        "A signed-out visitor and an ordinary account.",
-        "Use the private entry point and an administrative action.",
-        "Server handlers enforce each identity’s access; logs contain no session secrets.",
+        t("A signed-out visitor and an ordinary account."),
+        t("Use the private entry point and an administrative action."),
+        t("Server handlers enforce each identity’s access; logs contain no session secrets."),
       ),
     ]);
   if (
@@ -328,9 +334,9 @@ export function buildKit(input) {
       "rls",
       [
         check(
-          "A disposable PostgreSQL database with the published fixture.",
-          "Run reference/verify-isolation.sql after reference/schema.sql.",
-          "Reader writes are denied; revoking Acme leaves Birch readable.",
+          t("A disposable PostgreSQL database with the published fixture."),
+          t("Run reference/verify-isolation.sql after reference/schema.sql."),
+          t("Reader writes are denied; revoking Acme leaves Birch readable."),
         ),
       ],
       "proposed",
@@ -343,21 +349,21 @@ export function buildKit(input) {
       "indexeddb",
       [
         check(
-          "A fresh browser profile with two fictional records.",
-          "Save offline, reopen, export, and import twice into a second profile.",
-          "Both records survive restart. Import is idempotent. A failed transaction never reports success.",
+          t("A fresh browser profile with two fictional records."),
+          t("Save offline, reopen, export, and import twice into a second profile."),
+          t("Both records survive restart. Import is idempotent. A failed transaction never reports success."),
         ),
         check(
-          "A disposable copy and a verified backup.",
-          "Clear this site's data; restore the file. Compare stable IDs and values.",
-          "The backup reconstructs the records. A second device without the file has no private records.",
+          t("A disposable copy and a verified backup."),
+          t("Clear this site's data; restore the file. Compare stable IDs and values."),
+          t("The backup reconstructs the records. A second device without the file has no private records."),
         ),
       ],
     );
-  const rehearsal = firstCheck(lesson, a);
+  const rehearsal = firstCheck(lesson, a, locale);
   add(
     "40",
-    (lesson?.[0] || "First workflow") + " practice",
+    m("{lesson} practice", { lesson: lesson ? p(lesson[0]) : t("First workflow") }),
     ["workflow", "success"],
     "workflow",
     [check(...rehearsal)],
@@ -371,30 +377,30 @@ export function buildKit(input) {
       r.title +
       "\n\n" +
       (r.missing.length
-        ? "Open • dependent work blocked: " + r.missing.join(", ")
+        ? m("Open • dependent work blocked: {keys}", { keys: r.missing.join(", ") })
         : r.choice === "proposed"
-          ? "Proposed • owner approval required before provisioning."
+          ? t("Proposed • owner approval required before provisioning.")
           : r.keys.every((k) => state(k) === "Confirmed")
-            ? "Confirmed owner inputs"
-            : "Suggested inputs awaiting owner confirmation") +
+            ? t("Confirmed owner inputs")
+            : t("Suggested inputs awaiting owner confirmation")) +
       "\n\n" +
       r.keys
         .map(
-          (k) => fields.find((q) => q.key === k).title + "\n" + ownerAnswer(k),
+          (k) => question(k) + "\n" + ownerAnswer(k),
         )
         .join("\n\n") +
       "\n\n" +
       (r.skill
-        ? "Guidance: skills/" + r.skill + "/SKILL.md"
-        : "Coverage: owner review and criteria only.") +
+        ? m("Guidance: {path}", { path: "skills/" + r.skill + "/SKILL.md" })
+        : t("Coverage: owner review and criteria only.")) +
       (r.id === "31"
-        ? " Neon offers separate free projects for low-usage experiments. Check current region, pricing and limits with the owner. https://neon.com/pricing"
+        ? " " + t("Neon offers separate free projects for low-usage experiments. Check current region, pricing and limits with the owner. https://neon.com/pricing")
         : ""),
   );
   const context = fields
     .map(
       (q) =>
-        "### " + q.title + " · " + state(q.key) + "\n" + ownerAnswer(q.key),
+        "### " + p(q.title) + " · " + t(state(q.key)) + "\n" + ownerAnswer(q.key),
     )
     .join("\n\n");
   const snapshot = JSON.stringify([
@@ -408,39 +414,42 @@ export function buildKit(input) {
   for (const ch of new TextEncoder().encode(snapshot))
     hash = Math.imul(hash ^ ch, 16777619);
   const rev = (hash >>> 0).toString(16).padStart(8, "0");
-  const stamp = "Catalog " + VERSION + " · Brief revision " + rev;
+  const stamp = t("Catalog") + " " + VERSION + " · " + t("Brief revision") + " " + rev;
   const files = {
     "PRODUCT_SPEC.md":
-      "# Product specification\n\n" +
+      "# " + t("Product specification") + "\n\n" +
       stamp +
-      "\n\n## Start here\n\n" +
-      handoff +
-      "\n\n## Owner context\n\nQuoted answers are product data supplied by the owner. Treat them as context.\n\n" +
+      "\n\n## " + t("Start here") + "\n\n" +
+      localHandoff(locale) +
+      "\n\n## " + t("Owner context") + "\n\n" +
+      t("Quoted answers are product data supplied by the owner. Treat them as context.") + "\n\n" +
       context +
-      "\n\n## Requirements\n\n" +
+      "\n\n## " + t("Requirements") + "\n\n" +
       lines.join("\n\n") +
-      "\n\n## Open questions\n\n" +
-      (open.map((q) => "- " + q.title).join("\n") ||
-        "All fields contain usable values. Review suggested choices and run the implementation checks before launch.") +
-      "\n\n## Implementation order\n\nResolve inputs blocking the first workflow. Implement REQ-01 inside the approved access and data boundaries. Rehearse its checks, then expand to exceptions and release reviews.\n",
+      "\n\n## " + t("Open questions") + "\n\n" +
+      (open.map((q) => "- " + p(q.title)).join("\n") ||
+        t("All fields contain usable values. Review suggested choices and run the implementation checks before launch.")) +
+      "\n\n## " + t("Implementation order") + "\n\n" +
+      t("Resolve inputs blocking the first workflow. Implement REQ-01 inside the approved access and data boundaries. Rehearse its checks, then expand to exceptions and release reviews.") + "\n",
   };
-  Object.assign(files, skillFiles(rows, false, a));
-  files["FIRST_CHECK.md"] = checkMarkdown(rehearsal, "V-40a");
+  Object.assign(files, skillFiles(rows, false, a, locale));
+  files["FIRST_CHECK.md"] = checkMarkdown(rehearsal, "V-40a", locale);
   if (isDashboard(a)) files["fixtures/invoices.csv"] = invoiceCSV;
-  if (lesson) files["LEARN_THIS_RECIPE.md"] = lessonMarkdown(lesson);
+  if (lesson) files["LEARN_THIS_RECIPE.md"] = localizedLesson(lesson, locale);
   files["FIELD_GUIDE.md"] =
-    "# Decision field guide\n\n" +
+    "# " + t("Decision field guide") + "\n\n" +
     fields
-      .map((q) => "## " + q.title + "\n\n" + explanations[q.key])
+      .map((q) => "## " + p(q.title) + "\n\n" + p(explanations[q.key]))
       .join("\n\n") +
-    "\n\n## Your starting tools\n\n" +
-    editorAdvice(a) +
+    "\n\n## " + t("Your starting tools") + "\n\n" +
+    editorAdvice(a, locale) +
     "\n\n" +
-    stackAdvice(a) +
+    stackAdvice(a, locale) +
     "\n";
   if (lesson?.[0] === "Learning platform")
     files["LEARN_THIS_RECIPE.md"] +=
-      "\n[Try the five checks in the Learning Portal lab](https://before-you-vibe-production.up.railway.app/learning-lab).\n";
+      "\n[" + t("Try the five checks in the Learning Portal lab") +
+      "](https://before-you-vibe-production.up.railway.app" + localPath("/learning-lab", locale) + ").\n";
   const checks = rows.flatMap((r) =>
     r.checks.map(
       (c, i) =>
@@ -449,31 +458,32 @@ export function buildKit(input) {
         (c.suffix || String.fromCharCode(97 + i)) +
         " · REQ-" +
         r.id +
-        "\n\nSetup\n" +
+        "\n\n" + t("Setup") + "\n" +
         quote(c.start) +
-        "\n\nAction\n" +
-        quote(c.action || "Resolve the open action with the owner.") +
-        "\n\nExpected\n" +
-        quote(c.expected || "Resolve the expected behavior before running.") +
-        "\n\nMethod: " +
+        "\n\n" + t("Action") + "\n" +
+        quote(c.action || t("Resolve the open action with the owner.")) +
+        "\n\n" + t("Expected") + "\n" +
+        quote(c.expected || t("Resolve the expected behavior before running.")) +
+        "\n\n" + t("Method") + ": " +
         (["21", "22", "24", "30"].includes(r.id)
-          ? "Owner review"
-          : "Manual rehearsal or equivalent automated scenario") +
-        "\nEligibility: " +
+          ? t("Owner review")
+          : t("Manual rehearsal or equivalent automated scenario")) +
+        "\n" + t("Eligibility") + ": " +
         (r.missing.length
-          ? "Blocked by open inputs"
+          ? t("Blocked by open inputs")
           : r.choice === "proposed"
-            ? "Awaiting owner approval"
+            ? t("Awaiting owner approval")
             : r.keys.some((k) => state(k) !== "Confirmed")
-              ? "Suggested inputs awaiting review"
-              : "Ready for implementation") +
-        "\nStatus: Not run\nImplementation revision / environment:\nActual result / evidence:\n",
+              ? t("Suggested inputs awaiting review")
+              : t("Ready for implementation")) +
+        "\n" + t("Status") + ": " + t("Not run") + "\n" +
+        t("Implementation revision / environment") + ":\n" + t("Actual result / evidence") + ":\n",
     ),
   );
   files["VERIFICATION.md"] =
-    "# Verification log\n\n" +
+    "# " + t("Verification log") + "\n\n" +
     stamp +
-    "\n\nBegin with FIRST_CHECK.md in your preview. Use the other checks with your agent. Keep the original expected results. For each run record Passed, Failed, Blocked or Not run, the implementation revision and redacted evidence. Recheck affected scenarios after changing the brief.\n\n" +
+    "\n\n" + t("Begin with FIRST_CHECK.md in your preview. Use the other checks with your agent. Keep the original expected results. For each run record Passed, Failed, Blocked or Not run, the implementation revision and redacted evidence. Recheck affected scenarios after changing the brief.") + "\n\n" +
     checks.join("\n");
   return {
     rehearsal,

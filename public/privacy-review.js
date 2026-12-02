@@ -1,3 +1,6 @@
+import { normalizeLocale } from "./i18n.js";
+import { privacyCopy } from "./locales/kit-privacy.js";
+
 export const privacyReview = `# Privacy review before real people use the app
 
 Start with a fictional account. A completed worksheet records decisions for this deployment. The operator remains responsible for the actual processing, contracts and local law. Give unresolved legal questions to the person responsible for privacy.
@@ -35,3 +38,30 @@ Example: a learner completes a lesson. Enrollment and a completion timestamp hel
 
 [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng) · [EDPB scope and principles](https://www.edpb.europa.eu/sme/learn-the-basics/data-protection-basics_en) · [Rights](https://www.edpb.europa.eu/sme/be-compliant/respect-individuals-rights_en) · [Data breaches](https://www.edpb.europa.eu/sme/assess-the-risks/data-breaches_en) · [Risk and DPIAs](https://www.edpb.europa.eu/sme/be-compliant/secure-personal-data_en) · [European Commission guidance on children](https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/legal-grounds-processing-data/are-there-any-specific-safeguards-data-about-children_en) · [Processor contracts and transfers](https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/new-standard-contractual-clauses-questions-and-answers-overview_en)
 `;
+
+const referenceUrls = [...privacyReview.matchAll(/\]\((https:\/\/[^)]+)\)/g)]
+  .map(([, url]) => url);
+const tableRow = (cells) => "| " + cells.join(" | ") + " |";
+
+export function localizedPrivacyReview(locale) {
+  const copy = privacyCopy[normalizeLocale(locale)];
+  if (!copy) return privacyReview;
+  return [
+    "# " + copy.title,
+    copy.intro,
+    "## " + copy.inventory,
+    copy.example,
+    [
+      tableRow(copy.columns),
+      tableRow(copy.columns.map(() => "---")),
+      tableRow(copy.sample),
+      tableRow([copy.add, ...copy.columns.slice(1).map(() => "")]),
+    ].join("\n"),
+    "## " + copy.decide,
+    copy.decisions.map((point, index) => (index + 1) + ". " + point).join("\n"),
+    "## " + copy.evidence,
+    copy.fields.map((field) => "- " + field + ":").join("\n"),
+    "## " + copy.references,
+    copy.links.map((label, index) => "[" + label + "](" + referenceUrls[index] + ")").join(" · "),
+  ].join("\n\n") + "\n";
+}

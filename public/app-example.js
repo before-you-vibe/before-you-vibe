@@ -1,3 +1,6 @@
+import { documentLocale } from "./i18n.js";
+import { plannerText } from "./planner-copy.js";
+
 let current;
 let pinned = false;
 
@@ -25,7 +28,7 @@ class AppExample extends HTMLElement {
     icon.textContent = "i";
     icon.setAttribute("aria-hidden", "true");
     this.trigger.append(icon);
-    this.trigger.setAttribute("aria-label", "Real-world examples for " + this.dataset.title);
+    this.trigger.setAttribute("aria-label", plannerText(documentLocale(), "Real-world examples for {title}", { title: this.dataset.title }));
     this.trigger.setAttribute("aria-describedby", this.tip.id);
     this.trigger.setAttribute("aria-expanded", "false");
     this.replaceChildren(this.trigger, this.tip);

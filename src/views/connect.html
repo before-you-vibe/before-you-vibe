@@ -45,7 +45,7 @@
         <p>
           <a
             class="primary"
-            href="cursor://anysphere.cursor-deeplink/mcp/install?name=before-you-vibe&amp;config=eyJ1cmwiOiJodHRwczovL2JlZm9yZS15b3UtdmliZS1wcm9kdWN0aW9uLnVwLnJhaWx3YXkuYXBwL21jcCJ9"
+            href="{{cursorInstall}}"
             >Add BYV to Cursor</a
           >
         </p>
@@ -85,11 +85,11 @@
             connector enabled.
           </p>
           <pre>
-codex mcp add before-you-vibe --url https://before-you-vibe-production.up.railway.app/mcp</pre>
+codex mcp add before-you-vibe --url "{{mcpEndpoint}}"</pre>
         </details>
         <h2>Connection details</h2>
         <p>Remote MCP endpoint · Streamable HTTP</p>
-        <pre>https://before-you-vibe-production.up.railway.app/mcp</pre>
+        <pre>{{mcpEndpoint}}</pre>
         <h2>Use it in a conversation</h2>
         <p>
           Ask your agent to plan a booking app with Before You Vibe. It can call

@@ -1,4 +1,6 @@
 // This content is rendered in the website and the offline Markdown guide.
+import { normalizeLocale } from "./i18n.js";
+import { accountCopy } from "./locales/accounts.js";
 import { codingIntro, codingPlans } from "./coding-plans.js";
 import { paymentAlternatives, storageAlternatives } from "./optional-accounts.js";
 
@@ -224,39 +226,55 @@ export const accounts = [
 export const localTools =
   "Git, Node.js, TypeScript, Next.js, PostgreSQL, node-postgres, Drizzle ORM and Kit, self-hosted Better Auth, and next-intl run locally without a vendor account. For email verification, start with a local test mailbox. Before emailing real users, choose a delivery provider and check its domain setup, fees and data handling.";
 
-const accountSections = {
-  source: "Source control",
-  database: "Database",
-  hosting: "Hosting",
-  payments: "Payments",
-  storage: "Private file storage",
-  coding: "Coding agents",
+const markdownLabels = {
+  en: {
+    title: "Free account setup", checked: "Provider terms checked on {date}. Recheck the linked plan before provisioning.",
+    source: "Source control", database: "Database", hosting: "Hosting", payments: "Payments",
+    storage: "Private file storage", coding: "Coding agents", local: "Tools that run locally", pro: "Pros", con: "Cons",
+  },
+  it: {
+    title: "Configurare gli account gratuiti", checked: "Condizioni dei fornitori verificate il {date}. Ricontrolla le condizioni del piano prima di attivarlo.",
+    source: "Controllo di versione", database: "Database", hosting: "Hosting", payments: "Pagamenti",
+    storage: "Archiviazione di file privati", coding: "Agenti di programmazione", local: "Strumenti che funzionano in locale", pro: "Vantaggi", con: "Limiti",
+  },
+  es: {
+    title: "Configurar cuentas gratuitas", checked: "Condiciones de los proveedores verificadas el {date}. Consulta el plan enlazado antes de activarlo.",
+    source: "Control de versiones", database: "Base de datos", hosting: "Alojamiento", payments: "Pagos",
+    storage: "Almacenamiento de archivos privados", coding: "Agentes de programación", local: "Herramientas que funcionan en local", pro: "Ventajas", con: "Límites",
+  },
+  "pt-BR": {
+    title: "Como configurar contas gratuitas", checked: "Condições dos provedores verificadas em {date}. Consulte o plano no link antes de ativá-lo.",
+    source: "Controle de versão", database: "Banco de dados", hosting: "Hospedagem", payments: "Pagamentos",
+    storage: "Armazenamento de arquivos privados", coding: "Agentes de programação", local: "Ferramentas que funcionam localmente", pro: "Vantagens", con: "Limites",
+  },
+  fr: {
+    title: "Configurer des comptes gratuits", checked: "Conditions des fournisseurs vérifiées le {date}. Consultez de nouveau l’offre associée avant de l’activer.",
+    source: "Gestion de versions", database: "Base de données", hosting: "Hébergement", payments: "Paiements",
+    storage: "Stockage de fichiers privés", coding: "Agents de développement", local: "Outils qui fonctionnent en local", pro: "Avantages", con: "Limites",
+  },
 };
+const categories = ["source", "database", "hosting", "payments", "storage", "coding"];
 
-export function accountMarkdown() {
-  return (
-    [
-      "# Free account setup",
-      "Provider terms checked on " +
-        checked +
-        ". Recheck the linked plan before provisioning.",
-      accountIntro,
-      ...Object.entries(accountSections).flatMap(([category, heading]) => [
-        "## " + heading,
-        ...(category === "coding" ? [codingIntro] : []),
-        ...accounts.filter((account) => account.category === category).flatMap((account) => [
-          "### " + account.name,
-          account.offer,
-          "- **Pros** — " + account.pro + "\n- **Cons** — " + account.con,
-          account.steps.map((step, index) => index + 1 + ". " + step).join("\n"),
-          account.limit,
-          account.links
-            .map(([label, url]) => "[" + label + "](" + url + ")")
-            .join(" · "),
-        ]),
+export function accountMarkdown(locale = "en") {
+  const labels = markdownLabels[normalizeLocale(locale)];
+  const t = (text) => accountCopy(locale, text);
+  return [
+    "# " + labels.title,
+    labels.checked.replace("{date}", t(checked)),
+    t(accountIntro),
+    ...categories.flatMap((category) => [
+      "## " + labels[category],
+      ...(category === "coding" ? [t(codingIntro)] : []),
+      ...accounts.filter((account) => account.category === category).flatMap((account) => [
+        "### " + t(account.name),
+        t(account.offer),
+        "- **" + labels.pro + "** — " + t(account.pro) + "\n- **" + labels.con + "** — " + t(account.con),
+        account.steps.map((step, index) => index + 1 + ". " + t(step)).join("\n"),
+        t(account.limit),
+        account.links.map(([label, url]) => "[" + t(label) + "](" + url + ")").join(" · "),
       ]),
-      "## Tools that run locally",
-      localTools,
-    ].join("\n\n") + "\n"
-  );
+    ]),
+    "## " + labels.local,
+    t(localTools),
+  ].join("\n\n") + "\n";
 }

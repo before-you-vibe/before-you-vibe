@@ -15,10 +15,15 @@ import {
   reviewKey,
 } from "./planner.js";
 import { worlds } from "./worlds.js";
+import { documentLocale, localPath } from "./i18n.js";
+import { plannerAnswer, plannerText } from "./planner-copy.js";
+import { buildKit, localHandoff } from "./kit.js";
+import { kitArchive } from "./kit-archive.js";
+
+const locale = documentLocale();
+const t = (text, values) => plannerText(locale, text, values);
 const worldId = document.documentElement.dataset.world;
 const world = worlds[worldId];
-import { buildKit, handoff } from "./kit.js";
-import { kitArchive } from "./kit-archive.js";
 
 const el = (tag, text, cls) => {
   const node = document.createElement(tag);
@@ -33,6 +38,18 @@ function button(label, action, cls = "secondary") {
   return b;
 }
 const key = "byv.field-guide.v1";
+const languageDraftKey = "byv.language-draft.v1";
+function takeLanguageDraft() {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(languageDraftKey));
+    sessionStorage.removeItem(languageDraftKey);
+    if (
+      draft?.target === location.href &&
+      Date.now() - draft.createdAt < 60_000
+    ) return draft;
+  } catch {}
+}
+const languageDraft = takeLanguageDraft();
 const screen = document.querySelector("#screen"),
   save = document.querySelector("#save"),
   status = document.querySelector("#status");
@@ -62,7 +79,11 @@ let answers = Object.hasOwn(samples, sample)
   : {};
 let cursor =
   Object.hasOwn(samples, sample) && !params.has("start") ? reviewKey : "idea";
-if (!imported) {
+if (languageDraft) {
+  answers = cleanAnswers(languageDraft.answers);
+  cursor = restoreCursor(languageDraft, answers);
+  save.checked = languageDraft.save;
+} else if (!imported) {
   try {
     const saved = JSON.parse(localStorage.getItem(key));
     if (saved?.answers) {
@@ -72,17 +93,57 @@ if (!imported) {
     }
   } catch {
     status.textContent =
-      "Device storage is unavailable. You can still download your kit.";
+      t("Device storage is unavailable. You can still download your kit.");
   }
 }
-let original = buildKit(answers);
+let initialValues = languageDraft
+  ? cleanAnswers(languageDraft.initialValues)
+  : structuredClone(answers);
+let original = buildKit(initialValues, locale);
+let ready = false;
+
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("[data-locale-switch]");
+  if (
+    !link ||
+    link.origin !== location.origin ||
+    !ready ||
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  ) return;
+  event.preventDefault();
+  const target = new URL(link.href);
+  target.search = location.search;
+  target.hash = location.hash;
+  // The next guide page consumes this tab-scoped data immediately.
+  try {
+    sessionStorage.setItem(languageDraftKey, JSON.stringify({
+      target: target.href,
+      createdAt: Date.now(),
+      answers,
+      cursor,
+      initialValues,
+      save: save.checked,
+    }));
+  } catch {
+    const message = t(
+      "Your browser cannot carry this draft to the new language. Download the kit first if you want to keep a copy.",
+    );
+    if (!confirm(message)) return;
+  }
+  location.assign(target.href);
+});
 function persist(confirmReplace = false) {
   if (!save.checked) return;
   try {
     if (
       confirmReplace &&
       localStorage.getItem(key) &&
-      !confirm("Replace the saved draft on this device with this plan?")
+      !confirm(t("Replace the saved draft on this device with this plan?"))
     ) {
       save.checked = false;
       return;
@@ -91,7 +152,7 @@ function persist(confirmReplace = false) {
   } catch {
     save.checked = false;
     alert(
-      "This browser could not save the draft. Download your kit to keep a copy.",
+      t("This browser could not save the draft. Download your kit to keep a copy."),
     );
   }
 }
@@ -103,27 +164,27 @@ save.addEventListener("change", () => {
       localStorage.removeItem(key);
     } catch {
       alert(
-        "Browser storage is unavailable. Check your browser settings to clear site data.",
+        t("Browser storage is unavailable. Check your browser settings to clear site data."),
       );
     }
   }
 });
 document.querySelector("#erase").addEventListener("click", () => {
-  if (!confirm("Erase the current answers and any saved draft on this device?"))
+  if (!confirm(t("Erase the current answers and any saved draft on this device?")))
     return;
   try {
     localStorage.removeItem(key);
   } catch {
     alert(
-      "Browser storage is unavailable. Check your browser settings to clear site data.",
+      t("Browser storage is unavailable. Check your browser settings to clear site data."),
     );
   }
   save.checked = false;
   answers = {};
 
   initialValues = {};
-  original = buildKit(answers);
-  history.replaceState(null, "", "/" + worldId + "/guide?start=1");
+  original = buildKit(answers, locale);
+  history.replaceState(null, "", localPath("/" + worldId + "/guide?start=1", locale));
   go("idea");
 });
 const dock = document.querySelector("#step-controls");
@@ -149,8 +210,8 @@ function go(next) {
     heading.scrollIntoView({ block: "start" });
 }
 function download() {
-  const kit = buildKit(answers),
-    url = URL.createObjectURL(kitArchive(kit.files)),
+  const kit = buildKit(answers, locale),
+    url = URL.createObjectURL(kitArchive(kit.files, locale)),
     link = el("a");
   link.href = url;
   link.download = "byv-guided-" + kit.revision + ".zip";
@@ -159,12 +220,12 @@ function download() {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
   status.textContent =
-    "Kit downloaded. Unzip it in your project folder and use the starting instruction.";
+    t("Kit downloaded. Unzip it in your project folder and use the starting instruction.");
 }
 document.querySelector("#draft").addEventListener("click", download);
 function field(q, choices) {
   const group = el("fieldset", undefined, "answer-group");
-  group.append(el("legend", "Choose an answer or write your own"));
+  group.append(el("legend", t("Choose an answer or write your own")));
   const initialAnswer = answers[q.key];
   const preset =
     q.key === "idea" &&
@@ -179,20 +240,22 @@ function field(q, choices) {
   const ownText = selected
     ? answers.notes?.[q.key] || ""
     : answers[q.key] || "";
-  const label = el("label", "Your own answer or extra detail");
+  const label = el("label", t("Your own answer or extra detail"));
   label.htmlFor = "own-answer";
   const editor = el("textarea");
   editor.id = label.htmlFor;
   editor.rows = 2;
   editor.maxLength = 8000;
-  editor.value = ownText;
+  const displayedText = selected ? ownText : plannerAnswer(locale, q.key, ownText);
+  editor.value = displayedText;
   const radios = [];
   function storeAnswer() {
     const before = { ...answers };
     if (answers.confirmed) delete answers.confirmed[q.key];
     const pick = radios.find((r) => r.checked)?.value || "";
+    const entered = editor.value === displayedText ? ownText : editor.value;
     answers[q.key] =
-      preset && pick === preset.title ? initialAnswer : pick || editor.value;
+      preset && pick === preset.title ? initialAnswer : pick || entered;
     if (q.key === "dashboardMode" && pick) answers = changeDashboardMode(before, pick);
     if (q.key === "idea" && pick && pick !== selected) {
       const target = Object.values(presets).find(entry => entry.title === pick);
@@ -207,7 +270,7 @@ function field(q, choices) {
       }
     }
     answers.notes ??= {};
-    if (pick && editor.value.trim()) answers.notes[q.key] = editor.value;
+    if (pick && entered.trim()) answers.notes[q.key] = entered;
     else delete answers.notes[q.key];
     persist();
   }
@@ -224,12 +287,12 @@ function field(q, choices) {
       if (!text) editor.focus();
     });
     radios.push(input);
-    item.append(input, el("span", text || "Use my own answer"));
+    item.append(input, el("span", plannerAnswer(locale, q.key, text) || t("Use my own answer")));
     const example = q.key === "idea" && Object.entries(presets).find(([, entry]) => entry.title === text);
     if (example) {
       const row = el("div", undefined, "app-type-row");
-      const info = el("app-example", appExamples[example[0]]);
-      info.dataset.title = text;
+      const info = el("app-example", t(appExamples[example[0]]));
+      info.dataset.title = t(text);
       row.append(item, info);
       group.append(row);
     } else {
@@ -247,12 +310,13 @@ function field(q, choices) {
 }
 function multiField(q, advice) {
   const group = el("fieldset", undefined, "answer-group");
-  group.append(el("legend", "Choose any that apply"));
+  group.append(el("legend", t("Choose any that apply")));
   const { picked, custom } = multiState(
     answers[q.key],
     answers.notes?.[q.key],
     advice,
   );
+  const displayedCustom = plannerAnswer(locale, q.key, custom);
   const boxes = [];
   const editor = el("textarea");
   editor.id = "own-answer";
@@ -260,10 +324,11 @@ function multiField(q, advice) {
   function commit() {
     if (answers.confirmed) delete answers.confirmed[q.key];
     const values = boxes.filter((box) => box.checked).map((box) => box.value);
-    answers[q.key] = values.length ? values.join("\n") : editor.value;
+    const entered = editor.value === displayedCustom ? custom : editor.value;
+    answers[q.key] = values.length ? values.join("\n") : entered;
     answers.notes ??= {};
-    if (values.length && editor.value.trim())
-      answers.notes[q.key] = editor.value;
+    if (values.length && entered.trim())
+      answers.notes[q.key] = entered;
     else delete answers.notes[q.key];
     persist();
   }
@@ -271,7 +336,7 @@ function multiField(q, advice) {
     group.append(
       el(
         "p",
-        advice.reason + " Review the marked choices before continuing.",
+        t(advice.reason) + " " + t("Review the marked choices before continuing."),
         "multi-info",
       ),
     );
@@ -284,9 +349,9 @@ function multiField(q, advice) {
     box.checked = picked.includes(choice);
     box.onchange = commit;
     boxes.push(box);
-    label.append(box, el("span", choice));
+    label.append(box, el("span", plannerAnswer(locale, q.key, choice)));
     if (advice.recommended.includes(choice))
-      label.append(el("small", "Recommended", "choice-recommendation"));
+      label.append(el("small", t("Recommended"), "choice-recommendation"));
     group.append(label);
   }
   const actions = el("div", undefined, "multi-actions");
@@ -296,16 +361,16 @@ function multiField(q, advice) {
     group.dispatchEvent(new Event("change", { bubbles: true }));
   }
   if (advice.selectAll)
-    actions.append(button("Select all", () => select(advice.choices), "small"));
-  actions.append(button("Clear choices", () => select([]), "small"));
+    actions.append(button(t("Select all"), () => select(advice.choices), "small"));
+  actions.append(button(t("Clear choices"), () => select([]), "small"));
   if (advice.recommended.length)
     actions.append(
-      button("Use recommended", () => select(advice.recommended), "small"),
+      button(t("Use recommended"), () => select(advice.recommended), "small"),
     );
-  const label = el("label", "Your own answer or extra detail");
+  const label = el("label", t("Your own answer or extra detail"));
   label.htmlFor = editor.id;
   editor.maxLength = 8000;
-  editor.value = custom;
+  editor.value = displayedCustom;
   editor.oninput = commit;
   const extra = el("div", undefined, "custom-answer");
   extra.append(label, editor);
@@ -330,51 +395,49 @@ function diff(kit) {
     .map((r) => "REQ-" + r.id);
   for (const r of original.rows)
     if (!kit.rows.some((n) => n.id === r.id))
-      changed.push("REQ-" + r.id + " removed");
+      changed.push(t("{id} removed", { id: "REQ-" + r.id }));
   return changed;
 }
-let initialValues = structuredClone(answers);
 function review(content) {
-  const kit = buildKit(answers),
+  const kit = buildKit(answers, locale),
     changed = diff(kit);
   content.append(
     el(
       "p",
-      kit.confirmed.length +
-        " confirmed · " +
-        kit.suggested.length +
-        " suggested · " +
-        kit.open.length +
-        " undecided. You can prototype with fictional data. Review outstanding decisions before inviting real users. Implementation checks still need evidence.",
+      t("{confirmed} confirmed · {suggested} suggested · {open} undecided. You can prototype with fictional data. Review outstanding decisions before inviting real users. Implementation checks still need evidence.", {
+        confirmed: kit.confirmed.length,
+        suggested: kit.suggested.length,
+        open: kit.open.length,
+      }),
     ),
   );
   if (changed.length)
     content.append(
       el(
         "p",
-        "Requirements changed since opening this guide: " + changed.join(", "),
+        t("Requirements changed since opening this guide: {changes}", { changes: changed.join(", ") }),
         "hint",
       ),
     );
-  content.append(el("h2", "Your first build"), el("p", editorAdvice(answers)), el("p", stackAdvice(answers)), el("h3", "Try this in the preview"));
+  content.append(el("h2", t("Your first build")), el("p", editorAdvice(answers, locale)), el("p", stackAdvice(answers, locale)), el("h3", t("Try this in the preview")));
   const steps = el("ol");
   for (const step of kit.rehearsal) steps.append(el("li", step));
   content.append(steps);
   const log = el("details");
-  log.append(el("summary", "Decision log · edit an answer"));
+  log.append(el("summary", t("Decision log · edit an answer")));
   stages.forEach((title, i) => {
     const block = el("div");
-    block.append(el("h3", title));
+    block.append(el("h3", t(title)));
     for (const q of active(answers, i)) {
       block.append(
-        el("strong", decision(q, answers) + " · " + q.title),
+        el("strong", t(decision(q, answers)) + " · " + t(q.title)),
         el(
           "p",
-          [answers[q.key] || "Open", answers.notes?.[q.key]]
+          [plannerAnswer(locale, q.key, answers[q.key]) || t("Open"), answers.notes?.[q.key]]
             .filter(Boolean)
             .join(" · "),
         ),
-        button("Edit answer", () => go(q.key), "small"),
+        button(t("Edit answer"), () => go(q.key), "small"),
       );
     }
 
@@ -383,13 +446,13 @@ function review(content) {
   content.append(log);
   if (kit.open.length) {
     const open = el("details");
-    open.append(el("summary", "Open questions"));
+    open.append(el("summary", t("Open questions")));
     const list = el("ul", undefined, "review-list");
-    for (const q of kit.open) list.append(el("li", q.title));
+    for (const q of kit.open) list.append(el("li", t(q.title)));
     open.append(list);
     content.append(open);
   }
-  const label = el("label", "Preview a file");
+  const label = el("label", t("Preview a file"));
   label.htmlFor = "preview";
   const select = el("select", undefined, "preview-select");
   select.id = "preview";
@@ -406,18 +469,18 @@ function review(content) {
   select.onchange = () => {
     preview.textContent = kit.files[select.value];
   };
-  const h = el("h3", "Your handoff files");
+  const h = el("h3", t("Your handoff files"));
   content.append(
     h,
     label,
     select,
     preview,
-    el("h3", "Use it with your coding agent"),
+    el("h3", t("Use it with your coding agent")),
     el(
       "p",
-      "Unzip the kit in your project. Open that folder in your agent and send this instruction.",
+      t("Unzip the kit in your project. Open that folder in your agent and send this instruction."),
     ),
-    el("pre", handoff),
+    el("pre", localHandoff(locale)),
   );
 }
 function updateExplanation() {
@@ -426,22 +489,22 @@ function updateExplanation() {
   region.replaceChildren();
   if (depth.value !== "detailed") return;
   const panel = el("aside", undefined, "learning-note");
-  panel.append(el("h2", "Why this matters"));
+  panel.append(el("h2", t("Why this matters")));
   if (cursor === reviewKey) {
-    panel.append(el("p", "Open the decision log to see what you confirmed and what still needs an answer. Preview VERIFICATION.md, pick one check and ask your agent to show you the result before inviting real users."));
+    panel.append(el("p", t("Open the decision log to see what you confirmed and what still needs an answer. Preview VERIFICATION.md, pick one check and ask your agent to show you the result before inviting real users.")));
   } else {
     const { q, room } = sequence(answers).find((step) => step.q.key === cursor);
-    panel.append(el("p", explanations[q.key]));
+    panel.append(el("p", t(explanations[q.key])));
     const lesson = recipeFor(answers);
     if (lesson)
       panel.append(
-        el("strong", lesson[0]),
-        el("p", lesson[room === 4 ? 4 : room === 2 ? 2 : 1]),
-        el("p", "Try it: " + lesson[3]),
+        el("strong", t(lesson[0])),
+        el("p", t(lesson[room === 4 ? 4 : room === 2 ? 2 : 1])),
+        el("p", t("Try it: {step}", { step: t(lesson[3]) })),
       );
     const technology = el("details");
-    technology.append(el("summary", "Technology choices and trade-offs"));
-    technology.append(el("p", stackAdvice(answers)));
+    technology.append(el("summary", t("Technology choices and trade-offs")));
+    technology.append(el("p", stackAdvice(answers, locale)));
     panel.append(technology);
   }
   region.append(panel);
@@ -470,24 +533,24 @@ function render() {
     crew.className = "speaker";
     caption.append(crew);
   }
-  caption.append(el("span", person + " · " + role));
+  caption.append(el("span", person + " · " + t(role)));
   scene.append(art, caption);
-  scene.append(el("p", world.rooms[room][3], "crew-advice"));
+  scene.append(el("p", t(world.rooms[room][3]), "crew-advice"));
   const content = el("div", undefined, "question-content");
   const tag = el(
     "p",
     isReview
-      ? "Final step · " + name
-      : "Question " + (index + 1) + " of " + path.length + " · " + name,
+      ? t("Final step · {name}", { name: t(name) })
+      : t("Question {current} of {total} · {name}", { current: index + 1, total: path.length, name: t(name) }),
     "kicker",
   );
   const progress = el("progress");
   progress.max = path.length + 1;
   progress.value = isReview ? path.length + 1 : index + 1;
-  progress.setAttribute("aria-label", "Planner progress");
+  progress.setAttribute("aria-label", t("Planner progress"));
   const title = el(
     "h1",
-    isReview ? "Review your plan and download the kit." : path[index].q.title,
+    isReview ? t("Review your plan and download the kit.") : t(path[index].q.title),
   );
   title.id = "stage-title";
   title.tabIndex = -1;
@@ -502,7 +565,7 @@ function render() {
   screen.append(layout);
   placeExplanation();
   updateExplanation();
-  const back = button("Back", () => {
+  const back = button(t("Back"), () => {
     const live = sequence(answers);
     const previous = isReview ? live.at(-1) : live[live.findIndex(step => step.q.key === cursor) - 1];
     if (previous) go(previous.q.key);
@@ -511,53 +574,53 @@ function render() {
   controls.append(back);
   if (isReview) {
     review(content);
-    controls.append(button("Download kit (.zip)", download, "dock-next primary"));
+    controls.append(button(t("Download kit (.zip)"), download, "dock-next primary"));
     return;
   }
   const q = path[index].q,
-    advice = guidance(q, answers);
+    advice = guidance(q, answers, locale);
   const multi = advice.mode === "multiple" ? multiField(q, advice) : null;
   content.append(
-    el("p", advice.tip, "question-tip"),
+    el("p", t(advice.tip), "question-tip"),
     multi ? multi.group : field(q, advice.choices),
   );
   const current = el(
     "p",
-    "Decision: " + decision(q, answers),
+    t("Decision: {status}", { status: t(decision(q, answers)) }),
     "decision-status",
   );
   current.setAttribute("role", "status");
   current.tabIndex = -1;
   controls.append(current);
   if (["editor", "agentPlan"].includes(q.key)) {
-    const route = el("p", editorAdvice(answers), "learning-note");
+    const route = el("p", editorAdvice(answers, locale), "learning-note");
     route.setAttribute("aria-live", "polite");
     content.append(route);
-    for (const event of ["input", "change"]) content.addEventListener(event, () => { route.textContent = editorAdvice(answers); });
+    for (const event of ["input", "change"]) content.addEventListener(event, () => { route.textContent = editorAdvice(answers, locale); });
   }
   content.addEventListener("input", () =>
     queueMicrotask(() => {
-      current.textContent = "Decision: " + decision(q, answers);
+      current.textContent = t("Decision: {status}", { status: t(decision(q, answers)) });
     }),
   );
   content.addEventListener("change", () =>
     queueMicrotask(() => {
-      current.textContent = "Decision: " + decision(q, answers);
+      current.textContent = t("Decision: {status}", { status: t(decision(q, answers)) });
     }),
   );
   const decisions = el("div", undefined, "dock-decisions");
   decisions.append(
-    button("Confirm my choice", () => {
+    button(t("Confirm my choice"), () => {
       if (!Object.hasOwn(answers, q.key)) multi?.commit();
       if (decision(q, answers) === "Undecided") {
-        current.textContent = "Choose an answer first";
+        current.textContent = t("Choose an answer first");
         const firstInput = content.querySelector(".answer-option input");
         firstInput?.focus();
         return;
       }
       (answers.confirmed ??= {})[q.key] = signature(answers, q.key);
       persist();
-      current.textContent = "Decision: Confirmed";
+      current.textContent = t("Decision: {status}", { status: t("Confirmed") });
     }),
   );
   function advance() {
@@ -565,7 +628,7 @@ function render() {
     const position = live.findIndex(step => step.q.key === cursor);
     go(live[position + 1]?.q.key || reviewKey);
   }
-  decisions.append(button("Leave undecided", () => {
+  decisions.append(button(t("Leave undecided"), () => {
     answers[q.key] = "";
     if (answers.notes) delete answers.notes[q.key];
     if (answers.confirmed) delete answers.confirmed[q.key];
@@ -573,7 +636,7 @@ function render() {
   }, "dock-skip"));
   controls.append(
     decisions,
-    button(index === path.length - 1 ? "Review handoff" : "Continue", () => {
+    button(index === path.length - 1 ? t("Review handoff") : t("Continue"), () => {
       if (!Object.hasOwn(answers, q.key)) multi?.commit();
       advance();
     }, "dock-next primary"),
@@ -599,25 +662,26 @@ if (channel)
     }
   };
 async function start() {
-  if (externalKey) {
+  if (externalKey && !languageDraft) {
     try {
       const response = await fetch("/api/review", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key: externalKey }),
+        body: JSON.stringify({ key: externalKey, locale }),
       });
       if (!response.ok) throw new Error();
       answers = cleanAnswers((await response.json()).answers);
       cursor = reviewKey;
       initialValues = structuredClone(answers);
-      original = buildKit(answers);
+      original = buildKit(answers, locale);
     } catch {
       screen.textContent =
-        "This review link has expired. Ask your connected AI to open a fresh plan review.";
+        t("This review link has expired. Ask your connected AI to open a fresh plan review.");
       document.querySelector(".draft-tools").hidden = true;
       return;
     }
   }
   render();
+  ready = true;
 }
 start();

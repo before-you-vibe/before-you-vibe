@@ -1,3 +1,7 @@
+import { practiceCopy } from "./locales/first-check.js";
+import { localPath, normalizeLocale } from "./i18n.js";
+import { kitText, kitMessage } from "./kit-copy.js";
+import { plannerAnswer } from "./planner-copy.js";
 import { presets } from "./presets.js";
 import { isDashboard, changeDashboardMode } from "./dashboard.js";
 
@@ -54,7 +58,12 @@ const practice = {
     "The owner sees On its way only. The other requester cannot open Lamp.",
   ],
 };
-export function firstCheck(lesson, a) {
+export function firstCheck(lesson, a, locale = "en") {
+  const t = (english) => kitText(locale, english);
+  const answer = (key) => plannerAnswer(locale, key, a[key]);
+  const column = ["it", "es", "pt-BR", "fr"].indexOf(normalizeLocale(locale));
+  const localPractice = practiceCopy[lesson?.[0]];
+  const lab = "https://before-you-vibe-production.up.railway.app" + localPath("/learning-lab", locale);
   const preset = Object.values(presets).find(
     (entry) => entry.title === lesson?.[0],
   );
@@ -64,55 +73,56 @@ export function firstCheck(lesson, a) {
       : preset?.answers;
   if (starting && a.workflow && a.workflow !== starting.workflow) {
     return [
-      "Ask your agent for a preview, the fictional input for your customized workflow and a clean starting screen.",
-      a.workflow,
-      a.success ||
-        "Agree on the exact number, text or visible outcome before you begin.",
+      t("Ask your agent for a preview, the fictional input for your customized workflow and a clean starting screen."),
+      answer("workflow"),
+      (a.success && answer("success")) ||
+        t("Agree on the exact number, text or visible outcome before you begin."),
     ];
   }
   if (lesson?.[0] === "Excel invoice dashboard") {
     const sample =
-      "Open fixtures/invoices.xlsx from the ZIP in Excel or LibreOffice. The kit also includes the same rows in fixtures/invoices.csv. Always reset to these three rows before each run.";
+      t("Open fixtures/invoices.xlsx from the ZIP in Excel or LibreOffice. The kit also includes the same rows in fixtures/invoices.csv. Always reset to these three rows before each run.");
     if (a.store === "Yes" && a.access === "Several client workspaces")
       return [
         sample +
-          " Ask for separate Ada and Ben test sessions with invoices assigned by contractor.",
-        "Sign in as Ada and export all dates. Repeat as Ben. Open both exports in your spreadsheet app.",
-        "Ada has INV-101 and INV-103 (EUR 170). Ben has INV-102 (EUR 80). Each file contains only its contractor’s rows.",
+          t(" Ask for separate Ada and Ben test sessions with invoices assigned by contractor."),
+        t("Sign in as Ada and export all dates. Repeat as Ben. Open both exports in your spreadsheet app."),
+        t("Ada has INV-101 and INV-103 (EUR 170). Ben has INV-102 (EUR 80). Each file contains only its contractor’s rows."),
       ];
     if (a.store === "Yes" && a.access === "One shared group")
       return [
         sample +
-          " Ask for two fictional team sessions sharing the same invoices.",
-        "Change INV-102 from 80 to 90 in the first session. Refresh the second session and select March 2026.",
-        "Both sessions show two March invoices totaling EUR 210. The April invoice is unchanged.",
+          t(" Ask for two fictional team sessions sharing the same invoices."),
+        t("Change INV-102 from 80 to 90 in the first session. Refresh the second session and select March 2026."),
+        t("Both sessions show two March invoices totaling EUR 210. The April invoice is unchanged."),
       ];
     return [
       sample,
-      "Import the file. Select March 2026, then April. Select February, which has no invoices.",
-      "March shows 2 invoices and EUR 200. April shows 1 and EUR 50. February shows 0 and EUR 0.",
+      t("Import the file. Select March 2026, then April. Select February, which has no invoices."),
+      t("March shows 2 invoices and EUR 200. April shows 1 and EUR 50. February shows 0 and EUR 0."),
     ];
   }
   return (
-    practice[lesson?.[0]] || [
-      "Ask your agent to open a disposable preview with made-up data for the first user.",
-      a.workflow ||
-        "Agree one action with your agent and write it here before building.",
-      a.success ||
-        "Write the exact words, count or amount you expect before running this check.",
+    (column >= 0 && localPractice
+      ? localPractice.map((line) => line[column].replace("{lab}", () => lab))
+      : practice[lesson?.[0]]) || [
+      t("Ask your agent to open a disposable preview with made-up data for the first user."),
+      (a.workflow && answer("workflow")) ||
+        t("Agree one action with your agent and write it here before building."),
+      (a.success && answer("success")) ||
+        t("Write the exact words, count or amount you expect before running this check."),
     ]
   );
 }
-export function checkMarkdown([setup, action, expected], id) {
+export function checkMarkdown([setup, action, expected], id, locale = "en") {
+  const t = (english) => kitText(locale, english);
   return (
-    "# Your first check\n\nAfter the first working build, ask your agent to open a disposable preview, prepare the following fictional data and label each test window with its user. Keep your real records out of the rehearsal.\n\n1. Set up: " +
-    setup +
-    "\n2. In the preview: " +
-    action +
-    "\n3. Compare what you see: " +
-    expected +
-    "\n4. Open VERIFICATION.md at " +
-    id +
-    ". Write down what appeared and mark Passed or Failed. If you cannot start, mark Blocked and name the missing screen or fixture. Give the observation to your agent and repeat with fresh data after the fix.\n\nThis checks one workflow. Review the remaining implementation and release checks with your agent.\n"
+    "# " + t("Your first check") + "\n\n" +
+    t("After the first working build, ask your agent to open a disposable preview, prepare the following fictional data and label each test window with its user. Keep your real records out of the rehearsal.") +
+    "\n\n1. " + t("Set up") + ": " + setup +
+    "\n2. " + t("In the preview") + ": " + action +
+    "\n3. " + t("Compare what you see") + ": " + expected +
+    "\n4. " + kitMessage(locale, "Open VERIFICATION.md at {id}. Write down what appeared and mark Passed or Failed. If you cannot start, mark Blocked and name the missing screen or fixture. Give the observation to your agent and repeat with fresh data after the fix.", { id }) +
+    "\n\n" + t("This checks one workflow. Review the remaining implementation and release checks with your agent.") + "\n"
   );
 }

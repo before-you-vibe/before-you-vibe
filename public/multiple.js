@@ -29,7 +29,7 @@ export const multiple = {
     "Rehearse a restore in staging",
   ],
   markets: ["European Union", "United Kingdom", "United States"],
-  languages: ["English", "Italian", "Spanish", "French"],
+  languages: ["English", "Italian", "Spanish", "French", "Brazilian Portuguese"],
   device: [
     "Complete the workflow by keyboard",
     "Complete the workflow on a phone",

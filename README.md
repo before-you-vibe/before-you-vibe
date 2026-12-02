@@ -37,3 +37,9 @@ Built by Roberto Buonanno. [Speaking, consulting and software development at Kia
 The remote Streamable HTTP endpoint is `/mcp`. Clients can list kits, plan the next question, read kit files, request a browser draft with explicit owner approval, and generate a browser review link. All planning uses the same catalog as the website. A user's AI provides the conversational reasoning in its own client.
 
 Draft transfers are optional, limited to visible answers and kept in bounded process memory for up to ten minutes. A browser approval link and the private retrieval receipt are separate random capabilities. Reading a shared draft consumes its receipt. A review link opens an isolated proposal. Opting in to device storage can replace a prior saved draft after confirmation. Run one service instance for temporary handoffs; a restart clears them. Set `BYV_PUBLIC_ORIGIN` to the exact origin of a separate deployment or local test server. Setup and account requirements are described on the connection page.
+
+## Localizing content
+
+English keeps its existing URLs. Italian, international Spanish, Brazilian Portuguese and French use `/it/`, `/es/`, `/pt-br/` and `/fr/`. The language menu keeps the current page and planner answers. Localized connection pages provide an MCP endpoint with `?lang=it`, `?lang=es`, `?lang=pt-BR` or `?lang=fr`. Tool calls can pass a different `locale` explicitly.
+
+When changing visitor-facing copy, update the translations with the English source. Page and article translations are in `src/locales/`, planner and kit translations are in `public/locales/`, and Learning Lab translations are in `src/learning-lab/lab-copy.mjs`. Preserve answer values, question keys, file names and verification IDs because saved plans, the offline kits and MCP use them as identifiers. Review the edited path in every language, including relevant ZIP files, then run the release checks.

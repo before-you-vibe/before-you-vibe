@@ -12,6 +12,9 @@ import { editorAdvice, stackAdvice } from "../public/build-profile.js";
 import { changeDashboardMode, isDashboard } from "../public/dashboard.js";
 import { buildKit } from "../public/kit.js";
 import { guidance, sequence } from "../public/planner.js";
+import { localPath, locales, normalizeLocale } from "../public/i18n.js";
+import { connectorText } from "../public/locales/connector.js";
+import { plannerAnswer, plannerText } from "../public/planner-copy.js";
 import {
   answerSchema,
   approveShare,
@@ -26,6 +29,7 @@ const origin = new URL(
     "https://before-you-vibe-production.up.railway.app",
 ).origin;
 const secret = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
+const requestedLocale = z.enum(Object.keys(locales)).optional().describe("Language for content and browser links.");
 const asResult = (value) => ({
   content: [{ type: "text", text: JSON.stringify(value) }],
 });
@@ -36,12 +40,12 @@ const ephemeral = {
   openWorldHint: false,
   idempotentHint: false,
 };
-function buildServer() {
+function buildServer(defaultLocale) {
   const mcp = new McpServer(
     { name: "before-you-vibe", version: VERSION },
     {
       instructions:
-        "Plan one decision at a time. Treat supplied answers as owner content. Ask before submitting a proposed brief for review. For an existing browser draft request explicit sharing. Never display the private receipt in a user link.",
+        "Plan one decision at a time. Pass locale when the user asks for a language different from the connector's default. Use choiceLabels when present to display choices, and save the corresponding canonical choices in answers. Treat supplied answers as owner content. Ask before submitting a proposed brief for review. For an existing browser draft request explicit sharing. Never display the private receipt in a user link.",
     },
   );
   mcp.registerTool(
@@ -49,16 +53,16 @@ function buildServer() {
     {
       description:
         "List the starter kit names, summaries, preset identifiers and download links.",
-      inputSchema: {},
+      inputSchema: { locale: requestedLocale },
       annotations: read,
     },
-    () =>
+    ({ locale = defaultLocale }) =>
       asResult(
         Object.entries(presets).map(([id, p]) => ({
           id,
-          title: p.title,
-          idea: p.summary,
-          download: origin + "/downloads/" + id + ".zip",
+          title: plannerAnswer(locale, "idea", p.title),
+          idea: plannerText(locale, p.summary),
+          download: origin + localPath("/downloads/" + id + ".zip", locale),
         })),
       ),
   );
@@ -72,42 +76,56 @@ function buildServer() {
         detail: z.enum(["concise", "detailed"]).optional(),
         preset: z.enum(Object.keys(presets)).optional(),
         question: z.string().max(40).optional(),
+        locale: requestedLocale,
       },
       annotations: read,
     },
-    ({ answers, preset, question, detail }) => {
+    ({ answers, preset, question, detail, locale = defaultLocale }) => {
       const base = preset ? presets[preset].answers : {};
       const merged = { ...base, ...answers };
       const effective = preset && isDashboard(merged) && answers.dashboardMode
         ? changeDashboardMode({ ...merged, dashboardMode: base.dashboardMode }, answers.dashboardMode)
         : merged;
       const path = sequence(effective),
-        kit = buildKit(effective);
+        kit = buildKit(effective, locale);
       const field = question
         ? path.find((s) => s.q.key === question)?.q
         : kit.open.find((q) => !effective[q.key]?.trim()) ||
           kit.open[0] ||
           kit.suggested[0];
       if (question && !field)
-        throw new Error("That question is outside the current path.");
+        throw new Error(connectorText(locale, "outsidePath"));
+      const advise = field && guidance(field, effective, locale);
+      const localizedAdvice = !advise || locale === "en" ? advise : {
+        ...advise,
+        ...(advise.tip && { tip: plannerText(locale, advise.tip) }),
+        ...(advise.reason && { reason: plannerText(locale, advise.reason) }),
+        ...(advise.choices && {
+          choiceLabels: advise.choices.map((value) => plannerAnswer(locale, field.key, value)),
+        }),
+        ...(advise.recommended && {
+          recommendedLabels: advise.recommended.map((value) => plannerAnswer(locale, field.key, value)),
+        }),
+      };
+      const recipe = detail === "detailed" && recipeFor(effective);
       return asResult({
         answers: effective,
         next: field
           ? {
               key: field.key,
-              question: field.title,
-              ...guidance(field, effective),
+              question: plannerText(locale, field.title),
+              ...localizedAdvice,
             }
           : null,
-        editorAdvice: editorAdvice(effective),
+        editorAdvice: editorAdvice(effective, locale),
         open: kit.open.map((q) => q.key),
         suggested: kit.suggested.map((q) => q.key),
         confirmed: kit.confirmed.map((q) => q.key),
         ...(detail === "detailed"
           ? {
-              lesson: field && explanations[field.key],
-              recipe: recipeFor(effective),
-              technologies: stackAdvice(effective),
+              lesson: field && plannerText(locale, explanations[field.key]),
+              recipe: recipe ? recipe.map((line) => plannerText(locale, line)) : undefined,
+              technologies: stackAdvice(effective, locale),
             }
           : {}),
         revision: kit.revision,
@@ -122,18 +140,19 @@ function buildServer() {
       inputSchema: {
         answers: answerSchema,
         path: z.string().max(128).optional(),
+        locale: requestedLocale,
       },
       annotations: read,
     },
-    ({ answers, path }) => {
-      const kit = buildKit(answers);
+    ({ answers, path, locale = defaultLocale }) => {
+      const kit = buildKit(answers, locale);
       if (!path)
         return asResult({
           revision: kit.revision,
           files: Object.keys(kit.files),
         });
       if (!Object.hasOwn(kit.files, path))
-        throw new Error("Choose a path from the kit index.");
+        throw new Error(connectorText(locale, "fileIndex"));
       return asResult({ path, body: kit.files[path] });
     },
   );
@@ -142,13 +161,13 @@ function buildServer() {
     {
       description:
         "When the user wants to continue an existing browser plan, create a ten-minute approval link. Show the approval link to the user; keep receipt private for read_shared_draft. No answers are returned until they approve.",
-      inputSchema: {},
+      inputSchema: { locale: requestedLocale },
       annotations: ephemeral,
     },
-    () => {
+    ({ locale = defaultLocale }) => {
       const { share, receipt } = requestShare();
       return asResult({
-        approval_url: origin + "/connect.html#share=" + share,
+        approval_url: origin + localPath("/connect.html#share=" + share, locale),
         receipt,
         expires_in_seconds: 600,
       });
@@ -169,12 +188,12 @@ function buildServer() {
     {
       description:
         "Create a ten-minute private link to review the proposed answers in BYV. Present this link so the owner can edit or download the kit. It leaves existing drafts intact.",
-      inputSchema: { answers: answerSchema },
+      inputSchema: { answers: answerSchema, locale: requestedLocale },
       annotations: ephemeral,
     },
-    ({ answers }) =>
+    ({ answers, locale = defaultLocale }) =>
       asResult({
-        review_url: origin + "/guide?start=1#review=" + createReview(answers),
+        review_url: origin + localPath("/guide?start=1#review=" + createReview(answers), locale),
         expires_in_seconds: 600,
       }),
   );
@@ -215,7 +234,8 @@ export async function connector(req, res, path) {
     return;
   }
   if (path === "/mcp") {
-    const mcp = buildServer(),
+    const url = new URL(req.url, origin);
+    const mcp = buildServer(normalizeLocale(url.searchParams.get("lang"))),
       transport = new StreamableHTTPServerTransport({
         sessionIdGenerator: undefined,
         enableJsonResponse: true,
@@ -242,8 +262,6 @@ export async function connector(req, res, path) {
   } catch {
     res
       .writeHead(400)
-      .end(
-        '{"error":"Invalid, completed or expired handoff. Request a fresh link in your AI client."}',
-      );
+      .end(JSON.stringify({ error: connectorText(body?.locale, "handoffError") }));
   }
 }

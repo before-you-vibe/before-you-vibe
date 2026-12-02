@@ -1,4 +1,9 @@
 import { readFile } from "node:fs/promises";
+import { editorial, editorialMarkup } from "./locales/editorial.js";
+import { normalizeLocale } from "../public/i18n.js";
+import { plannerText } from "../public/planner-copy.js";
+
+const plannerLabels = ["Just me and a workbook", "My team shares corrections", "Keep an existing stack"];
 
 // Put the newest entry first when two articles share a publication date.
 const posts = [
@@ -23,14 +28,29 @@ const posts = [
 ].sort((a, b) => b.date.localeCompare(a.date));
 
 const pages = new Map();
-const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
+const contents = new Map();
+for (const post of posts) {
+  contents.set(post.slug, await readFile(new URL("./blog/" + post.slug + ".html", import.meta.url), "utf8"));
+}
+export const blogPaths = ["/blog", ...posts.map((post) => "/blog/" + post.slug)];
 
-function byline(post) {
+function localPost(post, locale) {
+  const translate = (message) => editorial(locale, message);
+  return {
+    ...post,
+    title: translate(post.title),
+    description: translate(post.description),
+    imageAlt: translate(post.imageAlt),
+  };
+}
+
+function byline(post, locale) {
+  const dateFormat = new Intl.DateTimeFormat(locale === "en" ? "en-US" : locale, { dateStyle: "long", timeZone: "UTC" });
   return `<p class="byline"><time datetime="${post.date}">${dateFormat.format(new Date(post.date))}</time> · ${post.author}</p>`;
 }
 
-function layout(title, description, body) {
-  return `<!doctype html>
+function layout(title, description, body, locale) {
+  return editorialMarkup(locale, `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -44,39 +64,50 @@ function layout(title, description, body) {
     <nav aria-label="Main"><a href="/blog">Blog</a><a href="/accounts">Free developer tools</a></nav></header>
   <main id="main">${body}</main>
   <footer><a href="/">Choose your world</a> · <a href="/blog">BYV Blog</a> · <a href="https://github.com/before-you-vibe/before-you-vibe">Source on GitHub</a></footer>
-</body></html>`;
+</body></html>`);
 }
 
-const cards = [];
-for (const post of posts) {
-  const url = "/blog/" + post.slug;
-  const content = await readFile(new URL("./blog/" + post.slug + ".html", import.meta.url), "utf8");
-  cards.push(`<article class="story-card"><img src="${post.image}" alt="" width="1200" height="800">
-    <div>${byline(post)}<h2><a href="${url}">${post.title}</a></h2><p>${post.description}</p></div></article>`);
-  pages.set(url, layout(post.title, post.description, `<article class="story">
-    <header class="story-head"><a class="section-link" href="/blog">BYV Blog</a>
-    <h1>${post.title}</h1><p class="deck">${post.description}</p>${byline(post)}</header>
-    <img class="story-cover" src="${post.image}" alt="${post.imageAlt}" width="1440" height="810">
-    ${content}</article>`));
+function makePages(locale) {
+  const cards = [];
+  const result = new Map();
+  for (const original of posts) {
+    const post = localPost(original, locale);
+    const url = "/blog/" + post.slug;
+    let content = contents.get(post.slug);
+    for (const label of plannerLabels) {
+      content = content.replace(`<strong>${label}</strong>`, `<strong>${plannerText(locale, label)}</strong>`);
+    }
+    cards.push(`<article class="story-card"><img src="${post.image}" alt="" width="1200" height="800">
+      <div>${byline(post, locale)}<h2><a href="${url}">${post.title}</a></h2><p>${post.description}</p></div></article>`);
+    const page = layout(post.title, post.description, `<article class="story">
+      <header class="story-head"><a class="section-link" href="/blog">BYV Blog</a>
+      <h1>${post.title}</h1><p class="deck">${post.description}</p>${byline(post, locale)}</header>
+      <img class="story-cover" src="${post.image}" alt="${post.imageAlt}" width="1440" height="810">
+      ${content}</article>`, locale);
+    result.set(url, page);
+  }
+  const description = editorial(locale, "Practical field notes on choosing tools, building a first app and checking what your coding agent delivers.");
+  result.set("/blog", layout(editorial(locale, "BYV Blog"), description, `<header class="index-head"><h1>BYV Blog</h1>
+    <p class="deck">${description}</p></header>${cards.join("\n")}`, locale));
+  return result;
 }
-const description = "Practical field notes on choosing tools, building a first app and checking what your coding agent delivers.";
-pages.set("/blog", layout("BYV Blog", description, `<header class="index-head"><h1>BYV Blog</h1>
-  <p class="deck">${description}</p></header>${cards.join("\n")}`));
 
-export function blogPage(path) {
-  return pages.get(path.replace(/\/$/, ""));
+export function blogPage(path, locale = "en") {
+  locale = normalizeLocale(locale);
+  if (!pages.has(locale)) pages.set(locale, makePages(locale));
+  return pages.get(locale).get(path.replace(/\/$/, ""));
 }
 
-export function editorialBoard() {
-  const post = posts[0];
-  if (!post) return "";
-  return `<section class="editorial-board" aria-labelledby="editorial-heading">
+export function editorialBoard(locale = "en") {
+  if (!posts[0]) return "";
+  const post = localPost(posts[0], locale);
+  return editorialMarkup(locale, `<section class="editorial-board" aria-labelledby="editorial-heading">
     <div class="board-heading"><h2 id="editorial-heading">From the BYV blog</h2><a href="/blog">View all articles <span aria-hidden="true">↗</span></a></div>
     <article><a class="board-story" href="/blog/${post.slug}" aria-labelledby="board-title">
       <div class="board-cover"><img src="${post.image}" alt="" loading="lazy" width="512" height="420"></div>
-      <div class="board-copy">${byline(post)}<h3 id="board-title">${post.title}</h3><p class="board-deck">${post.description}</p>
+      <div class="board-copy">${byline(post, locale)}<h3 id="board-title">${post.title}</h3><p class="board-deck">${post.description}</p>
         <span class="board-read">Read article <span aria-hidden="true">→</span></span>
       </div>
     </a></article>
-  </section>`;
+  </section>`);
 }

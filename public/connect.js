@@ -1,8 +1,19 @@
 import { cleanAnswers, visibleAnswers } from "./planner.js";
 import { questions } from "./catalog.js";
+import { connectorText } from "./locales/connector.js";
+import { documentLocale } from "./i18n.js";
+import { plannerText, plannerAnswer } from "./planner-copy.js";
+
+const locale = documentLocale();
+const t = (key) => connectorText(locale, key);
 const share = new URLSearchParams(location.hash.slice(1)).get("share");
 if (share) {
-  history.replaceState(null, "", location.pathname);
+  for (const link of document.querySelectorAll("[data-locale-switch]")) {
+    const target = new URL(link.href);
+    target.hash = location.hash;
+    link.href = target.href;
+  }
+  history.replaceState(null, "", location.pathname + location.search);
   document.querySelector("#setup").hidden = true;
   document.querySelector("#share-panel").hidden = false;
   const board = document.querySelector("#preview-draft"),
@@ -13,8 +24,8 @@ if (share) {
     approve = document.createElement("button");
   select.id = "draft-choice";
   label.htmlFor = select.id;
-  label.textContent = "Choose the draft to share";
-  approve.textContent = "Share these answers with my AI";
+  label.textContent = t("chooseDraft");
+  approve.textContent = t("approve");
   approve.className = "primary";
   approve.disabled = true;
   const choices = [],
@@ -28,7 +39,7 @@ if (share) {
     const option = document.createElement("option");
     option.value = String(choices.length);
     option.textContent =
-      source + " · " + (answers.idea || "Untitled draft").slice(0, 70);
+      source + " · " + (answers.idea || t("untitled")).slice(0, 70);
     choices.push({ answers, cursor });
     select.append(option);
     display();
@@ -39,15 +50,15 @@ if (share) {
     const { answers, cursor } = snapshot;
     const focused = questions.flat().find((q) => q.key === cursor);
     preview.textContent =
-      (focused ? "Current question: " + focused.title + "\n\n" : "") +
+      (focused ? t("currentQuestion") + ": " + plannerText(locale, focused.title) + "\n\n" : "") +
       questions
         .flat()
         .filter((q) => answers[q.key] || answers.notes?.[q.key])
         .map(
           (q) =>
-            q.title +
+            plannerText(locale, q.title) +
             "\n" +
-            [answers[q.key], answers.notes?.[q.key]].filter(Boolean).join("\n"),
+            [plannerAnswer(locale, q.key, answers[q.key]), answers.notes?.[q.key]].filter(Boolean).join("\n"),
         )
         .join("\n\n");
     approve.disabled = false;
@@ -56,10 +67,10 @@ if (share) {
   select.onchange = display;
   board.append(label, select, preview, approve);
   status.textContent =
-    "Looking for an open guide or a saved draft in this browser…";
+    t("checking");
   try {
     const saved = JSON.parse(localStorage.getItem("byv.field-guide.v1"));
-    add("Saved draft", saved?.answers, saved?.cursor);
+    add(t("savedDraft"), saved?.answers, saved?.cursor);
   } catch {}
   const channel =
     typeof BroadcastChannel === "function"
@@ -69,14 +80,14 @@ if (share) {
   if (channel) {
     channel.onmessage = (e) => {
       if (e.data?.type === "snapshot" && e.data.nonce === nonce)
-        add("Open guide", e.data.answers, e.data.cursor);
+        add(t("openGuide"), e.data.answers, e.data.cursor);
     };
     channel.postMessage({ type: "request", nonce });
   }
   setTimeout(() => {
     if (!choices.length)
       status.textContent =
-        "No answers found. Open your guide in this browser and request a new link from your AI.";
+        t("noAnswers");
   }, 1200);
   approve.onclick = async () => {
     approve.disabled = true;
@@ -86,15 +97,15 @@ if (share) {
       const r = await fetch("/api/share", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key: share, ...choices[Number(select.value)] }),
+        body: JSON.stringify({ key: share, locale, ...choices[Number(select.value)] }),
       });
       if (!r.ok) throw new Error();
       board.hidden = true;
       status.textContent =
-        "Shared. Return to the same AI conversation and tell it to continue.";
+        t("shared");
     } catch {
       status.textContent =
-        "Could not share this draft. Request a fresh link from your AI.";
+        t("shareError");
     }
   };
 }
