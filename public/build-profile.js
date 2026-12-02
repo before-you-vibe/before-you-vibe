@@ -5,7 +5,7 @@ export const agentChoices = [
   "No subscription yet",
   "Claude",
   "ChatGPT",
-  "Cursor / Grok Build",
+  "Grok Build (formerly Cursor)",
   "Google",
   "Another tool I already use",
 ];
@@ -19,12 +19,13 @@ export function editorAdvice(a, locale = "en") {
   const apps = {
     Claude: "claude",
     ChatGPT: "chatgpt",
+    "Grok Build (formerly Cursor)": "cursor",
     "Cursor / Grok Build": "cursor",
     Google: "google",
   };
   const account = Object.hasOwn(apps, a.agentPlan) && t(apps[a.agentPlan]);
   const reuse = account
-    ? t("existingAccount", { plan: a.agentPlan })
+    ? t("existingAccount", { plan: apps[a.agentPlan] === "cursor" ? t("grokBuild") : a.agentPlan })
     : t(a.agentPlan === "Another tool I already use" ? "existingTool" : "freeTool");
   const surface =
     a.editor === editorChoices[1] ? t("editor")

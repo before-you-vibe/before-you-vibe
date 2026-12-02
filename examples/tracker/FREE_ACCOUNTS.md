@@ -265,11 +265,11 @@ The Free plan includes limited use of the editor's Agent, Chat and Tab completio
 - **Pros** — You can review proposed edits beside the project's source files in the same desktop editor.
 - **Cons** — Free agent usage is limited. The available models and features depend on the plan.
 
-1. Download the desktop app from Cursor's download page. Open it, create or sign in to your account and select Free if offered during signup.
+1. Download the desktop app from the Grok Build (formerly Cursor) download page. Open it, create or sign in to your account and select Free if offered during signup.
 2. Open your extracted BYV kit folder. Ask the agent to read START_HERE.md and explain the first step.
 3. Review any proposed changes before applying them. Check your plan's included usage in the billing dashboard.
 
-Existing Cursor Hobby accounts use their legacy plan. The BYV connection guide has the optional remote connector setup.
+Existing Grok Build (formerly Cursor) Hobby accounts use their legacy plan. The BYV connection guide has the optional remote connector setup.
 
 [Download desktop app](https://cursor.com/download) · [Install and sign in](https://docs.grok.com/build/agents-window/help/getting-started/install) · [Free and legacy plans](https://docs.grok.com/build/agents-window/help/account-and-billing/pricing)
 

@@ -376,7 +376,8 @@ function field(q, choices) {
   const group = el("fieldset", undefined, "answer-group");
   const category = Boolean(q.options);
   group.append(el("legend", t(category ? "Choose the closest option and add any details below" : "Choose an answer or write your own")));
-  const initialAnswer = answers[q.key];
+  const initialAnswer = q.key === "agentPlan" && answers[q.key] === "Cursor / Grok Build"
+    ? "Grok Build (formerly Cursor)" : answers[q.key];
   const preset =
     q.key === "idea" &&
     Object.values(presets).find(

@@ -22,8 +22,8 @@
   "Connect your own AI to BYV.": "Conecta tu propia IA a BYV.",
   "Connect once in a client that supports remote MCP. Your model can interview you, read the relevant skills, and return a link to review and download your kit.": "Configura una vez la conexión en un cliente compatible con MCP remoto. Tu modelo podrá hacerte preguntas, leer las habilidades pertinentes y devolverte un enlace para revisar y descargar el kit.",
   "Choose your client": "Elige tu cliente",
-  "Add BYV to Cursor": "Añadir BYV a Cursor",
-  "Cursor opens its native installation screen so you can review the server and confirm.": "Cursor abre su pantalla de instalación para que puedas comprobar el servidor y confirmar.",
+  "Add BYV to Grok Build (formerly Cursor)": "Añadir BYV a Grok Build (antes Cursor)",
+  "Grok Build (formerly Cursor) opens its native installation screen so you can review the server and confirm.": "Grok Build (antes Cursor) abre su pantalla de instalación para que puedas comprobar el servidor y confirmar.",
   "In a workspace that enables custom MCP servers, create a custom connection named Before You Vibe using the endpoint below. Choose no authentication. If connection creation is restricted, a workspace administrator can enable it.": "En un espacio de trabajo que admita servidores MCP personalizados, crea una conexión llamada Before You Vibe con el endpoint indicado abajo. Elige la opción sin autenticación. Si está restringida la creación de conexiones, una persona administradora del espacio puede habilitarla.",
   "OpenAI’s connection instructions": "Instrucciones de conexión de OpenAI",
   "In the connectors settings, add a custom connector with the endpoint below. Give it the name Before You Vibe and enable its tools in your conversation.": "En los ajustes de conectores, añade un conector personalizado con el endpoint indicado abajo. Llámalo Before You Vibe y activa sus herramientas en tu conversación.",
@@ -216,8 +216,7 @@
   "Personal free accounts get a basic weekly agent allowance and unlimited Tab completions. Larger tasks use the allowance faster. Check the quota in your account before starting a long change. If an older tutorial tells you to use a consumer Google login in Gemini CLI or Gemini Code Assist, that sign-in path retired on June 18, 2026.": "Las cuentas personales gratuitas tienen un cupo semanal básico para el agente y autocompletado ilimitado con Tab. Las tareas grandes consumen antes el cupo. Comprueba cuánto te queda antes de iniciar un cambio largo. Si un tutorial antiguo indica usar una cuenta personal de Google en Gemini CLI o Gemini Code Assist, ese método de inicio de sesión dejó de funcionar el 18 de junio de 2026.",
   "Antigravity plans": "Planes de Antigravity",
   "Google’s migration notice": "Aviso de migración de Google",
-  "Grok Build, formerly Cursor": "Grok Build, antes Cursor",
-  "If you discovered this editor through Composer, look for Grok Build when following an older Cursor tutorial. Free includes limited agent and chat requests. You can use it to review a change beside the source file. Third-party models and legacy Cursor subscriptions have separate terms. The public free plan gives no fixed daily request count.": "Si conociste el editor a través de Composer, busca Grok Build cuando sigas un tutorial antiguo de Cursor. El plan gratuito limita las solicitudes de agente y chat. Puedes revisar un cambio junto al archivo fuente. Los modelos de terceros y las suscripciones antiguas de Cursor tienen condiciones propias. El plan gratuito público no indica un número fijo de solicitudes al día.",
+  "Grok Build (formerly Cursor)": "Grok Build (antes Cursor)",
   "Current plans": "Planes actuales",
   "Editor and legacy plans": "Editor y planes anteriores",
   "A coding subscription pays for": "Una suscripción de programación cubre",
@@ -355,7 +354,6 @@
   "Switch to Shelter": "Cambiar a Shelter",
   "Switch to Bakery": "Cambiar a Bakery",
   "Which AI app do you use?": "¿Qué aplicación de IA usas?",
-  "Cursor": "Cursor",
   "Test the connection": "Probar la conexión",
   "Ask your assistant to find the Excel invoice dashboard in the BYV catalog. Look for the recipe and its March check with two invoices totaling EUR 200.": "Pide a tu asistente el panel de facturas Excel del catálogo BYV. Busca la receta y la prueba de marzo con dos facturas por un total de 200 €.",
   "Already started on the website? Leave your guide open and ask your connected AI to request your BYV draft. Open its approval link in the same browser, select the draft and review the answers. Temporary handoffs expire after ten minutes.": "¿Ya empezaste en el sitio? Deja abierta la guía y pide a tu IA conectada que solicite el borrador. Abre el enlace en el mismo navegador, elige el borrador y revisa las respuestas. La transferencia caduca en diez minutos.",
@@ -366,5 +364,6 @@
   "Try this in the preview": "Prueba en la vista previa",
   "Volunteer on GitHub": "Participa como voluntario en GitHub",
   "In the private AI pilot, single-question help shares the catalog question and your message. A personalized interview also shares the current selection, active answers and notes, recent conversation and approved decisions with the chosen provider. Preview the context before sending. An approved MCP draft transfer includes its interview history.": "En el piloto privado de IA, la ayuda individual comparte la pregunta y tu mensaje. La entrevista personalizada también comparte con el proveedor elegido la selección actual, las respuestas y notas activas, la conversación reciente y las decisiones aprobadas. Revisa el contexto antes de enviarlo. Una transferencia MCP aprobada incluye el historial.",
-  "Ask your assistant to start a personalized BYV interview. Describe your idea in your own words. Review each proposed decision, skill and project-specific instruction before confirming it. When ready, ask to open your kit in BYV.": "Pide a tu asistente una entrevista personalizada de BYV. Describe tu idea con tus palabras. Revisa cada decisión, habilidad e instrucción específica antes de confirmarla. Cuando quieras, pide abrir el kit en BYV."
+  "Ask your assistant to start a personalized BYV interview. Describe your idea in your own words. Review each proposed decision, skill and project-specific instruction before confirming it. When ready, ask to open your kit in BYV.": "Pide a tu asistente una entrevista personalizada de BYV. Describe tu idea con tus palabras. Revisa cada decisión, habilidad e instrucción específica antes de confirmarla. Cuando quieras, pide abrir el kit en BYV.",
+  "If you used Composer in the desktop editor, you can keep using it in Grok Build. Free includes limited agent and chat requests. You can use it to review a change beside the source file. Third-party models and legacy Grok Build (formerly Cursor) subscriptions have separate terms. The public free plan gives no fixed daily request count.": "Si usabas Composer en el editor de escritorio, puedes seguir usándolo en Grok Build. El plan gratuito limita las solicitudes de agente y chat. Puedes revisar un cambio junto al archivo fuente. Los modelos de terceros y las suscripciones antiguas de Grok Build (antes Cursor) tienen condiciones propias. El plan gratuito público no indica un número fijo de solicitudes al día."
 }

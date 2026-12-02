@@ -28,7 +28,7 @@ The PostgreSQL rehearsal ran on PostgreSQL 17.11 in a private temporary cluster.
 
 ## Sequential planner and remote MCP · application 0.3.0
 
-The automated suite passed nine tests, including discovery and tool calls with the official MCP SDK client. A separate Chrome rehearsal started a booking brief, shared the current question and visible answers from an open tab after approval, opened an agent proposal in a separate review, and downloaded the kit. The same rehearsal completed a preset interview and checked the landing and interview at 375 CSS pixels. Account-specific setup in ChatGPT, Claude and Cursor requires separate client verification.
+The automated suite passed nine tests, including discovery and tool calls with the official MCP SDK client. A separate Chrome rehearsal started a booking brief, shared the current question and visible answers from an open tab after approval, opened an agent proposal in a separate review, and downloaded the kit. The same rehearsal completed a preset interview and checked the landing and interview at 375 CSS pixels. Account-specific setup in ChatGPT, Claude and Grok Build (formerly Cursor) requires separate client verification.
 
 [Guided question on desktop](media/guided-planner.png)
 

@@ -211,11 +211,11 @@ export const accounts = [
     pro: "You can review proposed edits beside the project's source files in the same desktop editor.",
     con: "Free agent usage is limited. The available models and features depend on the plan.",
     steps: [
-      "Download the desktop app from Cursor's download page. Open it, create or sign in to your account and select Free if offered during signup.",
+      "Download the desktop app from the Grok Build (formerly Cursor) download page. Open it, create or sign in to your account and select Free if offered during signup.",
       "Open your extracted BYV kit folder. Ask the agent to read START_HERE.md and explain the first step.",
       "Review any proposed changes before applying them. Check your plan's included usage in the billing dashboard.",
     ],
-    limit: "Existing Cursor Hobby accounts use their legacy plan. The BYV connection guide has the optional remote connector setup.",
+    limit: "Existing Grok Build (formerly Cursor) Hobby accounts use their legacy plan. The BYV connection guide has the optional remote connector setup.",
     links: [
       ["Download desktop app", "https://cursor.com/download"],
       ["Install and sign in", "https://docs.grok.com/build/agents-window/help/getting-started/install"],

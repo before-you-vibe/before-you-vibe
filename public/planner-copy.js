@@ -1,3 +1,4 @@
+import { profileText } from "./locales/build-profile.js";
 import { normalizeLocale } from "./i18n.js";
 import questions from "./locales/planner-questions.js";
 import ui from "./locales/planner-ui.js";
@@ -17,6 +18,7 @@ const catalog = new Map(
 
 export function plannerText(locale, english, values) {
   if (!english) return english;
+  if (english === "Cursor / Grok Build" || english === "Grok Build (formerly Cursor)") return profileText(locale, "grokBuild");
   const text = catalog.get(english)?.[column[normalizeLocale(locale)]] ?? english;
   return values
     ? text.replace(/\{(\w+)\}/g, (match, key) =>
