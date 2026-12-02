@@ -10,7 +10,7 @@ import { codingIntro } from "../public/coding-plans.js";
 import { accountArtAlt } from "../public/account-art.js";
 import { worlds } from "../public/worlds.js";
 
-import { blogPage } from "./blog.js";
+import { blogPage, editorialBoard } from "./blog.js";
 
 const templates = {};
 for (const name of ["worlds", "portal", "guide", "connect", "accounts", "partners"]) {
@@ -25,6 +25,24 @@ const escape = (value) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+
+function exploreNav(world) {
+  const links = [
+    ["Blog", "/blog"],
+    ...(world ? [["App kits", "#presets"], ["Choose a world", "/"]] : []),
+    ["Free account guide", world ? "/accounts?world=" + world : "/accounts"],
+    ["Connect your AI", world ? "/" + world + "/connect" : "/connect.html"],
+    ["Contribute", world ? "/#community" : "#community"],
+    ["Partners", "/partners"],
+    ...(world ? [["GitHub", "https://github.com/before-you-vibe/before-you-vibe"]] : []),
+  ];
+  return `<nav class="explore-nav" aria-label="Main">
+    <details class="explore-menu">
+      <summary><span class="explore-compass" aria-hidden="true"></span>Explore BYV<span class="explore-caret" aria-hidden="true"></span></summary>
+      <div class="explore-links">${links.map(([name, href]) => `<a href="${href}">${name}</a>`).join("")}</div>
+    </details>
+  </nav>`;
+}
 
 function appCards(base) {
   return Object.entries(presets)
@@ -88,7 +106,10 @@ export function renderPage(page, id) {
   if (page === "partners") return templates.partners;
   if (page === "accounts") return renderAccounts(id ?? "bakery");
   if (page === "worlds")
-    return templates.worlds.replace("{{worldCards}}", worldCards);
+    return templates.worlds
+      .replace("{{exploreNav}}", exploreNav())
+      .replace("{{worldCards}}", worldCards)
+      .replace("{{editorialBoard}}", editorialBoard());
   const world = worlds[id];
   const base = "/" + id;
   const fields = {
@@ -101,6 +122,7 @@ export function renderPage(page, id) {
     base,
     world: id,
     cards: appCards(base),
+    ...(page === "portal" ? { exploreNav: exploreNav(id), editorialBoard: editorialBoard(id) } : {}),
     style: world.stylesheet
       ? `<link rel="stylesheet" href="/${escape(world.stylesheet)}" />`
       : "",

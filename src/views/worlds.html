@@ -8,12 +8,14 @@
   <title>Before You Vibe · Plan your app with AI</title>
   <link rel="icon" href="/assets/byv.svg" />
   <link rel="stylesheet" href="/worlds.css" />
+  <link rel="stylesheet" href="/editorial.css" />
+  <script type="module" src="/explore.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="mast">
     <a class="wordmark" href="/"><img src="/assets/byv-badge.webp" alt="" width="78" height="36" />Before You Vibe</a>
-    <nav aria-label="Main"><a href="/blog">Blog</a><a href="#community">Contribute</a><a href="/partners">Partners</a><a href="/connect.html">Connect your AI</a><a href="/accounts">Free account guide</a></nav>
+    {{exploreNav}}
   </header>
   <main id="main">
     <section class="introduction">
@@ -28,6 +30,7 @@
       <label><input type="radio" name="depth" value="detailed"> Detailed · lessons and trade-offs</label></fieldset>
       <div class="world-grid">{{worldCards}}</div>
     </section>
+    {{editorialBoard}}
     <p><a href="/bakery/guide?sample=dashboard&amp;start=1">Plan an Excel invoice dashboard</a> · <a href="/learning-lab">Practice five checks in the Learning Portal demo</a></p>
     <section id="community" aria-labelledby="community-heading">
       <h2 id="community-heading">Make vibe coding a craft people can trust.</h2>

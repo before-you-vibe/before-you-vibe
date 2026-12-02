@@ -23,7 +23,9 @@
       property="og:image"
       content="https://before-you-vibe-production.up.railway.app/assets/{{hero}}"
     />
-  </head>
+    <link rel="stylesheet" href="/editorial.css" />
+  <script type="module" src="/explore.js"></script>
+</head>
   <body>
     <a href="#main" class="skip">Skip to content</a>
     <header class="bar wrap">
@@ -32,11 +34,7 @@
           >Before You Vibe</span
         ></a
       >
-      <nav aria-label="Main">
-        <a href="#presets">App kits</a
-        ><a href="https://github.com/before-you-vibe/before-you-vibe">GitHub</a
-        ><a href="{{base}}/connect">Connect your AI</a>
-      <a href="/">Choose a world</a><a href="/accounts?world={{world}}">Free account guide</a></nav>
+      {{exploreNav}}
     </header>
     <main id="main">
       <section class="wrap entry" aria-labelledby="entry-title">
@@ -74,6 +72,7 @@
           </a>
         </div>
       </section>
+      <div class="wrap">{{editorialBoard}}</div>
       <p class="wrap"><a href="/learning-lab">Try the Learning Portal lab with fictional accounts</a></p>
       <section id="presets" class="section wrap">
         <div class="preset-rack">

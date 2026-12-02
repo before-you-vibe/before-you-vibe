@@ -8,8 +8,9 @@ const posts = [
     date: "2026-12-02",
     author: "Roberto Buonanno",
     image: "/assets/dispatch.webp",
+    covers: { bakery: "/assets/bake-0.webp", shelter: "/assets/room-0.webp" },
   },
-];
+].sort((a, b) => b.date.localeCompare(a.date));
 
 const pages = new Map();
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
@@ -52,4 +53,19 @@ pages.set("/blog", layout("BYV Blog", description, `<header class="index-head"><
 
 export function blogPage(path) {
   return pages.get(path.replace(/\/$/, ""));
+}
+
+export function editorialBoard(world) {
+  const post = posts[0];
+  if (!post) return "";
+  const cover = post.covers?.[world] ?? post.image;
+  return `<section class="editorial-board" aria-labelledby="editorial-heading">
+    <div class="board-heading"><h2 id="editorial-heading">From the BYV blog</h2><a href="/blog">View all articles <span aria-hidden="true">↗</span></a></div>
+    <article><a class="board-story" href="/blog/${post.slug}" aria-labelledby="board-title">
+      <div class="board-cover"><img src="${cover}" alt="" loading="lazy" width="512" height="420"></div>
+      <div class="board-copy">${byline(post)}<h3 id="board-title">${post.title}</h3><p class="board-deck">${post.description}</p>
+        <span class="board-read">Read article <span aria-hidden="true">→</span></span>
+      </div>
+    </a></article>
+  </section>`;
 }
