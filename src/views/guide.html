@@ -15,6 +15,7 @@
       name="description"
       content="Define your app and export a local agent handoff."
     />
+  <link rel="stylesheet" href="/editorial.css"><script type="module" src="/explore.js"></script>
   </head>
   <body class="guide-page">
     <div class="guide-scroll">
@@ -26,9 +27,7 @@
             >Before You Vibe</span
           ></a
         >
-        <nav aria-label="Main">
-          <a href="{{base}}">Home</a><a href="{{base}}/connect">Connect your AI</a>
-        <a href="/">Choose a world</a><a href="/accounts?world={{world}}" target="_blank" rel="noopener">Free developer tools (new tab)</a></nav>
+        {{exploreNav}}
       </header>
       <main id="main" class="wrap interview">
         <noscript

@@ -97,3 +97,5 @@
   .board-story:is(:hover,:focus-visible) .board-cover { transform: rotate(-1deg); }
   .explore-menu summary:is(:hover,:focus-visible) .explore-compass::after, .explore-menu[open] .explore-compass::after { transform: rotate(31deg); }
 }
+.kit-card .recipe-check { margin-block: .5rem; }
+.kit-card .kit-outcome { margin-block: .6rem 1rem; }

@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/shelter.css" />
     <link rel="stylesheet" href="/world-nav.css" />
     {{style}}
+  <link rel="stylesheet" href="/editorial.css"><script type="module" src="/explore.js"></script>
   </head>
   <body>
     <header class="bar wrap">
@@ -20,7 +21,7 @@
           alt=""
         />Before You Vibe</a
       >
-      <nav aria-label="Main"><a href="{{base}}/guide?start=1">Guided planner</a><a href="/">Choose a world</a><a href="/accounts?world={{world}}">Free developer tools</a></nav>
+      {{exploreNav}}
     </header>
     <main class="wrap connect-page">
       <section id="share-panel" hidden>
@@ -35,13 +36,13 @@
         <p id="share-status" role="status"></p>
       </section>
       <section id="setup">
-        <h1>Connect your own AI to BYV.</h1>
+        <h1>Which AI app do you use?</h1>
         <p>
           Connect once in a client that supports remote MCP. Your model can
           interview you, read the relevant skills, and return a link to review
           and download your kit.
         </p>
-        <h2>Choose your client</h2>
+        <details name="client"><summary>Cursor</summary>
         <p>
           <a
             class="primary"
@@ -53,7 +54,8 @@
           Cursor opens its native installation screen so you can review the
           server and confirm.
         </p>
-        <details open>
+        </details>
+        <details name="client">
           <summary>ChatGPT</summary>
           <p>
             In a workspace that enables custom MCP servers, create a custom
@@ -61,24 +63,26 @@
             authentication. If connection creation is restricted, a workspace
             administrator can enable it.
           </p>
+          <pre>{{mcpEndpoint}}</pre>
           <a
             href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt"
             >OpenAI’s connection instructions</a
           >
         </details>
-        <details>
+        <details name="client">
           <summary>Claude</summary>
           <p>
             In the connectors settings, add a custom connector with the endpoint
             below. Give it the name Before You Vibe and enable its tools in your
             conversation.
           </p>
+          <pre>{{mcpEndpoint}}</pre>
           <a
             href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
             >Anthropic’s connector instructions</a
           >
         </details>
-        <details>
+        <details name="client">
           <summary>Codex CLI</summary>
           <p>
             Run this once in your terminal, then open a session that has the
@@ -87,21 +91,14 @@
           <pre>
 codex mcp add before-you-vibe --url "{{mcpEndpoint}}"</pre>
         </details>
-        <h2>Connection details</h2>
-        <p>Remote MCP endpoint · Streamable HTTP</p>
-        <pre>{{mcpEndpoint}}</pre>
-        <h2>Use it in a conversation</h2>
-        <p>
-          Ask your agent to plan a booking app with Before You Vibe. It can call
-          the planner for the next decision and the skill library for
-          implementation guidance. When you are ready, ask it to open your plan
-          in BYV.
-        </p>
+        <h2>Test the connection</h2>
+        <p>Ask your assistant to find the Excel invoice dashboard in the BYV catalog. Look for the recipe and its March check with two invoices totaling EUR 200.</p>
+        <details><summary>Connection details</summary><p>Remote MCP endpoint · Streamable HTTP</p><pre>{{mcpEndpoint}}</pre></details>
+        <p><a href="/trust#data">What happens to my draft?</a></p>
         <p>
           Already started on the website? Leave your guide open and ask your
           connected AI to request your BYV draft. Open its approval link in the
-          same browser, select the draft and review the answers. Temporary
-          handoffs expire after ten minutes or a service restart.
+          same browser, select the draft and review the answers. Temporary handoffs expire after ten minutes.
         </p>
       </section>
     </main>

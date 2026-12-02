@@ -11,6 +11,19 @@ export function sequence(answers) {
     active(answers, room).map((q) => ({ q, room })),
   );
 }
+const recipeKeys = {
+  dashboard: ["dashboardMode", "workflow", "success"],
+  portal: ["access", "remove", "files"], tracker: ["workflow", "storage", "recovery"],
+  crm: ["workflow", "roles", "success"], booking: ["workflow", "exception", "expectedRecovery"],
+  shop: ["workflow", "exception", "recovery"], projects: ["workflow", "roles", "exception"],
+  courses: ["workflow", "access", "success"], community: ["access", "roles", "remove"],
+  inventory: ["workflow", "exception", "expectedRecovery"], helpdesk: ["access", "roles", "workflow"],
+};
+export function recipeReviewSteps(recipe, answers) {
+  const steps = sequence(answers);
+  return recipeKeys[recipe].flatMap(key => steps.filter(step => step.q.key === key));
+}
+
 export const reviewKey = "review";
 export function restoreCursor(saved, answers) {
   const steps = sequence(answers);

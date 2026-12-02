@@ -1,3 +1,7 @@
+import { toolSummary } from "./locales/tool-comparison.js";
+import { exploreNav } from "./explore-nav.js";
+import { recipeLessons } from "../public/teaching.js";
+import { firstCheck } from "../public/first-check.js";
 import {
   accounts,
   checked,
@@ -41,32 +45,17 @@ function connectionFields(locale) {
   };
 }
 
-function exploreNav(world, locale) {
-  const links = [
-    ["Blog", "/blog"],
-    ...(world ? [["App kits", "#presets"], ["Choose a world", "/"]] : []),
-    ["Free developer tools", world ? "/accounts?world=" + world : "/accounts"],
-    ["Connect your AI", world ? "/" + world + "/connect" : "/connect.html"],
-    ["Contribute", world ? "/#community" : "#community"],
-    ["Partners", "/partners"],
-    ...(world ? [["GitHub", "https://github.com/before-you-vibe/before-you-vibe"]] : []),
-  ];
-  return `<nav class="explore-nav" aria-label="${escape(editorial(locale, "Main"))}">
-    <details class="explore-menu">
-      <summary><span class="explore-compass" aria-hidden="true"></span>${escape(editorial(locale, "Explore BYV"))}<span class="explore-caret" aria-hidden="true"></span></summary>
-      <div class="explore-links">${links.map(([name, href]) => `<a href="${href}">${escape(editorial(locale, name))}</a>`).join("")}</div>
-    </details>
-  </nav>`;
-}
-
 function appCards(base, locale) {
   const t = (message) => escape(editorial(locale, message));
   return Object.entries(presets)
     .map(
       ([id, kit]) => {
         const title = escape(plannerText(locale, kit.title));
+        const [, action, expected] = firstCheck(recipeLessons[id], kit.answers, locale);
         return `<article class="kit-card">
     <div class="app-type-row"><h3>${title}</h3><app-example data-title="${title}">${escape(plannerText(locale, appExamples[id]))}</app-example></div><p>${escape(plannerText(locale, kit.summary))}</p>
+    <details class="recipe-check"><summary>${t("Try this in the preview")}</summary><p>${escape(action)}</p></details>
+    <p class="kit-outcome"><strong>${t("Expected result")}</strong> · ${escape(expected)}</p>
     <div class="kit-links"><a class="download" download href="/downloads/${id}.zip" aria-label="${locale === "en" ? "Download ZIP for " : t("Download ZIP") + ": "}${title}">${t("Download ZIP")}</a>
     <a href="${base}/guide?sample=${id}&amp;start=1" aria-label="${locale === "en" ? "Customize " : t("Customize") + ": "}${title}">${t("Customize")}</a></div>
   </article>`;
@@ -117,14 +106,12 @@ function accountCard(p, world, locale) {
   const legacy = legacyAccountIds.indexOf(p.id);
   const links = p.links.map(([label, url]) => `<a href="${escape(url)}">${t(label)}</a>`).join(" ");
   return `<article id="${escape(p.id)}" class="provider">
-    <img class="diagram" loading="lazy" width="560" height="230" src="${locale === "en" ? "" : "/" + locale.toLowerCase()}/assets/account-${world}-${escape(p.id)}.svg" alt="${t(accountArtAlt[p.id])}">
     <div class="provider-body"><h3${legacy < 0 ? "" : ` id="platform-${legacy + 1}"`}>${t(p.name)}</h3>
-    <p>${t(p.offer)}</p>
-    <dl><div><dt>${t("What works well")}</dt><dd>${t(p.pro)}</dd></div>
-    <div><dt>${t("What to watch")}</dt><dd>${t(p.con)}</dd></div></dl>
-    <details><summary>${t("Set up and verify")} ${escape(p.name.split(" · ")[0])}</summary>
-    <ol>${p.steps.map(step => `<li>${t(step)}</li>`).join("")}</ol><p>${t(p.limit)}</p></details>
-    <div class="source-links">${links}</div></div></article>`;
+    <p>${escape(toolSummary(p.id, locale))}</p>
+    <details name="setup-${p.category}"><summary>${t("Set up and verify")} ${escape(p.name.split(" · ")[0])}</summary>
+    <img class="diagram" loading="lazy" width="560" height="230" src="${locale === "en" ? "" : "/" + locale.toLowerCase()}/assets/account-${world}-${escape(p.id)}.svg" alt="${t(accountArtAlt[p.id])}">
+    <p>${t(p.offer)}</p><dl><dt>${t("What works well")}</dt><dd>${t(p.pro)}</dd><dt>${t("What to watch")}</dt><dd>${t(p.con)}</dd></dl><ol>${p.steps.map(step => `<li>${t(step)}</li>`).join("")}</ol><p>${t(p.limit)}</p>
+    <div class="source-links">${links}</div></details></div></article>`;
 }
 
 function renderAccounts(world, locale) {
@@ -143,6 +130,8 @@ function renderAccounts(world, locale) {
 
 export function renderPage(page, id, locale = "en") {
   locale = normalizeLocale(locale);
+  if (page === "trust") return editorialMarkup(locale, templates.trust)
+    .replace("{{count}}", String(Object.keys(presets).length)).replace("{{exploreNav}}", exploreNav(undefined, locale));
   if (page === "partners") return editorialMarkup(locale, templates.partners);
   if (page === "accounts") return renderAccounts(id ?? "bakery", locale);
   if (page === "worlds") {
@@ -163,11 +152,12 @@ export function renderPage(page, id, locale = "en") {
       ]),
     ),
     base,
+    exploreNav: exploreNav(id, locale, page === "guide"),
     origin: escape(siteOrigin),
     world: id,
     cards: page === "portal" ? appCards(base, locale) : "",
     ...(page === "connect" ? connectionFields(locale) : {}),
-    ...(page === "portal" ? { exploreNav: exploreNav(id, locale), editorialBoard: editorialBoard(locale) } : {}),
+    ...(page === "portal" ? { editorialBoard: editorialBoard(locale) } : {}),
     style: world.stylesheet
       ? `<link rel="stylesheet" href="/${escape(world.stylesheet)}" />`
       : "",
@@ -186,6 +176,7 @@ export function serveWorld(req, res, path, search, locale = "en", finalize = (bo
   if (path === "/" || path === "/index.html") page = "worlds";
   else if (path === "/partners" || path === "/partners/") page = "partners";
   else if (blog) page = "blog";
+  else if (path === "/trust" || path === "/trust/") page = "trust";
   else if (path === "/accounts") page = "accounts";
   else if (
     Object.hasOwn(worlds, id) &&

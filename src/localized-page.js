@@ -1,3 +1,5 @@
+import { exploreNav } from "./explore-nav.js";
+import { editorial } from "./locales/editorial.js";
 import { locales, localPath } from "../public/i18n.js";
 
 export const siteOrigin = new URL(
@@ -44,6 +46,11 @@ export function localizedPage(body, { locale, path, search, indexable = true, la
     ? `<link rel="canonical" href="${escape(siteOrigin + localPath(canonical, locale))}">\n` +
       alternateLinks(canonical, (code, href) => `<link rel="alternate" hreflang="${code}" href="${href}">`)
     : '<meta name="robots" content="noindex">';
+  const trust = `<a class="trust-link" href="/trust">${editorial(locale, "How BYV works")}</a>`;
+  if (body.includes("</footer>")) body = body.replace("</footer>", " " + trust + "</footer>");
+  else body = body.replace("</body>", `<footer>${trust}</footer></body>`);
+  if (lab) body = body.replace("</header>", exploreNav(undefined, locale) + "</header>")
+    .replace("</head>", '<link rel="stylesheet" href="/editorial.css"><script type="module" src="/explore.js"></script></head>');
   return body
     .replace(/\b(href|action)=(["'])(\/[^"'\s]*)\2/g, (_, attribute, quote, href) =>
       `${attribute}=${quote}${localPath(href, locale)}${quote}`)

@@ -52,7 +52,7 @@ export const siteLab = (rooms) => learningLab({
   },
 });
 
-const sitemapPaths = ["/", "/bakery", "/shelter", "/accounts", "/partners", "/learning-lab",
+const sitemapPaths = ["/", "/bakery", "/shelter", "/accounts", "/partners", "/trust", "/learning-lab",
   "/bakery/guide", "/shelter/guide", "/bakery/connect", "/shelter/connect",
   ...blogPaths,
 ];

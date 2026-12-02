@@ -21,3 +21,7 @@ Edit the relevant entry in `public/playbooks.js` and any affected example in `pu
 ## Publish a blog article
 
 Write the article in English in `src/blog/` and register it in `src/blog.js`. Generate an original cover for each post, save it as an optimized WebP in `public/assets/`, and provide its path and descriptive alternative text. The article, blog index and all three editorial boards use that same cover. Put the newer article first when two posts share a date.
+
+## First contribution
+
+Try the booking recipe with two fictional customers and one 09:00 slot. Write down what the second customer sees and count the resulting booking references. If a beginner could mistake a second confirmation for success, open a field report with the fixture, the expected count of one and your proposed wording. Include only fictional data. For a security concern use [private vulnerability reporting](https://github.com/before-you-vibe/before-you-vibe/security/advisories/new).

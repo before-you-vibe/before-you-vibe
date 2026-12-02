@@ -1,4 +1,12 @@
 export default [
+  ["See the client portal trial", "Vedi la prova del portale clienti", "Ver la prueba del portal de clientes", "Ver o teste do portal de clientes", "Voir le test du portail client"],
+  ["Your browser could not move this draft. Your answers are still here.", "Il browser non è riuscito a trasferire la bozza. Le tue risposte sono ancora qui.", "El navegador no pudo trasladar el borrador. Tus respuestas siguen aquí.", "O navegador não conseguiu transferir o rascunho. Suas respostas continuam aqui.", "Le navigateur n’a pas pu transférer ce brouillon. Vos réponses sont toujours ici."],
+  ["Guide notes", "Consigli della guida", "Consejos de la guía", "Dicas do guia", "Conseils du guide"],
+  ["Key decisions", "Decisioni principali", "Decisiones clave", "Decisões principais", "Décisions clés"],
+  ["Review every question", "Rivedi tutte le domande", "Revisar todas las preguntas", "Revisar todas as perguntas", "Revoir toutes les questions"],
+  ["Decisions and files", "Decisioni e file", "Decisiones y archivos", "Decisões e arquivos", "Décisions et fichiers"],
+  ["Use the downloaded kit", "Usa il kit scaricato", "Usar el kit descargado", "Usar o kit baixado", "Utiliser le kit téléchargé"],
+  ["Compare free developer tools", "Confronta gli strumenti gratuiti", "Comparar herramientas gratuitas", "Comparar ferramentas gratuitas", "Comparer les outils gratuits"],
   ["AI pilot", "Pilot IA", "Piloto de IA", "Piloto de IA", "Pilote IA"],
   ["Checking available providers…", "Verifica dei provider disponibili…", "Comprobando los proveedores disponibles…", "Verificando os provedores disponíveis…", "Recherche des fournisseurs disponibles…"],
   ["Choose a provider", "Scegli un provider", "Elige un proveedor", "Escolha um provedor", "Choisissez un fournisseur"],

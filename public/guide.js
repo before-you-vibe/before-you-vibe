@@ -1,3 +1,4 @@
+import { firstCheck } from "./first-check.js";
 import { showTutor } from "./tutor.js";
 import { editorAdvice, stackAdvice } from "./build-profile.js";
 import { changeDashboardMode, dashboardModes } from "./dashboard.js";
@@ -12,6 +13,7 @@ import {
   visibleAnswers,
   restoreCursor,
   sequence,
+  recipeReviewSteps,
   guidance,
   reviewKey,
 } from "./planner.js";
@@ -71,7 +73,11 @@ depth.onchange = () => {
   url.searchParams.set("detail", depth.value);
   history.replaceState(null, "", url);
   updateExplanation();
+  const help = document.querySelector(".mobile-guide-help");
+  if (help && depth.value === "detailed" && narrowGuide.matches) help.open = true;
 };
+const worldSwitch = document.querySelector("[data-world-switch]");
+if (worldSwitch) worldSwitch.search = location.search;
 const sample = params.get("sample");
 const externalKey = new URLSearchParams(location.hash.slice(1)).get("review");
 const imported = Object.hasOwn(samples, sample) || Boolean(externalKey);
@@ -119,6 +125,21 @@ if (restored?.answers) {
       t("Device storage is unavailable. You can still download your kit.");
   }
 }
+let shortReview = Object.hasOwn(presets, sample) && params.has("start") && params.get("route") !== "all" && !externalKey;
+function guideSteps() {
+  return shortReview ? recipeReviewSteps(sample, answers) : sequence(answers);
+}
+function fullInterview() {
+  shortReview = false;
+  const url = new URL(location.href);
+  url.searchParams.set("route", "all");
+  history.replaceState(null, "", url);
+}
+if (shortReview && cursor !== reviewKey) {
+  const steps = guideSteps();
+  if (!restored && steps.length) cursor = steps[0].q.key;
+  else if (!steps.some(step => step.q.key === cursor)) fullInterview();
+}
 let initialValues = restored?.initialValues
   ? cleanAnswers(restored.initialValues)
   : structuredClone(answers);
@@ -126,7 +147,7 @@ let original = buildKit(initialValues, locale);
 let ready = false;
 
 document.addEventListener("click", (event) => {
-  const link = event.target.closest("[data-locale-switch]");
+  const link = event.target.closest("[data-locale-switch], [data-world-switch]");
   if (
     !link ||
     link.origin !== location.origin ||
@@ -153,6 +174,11 @@ document.addEventListener("click", (event) => {
       save: save.checked,
     }));
   } catch {
+    if (link.hasAttribute("data-world-switch")) {
+      status.textContent = t("Your browser could not move this draft. Your answers are still here.");
+      alert(status.textContent);
+      return;
+    }
     const message = t(
       "Your browser cannot carry this draft to the new language. Download the kit first if you want to keep a copy.",
     );
@@ -234,6 +260,7 @@ document.querySelector("#erase").addEventListener("click", () => {
   initialValues = {};
   original = buildKit(answers, locale);
   history.replaceState(null, "", localPath("/" + worldId + "/guide?start=1", locale));
+  shortReview = false;
   go("idea");
 });
 const dock = document.querySelector("#step-controls");
@@ -242,8 +269,13 @@ const narrowGuide = matchMedia("(max-width: 720px)");
 function placeExplanation() {
   const region = document.querySelector("#explanation");
   if (!region) return;
-  if (narrowGuide.matches) document.querySelector("#stage-title").after(region);
-  else document.querySelector(".guide-companion").append(region);
+  const help = document.querySelector(".mobile-guide-help");
+  if (narrowGuide.matches) {
+    help.append(depthLabel, region);
+  } else {
+    document.querySelector(".question-meta").append(depthLabel);
+    document.querySelector(".guide-companion").append(region);
+  }
 }
 narrowGuide.addEventListener("change", placeExplanation);
 
@@ -449,7 +481,9 @@ function diff(kit) {
 function review(content) {
   const kit = buildKit(answers, locale),
     changed = diff(kit);
-  content.append(
+  const evidence = el("details");
+  evidence.append(el("summary", t("Decisions and files")));
+  evidence.append(
     el(
       "p",
       t("{confirmed} confirmed · {suggested} suggested · {open} undecided. You can prototype with fictional data. Review outstanding decisions before inviting real users. Implementation checks still need evidence.", {
@@ -460,17 +494,28 @@ function review(content) {
     ),
   );
   if (changed.length)
-    content.append(
+    evidence.append(
       el(
         "p",
         t("Requirements changed since opening this guide: {changes}", { changes: changed.join(", ") }),
         "hint",
       ),
     );
-  content.append(el("h2", t("Your first build")), el("p", editorAdvice(answers, locale)), el("p", stackAdvice(answers, locale)), el("h3", t("Try this in the preview")));
+  content.append(el("h2", t("Your first build")), el("p", plannerAnswer(locale, "workflow", answers.workflow) || kit.rehearsal[1]));
+  content.append(el("h2", t("Try this in the preview")));
   const steps = el("ol");
   for (const step of kit.rehearsal) steps.append(el("li", step));
-  content.append(steps);
+  content.append(steps, el("h2", t("Use it with your coding agent")));
+  const routes = el("div", undefined, "kit-links");
+  const connect = el("a", t("Connect your AI"));
+  connect.href = localPath("/" + worldId + "/connect", locale);
+  connect.target = "_blank";
+  connect.rel = "noopener";
+  routes.append(button(t("Download kit (.zip)"), download, "primary"), connect);
+  const local = el("details");
+  local.append(el("summary", t("Use the downloaded kit")), el("p", t("Unzip the kit in your project. Open that folder in your agent and send this instruction.")), el("pre", localHandoff(locale)));
+  content.append(routes, local);
+  evidence.append(el("p", editorAdvice(answers, locale)), el("p", stackAdvice(answers, locale)));
   const log = el("details");
   log.append(el("summary", t("Decision log · edit an answer")));
   stages.forEach((title, i) => {
@@ -485,20 +530,20 @@ function review(content) {
             .filter(Boolean)
             .join(" · "),
         ),
-        button(t("Edit answer"), () => go(q.key), "small"),
+        button(t("Edit answer"), () => { if (shortReview) fullInterview(); go(q.key); }, "small"),
       );
     }
 
     log.append(block);
   });
-  content.append(log);
+  evidence.append(log);
   if (kit.open.length) {
     const open = el("details");
     open.append(el("summary", t("Open questions")));
     const list = el("ul", undefined, "review-list");
     for (const q of kit.open) list.append(el("li", t(q.title)));
     open.append(list);
-    content.append(open);
+    evidence.append(open);
   }
   const label = el("label", t("Preview a file"));
   label.htmlFor = "preview";
@@ -518,18 +563,9 @@ function review(content) {
     preview.textContent = kit.files[select.value];
   };
   const h = el("h3", t("Your handoff files"));
-  content.append(
-    h,
-    label,
-    select,
-    preview,
-    el("h3", t("Use it with your coding agent")),
-    el(
-      "p",
-      t("Unzip the kit in your project. Open that folder in your agent and send this instruction."),
-    ),
-    el("pre", localHandoff(locale)),
-  );
+  if (shortReview) evidence.querySelector("summary").after(button(t("Review every question"), () => { fullInterview(); go("idea"); }, "small"));
+  evidence.append(h, label, select, preview);
+  content.append(evidence);
 }
 function updateExplanation() {
   const region = document.querySelector("#explanation");
@@ -560,7 +596,7 @@ function updateExplanation() {
 let stopTutor;
 function render() {
   stopTutor?.();
-  const path = sequence(answers),
+  const path = guideSteps(),
     index = path.findIndex((s) => s.q.key === cursor);
   const isReview = cursor === reviewKey,
     room = isReview ? stages.length : path[index].room;
@@ -611,12 +647,31 @@ function render() {
   content.append(meta, progress, title);
   const companion = el("div", undefined, "guide-companion");
   companion.append(scene, explanation);
+  const mobileHelp = el("details", undefined, "mobile-guide-help");
+  const tipSummary = el("summary", t("Guide notes"));
+  const guideIcon = el("img");
+  guideIcon.alt = "";
+  guideIcon.src = world.portraitArt ? "/assets/" + world.portraitArt + "-" + room + ".webp" : art.src;
+  tipSummary.prepend(guideIcon);
+  mobileHelp.append(tipSummary, el("p", t(world.rooms[room][3])));
+  content.append(mobileHelp);
+  if (shortReview && !isReview) {
+    const tools = el("div", undefined, "quick-review");
+    tools.append(el("strong", t(presets[sample].title)));
+    const preview = el("details");
+    preview.append(el("summary", t("Key decisions")));
+    const choices = el("ul");
+    for (const { q } of path) choices.append(el("li", t(q.title)));
+    preview.append(choices);
+    tools.append(preview, button(t("Review every question"), () => { fullInterview(); go("idea"); }, "small"));
+    content.append(tools);
+  }
   layout.append(content, companion);
   screen.append(layout);
   placeExplanation();
   updateExplanation();
   const back = button(t("Back"), () => {
-    const live = sequence(answers);
+    const live = guideSteps();
     const previous = isReview ? live.at(-1) : live[live.findIndex(step => step.q.key === cursor) - 1];
     if (previous) go(previous.q.key);
   }, "dock-back secondary");
@@ -631,6 +686,7 @@ function render() {
     advice = guidance(q, answers, locale);
   const multi = advice.mode === "multiple" ? multiField(q, advice) : null;
   content.append(el("p", t(advice.tip), "question-tip"));
+  mobileHelp.insertBefore(el("p", t(advice.tip)), tipSummary.nextSibling);
   if (params.get("pilot") === "1") {
     const getRecipe = () => Object.keys(presets).find(key => {
       const preset = presets[key];
@@ -639,6 +695,28 @@ function render() {
     stopTutor = showTutor(content, { locale, question: q.key, getRecipe });
   }
   content.append(multi ? multi.group : field(q, advice.choices));
+  if (["dashboardMode", "storage", "store", "runtime"].includes(q.key)) {
+    const compare = el("a", t("Compare free developer tools"));
+    compare.href = localPath("/accounts?world=" + worldId + (q.key === "runtime" ? "#hosting" : "#database"), locale);
+    compare.target = "_blank";
+    compare.rel = "noopener";
+    content.append(compare);
+  }
+  if (q.key === "dashboardMode") {
+    const outcome = el("p", undefined, "learning-note");
+    outcome.setAttribute("aria-live", "polite");
+    const update = () => { outcome.textContent = [stackAdvice(answers, locale), firstCheck(recipeFor(answers), answers, locale)[2]].join(" "); };
+    update();
+    content.addEventListener("change", update);
+    content.append(outcome);
+  }
+  if (q.key === "remove" && recipeFor(answers)?.[0] === presets.portal.title) {
+    const trial = el("a", t("See the client portal trial"));
+    trial.href = localPath("/trust#checks", locale);
+    trial.target = "_blank";
+    trial.rel = "noopener";
+    content.append(trial);
+  }
   const current = el(
     "p",
     t("Decision: {status}", { status: t(decision(q, answers)) }),
@@ -665,7 +743,7 @@ function render() {
   );
   const decisions = el("div", undefined, "dock-decisions");
   function advance() {
-    const live = sequence(answers);
+    const live = guideSteps();
     const position = live.findIndex(step => step.q.key === cursor);
     go(live[position + 1]?.q.key || reviewKey);
   }

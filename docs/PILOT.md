@@ -13,3 +13,9 @@ Ask the participant to define a small app, change who can see a record, download
 ## Promotion decision
 
 The proposed threshold for broader promotion is five of eight completing unaided and explaining a meaningful check. Two reported reuses or recommendations support expanding the catalog. Publish observed counts with denominators. Release engineering checks and a live alpha link are separate from evidence about volunteers.
+
+### Facilitator worksheet
+
+Start on the home page with a fictional workbook. Ask the volunteer to choose a route for one person, adapt it for two teammates and demonstrate one expected result. For the shared dashboard, observe whether they can predict and reproduce the March total after changing INV-102 from 80 to 90. Keep the answer with the facilitator during the exercise.
+
+Record participant code, experience level, world, language, time to first meaningful choice, first hesitation, prompts needed, observed result and whether the person could explain and repeat the check. At the optional two-week follow-up record actual kit use, reuse or recommendation. Keep individual notes private. Publish only consented observations and aggregate counts with denominators.

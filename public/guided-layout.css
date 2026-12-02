@@ -161,3 +161,29 @@
 }
 .tutor-panel p { overflow-wrap: anywhere; }
 .tutor-panel [role=status]:empty { display: none; }
+.mobile-guide-help { display: none; }
+.quick-review, .question-content .kit-links { display: flex; align-items: center; gap: .5rem 1rem; flex-wrap: wrap; }
+.quick-review { padding-block: .4rem; font-size: .9rem; }
+.question-content details > summary { cursor: pointer; }
+@media (max-width: 720px) {
+  .guide-page .scene { display: none; }
+  .mobile-guide-help { display: block; margin-block: .4rem; }
+  .mobile-guide-help summary { display: list-item; cursor: pointer; }
+  .guide-page .bar[data-language-header] { display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: .25rem; padding-block: .35rem; }
+  .guide-page .bar .brand span { display: none; }
+  .guide-page .bar .brand img { width: 44px; height: auto; }
+  .guide-page .bar nav { margin: 0; }
+  .guide-page .interview { padding-top: .5rem; }
+}
+.mobile-guide-help summary img { display: inline-block; width: 2rem; height: 2rem; object-fit: cover; border-radius: 50%; vertical-align: middle; margin: 0 .45rem 0 .1rem; }
+@media (max-width: 720px) {
+  .guide-page .bar .explore-menu summary { white-space: nowrap; }
+  .guide-page .bar .brand { padding: 0; }
+  .guide-page .question-meta .kicker { font-size: .7rem; line-height: 1.25; }
+  .guide-page .question-content progress { margin-block: .3rem; }
+  .guide-page .question-tip { display: none; }
+  .mobile-guide-help { padding: .15rem 0; }
+  .mobile-guide-help summary img { width: 1.55rem; height: 1.55rem; }
+  .guide-page .answer-group legend { font-size: .9rem; }
+  .guide-page .question-content h1 { margin-block: .35rem; }
+}
