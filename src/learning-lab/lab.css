@@ -37,7 +37,7 @@ h1 {
 h2 {
   margin-top: 2rem;
 }
-nav,
+main nav,
 form {
   display: inline-flex;
   gap: 0.6rem;
@@ -47,7 +47,7 @@ form {
   margin: 0.35rem 0.35rem 0.35rem 0;
 }
 button,
-nav a {
+main nav a {
   font: inherit;
   font-weight: 650;
   background: #285641;

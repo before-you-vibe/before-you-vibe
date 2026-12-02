@@ -1,8 +1,9 @@
 import { practiceCopy } from "./locales/first-check.js";
 import { localPath, normalizeLocale } from "./i18n.js";
 import { kitText, kitMessage } from "./kit-copy.js";
-import { plannerAnswer } from "./planner-copy.js";
+import { plannerAnswer, plannerText } from "./planner-copy.js";
 import { presets } from "./presets.js";
+import { recipeLessons } from "./teaching.js";
 import { isDashboard, changeDashboardMode } from "./dashboard.js";
 
 // Each exercise describes the fixture the agent prepares and the outcome an owner can inspect.
@@ -58,12 +59,7 @@ const practice = {
     "The owner sees On its way only. The other requester cannot open Lamp.",
   ],
 };
-export function firstCheck(lesson, a, locale = "en") {
-  const t = (english) => kitText(locale, english);
-  const answer = (key) => plannerAnswer(locale, key, a[key]);
-  const column = ["it", "es", "pt-BR", "fr"].indexOf(normalizeLocale(locale));
-  const localPractice = practiceCopy[lesson?.[0]];
-  const lab = "https://beforeyouvibe.app" + localPath("/learning-lab", locale);
+export function customRehearsal(lesson, a) {
   const preset = Object.values(presets).find(
     (entry) => entry.title === lesson?.[0],
   );
@@ -71,17 +67,28 @@ export function firstCheck(lesson, a, locale = "en") {
     isDashboard(a) && preset
       ? changeDashboardMode(preset.answers, a.dashboardMode)
       : preset?.answers;
-  if (starting && a.workflow && a.workflow !== starting.workflow) {
+  const changed = (key) => (a[key] || "") !== (starting?.[key] || "");
+  return Boolean(starting && (["workflow", "success", "access", "store", "runtime", "storage", "distribution"].some(changed) ||
+    (lesson[0] === "Client portal" && (changed("membership") || changed("files")))));
+}
+export function firstCheck(lesson, a, locale = "en") {
+  const t = (english) => kitText(locale, english);
+  const answer = (key) => plannerAnswer(locale, key, a[key]);
+  const column = ["it", "es", "pt-BR", "fr"].indexOf(normalizeLocale(locale));
+  const localPractice = practiceCopy[lesson?.[0]];
+  const lab = "https://beforeyouvibe.app" + localPath("/learning-lab", locale);
+  if (customRehearsal(lesson, a)) {
     return [
       t("Ask your agent for a preview, the fictional input for your customized workflow and a clean starting screen."),
-      answer("workflow"),
+      (a.workflow && answer("workflow")) ||
+        t("Agree one action with your agent and write it here before building."),
       (a.success && answer("success")) ||
         t("Agree on the exact number, text or visible outcome before you begin."),
     ];
   }
   if (lesson?.[0] === "Excel invoice dashboard") {
     const sample =
-      t("Open fixtures/invoices.xlsx from the ZIP in Excel or LibreOffice. The kit also includes the same rows in fixtures/invoices.csv. Always reset to these three rows before each run.");
+      t("Use fixtures/invoices.csv or fixtures/invoices.xlsx from the ZIP, according to the import format in the brief. Both contain the same three fictional invoices. Start each run with the original rows.");
     if (a.store === "Yes" && a.access === "Several client workspaces")
       return [
         sample +
@@ -114,15 +121,38 @@ export function firstCheck(lesson, a, locale = "en") {
     ]
   );
 }
-export function checkMarkdown([setup, action, expected], id, locale = "en") {
+function observationFields(locale) {
+  const t = (english) => kitText(locale, english);
+  return [
+    t("Implementation revision / environment"),
+    t("What I saw or where I got stuck"),
+    t("Outcome (not run / passed / failed / I got stuck)"),
+  ].map(label => "- " + label + ":").join("\n") + "\n";
+}
+
+export function downloadableCheck(id, locale, origin) {
+  const t = (english) => kitText(locale, english);
+  const recipe = Object.hasOwn(presets, id) ? presets[id] : null;
+  if (!recipe && id !== "custom") return null;
+  const title = recipe ? plannerText(locale, recipe.title) : t("Your first check");
+  const values = recipe ? firstCheck(recipeLessons[id], recipe.answers, locale) : ["", "", ""];
+  const steps = [t("Set up"), t("Action"), t("Expected")].map((label, i) =>
+    "## " + label + "\n\n" + (values[i] || "…"));
+  const fixture = id === "dashboard" ? "\n\n[" + t("Download the fictional invoices (ZIP)") + "](" + origin + localPath("/downloads/dashboard.zip", locale) + ")" : "";
+  return "# " + title + " · V-40a\n\n" + t("Use a test copy with fictional data. Write down the expected result before you start. Record what actually happened. Save the completed sheet on your device or give a copy to someone repeating the check.") +
+    "\n\n" + steps.join("\n\n") + fixture + "\n\n" + observationFields(locale);
+}
+
+export function checkMarkdown([setup, action, expected], id, locale = "en", notice = "") {
   const t = (english) => kitText(locale, english);
   return (
     "# " + t("Your first check") + "\n\n" +
+    (notice ? notice + "\n\n" : "") +
     t("After the first working build, ask your agent to open a disposable preview, prepare the following fictional data and label each test window with its user. Keep your real records out of the rehearsal.") +
     "\n\n1. " + t("Set up") + ": " + setup +
     "\n2. " + t("In the preview") + ": " + action +
     "\n3. " + t("Compare what you see") + ": " + expected +
     "\n4. " + kitMessage(locale, "Open VERIFICATION.md at {id}. Write down what appeared and mark Passed or Failed. If you cannot start, mark Blocked and name the missing screen or fixture. Give the observation to your agent and repeat with fresh data after the fix.", { id }) +
-    "\n\n" + t("This checks one workflow. Review the remaining implementation and release checks with your agent.") + "\n"
+    "\n\n" + observationFields(locale) + "\n" + t("This checks one workflow. Review the remaining implementation and release checks with your agent.") + "\n"
   );
 }

@@ -1,5 +1,5 @@
 import { approvedTurns } from "./interview-state.js";
-import { decision, isDevicePlan } from "./decisions.js";
+import { decision, isDevicePlan, sharedStore } from "./decisions.js";
 import {
   boundaries,
   recipeFor,
@@ -9,15 +9,13 @@ import { VERSION, visible } from "./catalog.js";
 import { skillFiles } from "./starter.js";
 
 import { browserOnly, stackAdvice, editorAdvice } from "./build-profile.js";
-import { firstCheck, checkMarkdown } from "./first-check.js";
+import { firstCheck, checkMarkdown, customRehearsal } from "./first-check.js";
 import { isDashboard, invoiceCSV } from "./dashboard.js";
 import { localPath } from "./i18n.js";
-import { kitMessage, kitText, localizedLesson } from "./kit-copy.js";
+import { kitMessage, kitText, localizedLesson, localHandoff } from "./kit-copy.js";
 import { plannerAnswer, plannerText } from "./planner-copy.js";
 
-export const handoff =
-  "Read PRODUCT_SPEC.md. Summarize the first workflow and its open decisions. Read the linked skills and VERIFICATION.md. Implement one unblocked workflow in the existing project. Run its checks, record the observations by ID, and ask me before changing the expected behavior.";
-export const localHandoff = (locale) => kitText(locale, handoff);
+export { handoff, localHandoff } from "./kit-copy.js";
 const quote = (value) =>
   String(value ?? "")
     .split(/\r?\n/)
@@ -32,11 +30,11 @@ export function buildKit(input, locale = "en") {
   const answer = (key, text) => plannerAnswer(locale, key, text);
   const question = (key) => p(fields.find((q) => q.key === key).title);
   const fields = visible(input);
-  const approved = approvedTurns(input, fields).map(turn => turn.proposal);
+  const turns = approvedTurns(input, fields);
+  const approved = turns.map(turn => turn.proposal);
   const lastSummary = approved.findLastIndex(proposal => proposal.complete);
   const recommended = approved.slice(Math.max(0, lastSummary)).flatMap(proposal => proposal.skills);
   const supplemented = approved.map(proposal => proposal.extension?.targetSkill).filter(Boolean);
-  const chosenSkills = [...new Set([...recommended, ...supplemented])];
   const local = isDevicePlan(input);
   const ephemeral = browserOnly(input);
   const lesson = recipeFor(input);
@@ -52,6 +50,9 @@ export function buildKit(input, locale = "en") {
     quote(a[key] ? answer(key, a[key]) : t("Open")) +
     (detail(key) ? "\n\n" + t("Owner detail") + "\n" + quote(detail(key)) : "");
   const unresolved = (key) => state(key) === "Undecided";
+  const boundaryKeys = fields.filter(q => ["access", "store", "runtime", "storage"].includes(q.key)).map(q => q.key);
+  const openBoundary = boundaryKeys.filter(unresolved);
+  const planning = openBoundary.length > 0;
   const rows = [];
   function add(id, title, keys, skill, checks, choice) {
     const missing = keys.filter(unresolved);
@@ -60,7 +61,7 @@ export function buildKit(input, locale = "en") {
   add(
     "01",
     "First useful outcome",
-    ["idea", "audience", "workflow", "success"],
+    ["idea", "audience", "workflow", "success", ...boundaryKeys],
     "workflow",
     [
       check(
@@ -71,7 +72,7 @@ export function buildKit(input, locale = "en") {
     ],
   );
   if (!local && !ephemeral)
-    add("02", "Access boundary", ["access"], "identity", [
+    add("02", "Access boundary", ["access"], planning ? null : "identity", [
       check(
         t("Two independent test identities and a fixture owned by the first."),
         t("Open the fixture as each identity."),
@@ -86,7 +87,7 @@ export function buildKit(input, locale = "en") {
         }[a.access],
       ),
     ]);
-  if (!local && !ephemeral)
+  if (!local && !ephemeral && !planning)
     add("03", "Sign-in and recovery", ["signin"], "identity", [
       check(
         t("A new test profile with the stated identity method."),
@@ -162,7 +163,7 @@ export function buildKit(input, locale = "en") {
     add("07", "Membership and revocation", keys, "ownership", checks);
   }
   if (a.store === "Yes") {
-    if (!local)
+    if (!local && !planning)
       add("10", "Persistent records", ["data"], "records", [
         check(
           t("An empty test project."),
@@ -183,7 +184,7 @@ export function buildKit(input, locale = "en") {
         ),
       ],
     );
-    add("12", "Failure and recovery", ["recovery"], "recovery", [
+    add("12", "Failure and recovery", ["recovery", ...openBoundary], planning ? null : "recovery", [
       check(
         t("A disposable test environment with an existing record."),
         t("Interrupt a save, recover, and retry once."),
@@ -191,7 +192,7 @@ export function buildKit(input, locale = "en") {
       ),
     ]);
     if (a.files === "Yes")
-      add("13", "Private file delivery", ["files", "access"], "files", [
+      add("13", "Private file delivery", ["files", "access"], planning ? null : "files", [
         check(
           t("A private file owned by a test user or workspace."),
           t("Request the file as an authorized user, then as an unrelated user."),
@@ -216,7 +217,7 @@ export function buildKit(input, locale = "en") {
     "21",
     "Operating limits",
     ["distribution", "markets", "budget"],
-    "hosting",
+    planning ? null : "hosting",
     [
       check(
         t("The owner has the current provider terms and expected usage."),
@@ -252,7 +253,7 @@ export function buildKit(input, locale = "en") {
     a.store === "Yes" &&
     a.relational === "Yes" &&
     a.distribution === "Hobby project" &&
-    a.stack === "Starting fresh"
+    a.stack === "Starting fresh" && !planning
   )
     add(
       "31",
@@ -295,7 +296,13 @@ export function buildKit(input, locale = "en") {
       ),
     ],
   );
-  if (ephemeral)
+  if (planning)
+    add("23", "Confirm the data boundary", openBoundary, "security", [
+      check(t("A fictional input for the first task."),
+        t("Trace who can use the input, where it may be processed and what may remain after closing the app."),
+        t("The owner records the open access and storage choices before the implementation handles real data.")),
+    ], "review");
+  else if (ephemeral)
     add(
       "23",
       "Browser-only processing",
@@ -304,8 +311,8 @@ export function buildKit(input, locale = "en") {
       [
         check(
           t("Open a fresh preview with fictional input."),
-          t("Load a file, close the tab and reopen the preview. Ask the agent to inspect network requests during import."),
-          t("The new session contains no imported rows. No workbook contents were sent to a server."),
+          t("Complete the first task with fictional input, inspect network requests, close the app and reopen it."),
+          t("The input stays in the browser and the new session starts without the previous input or result."),
         ),
       ],
     );
@@ -325,13 +332,13 @@ export function buildKit(input, locale = "en") {
         t("Server handlers enforce each identity’s access; logs contain no session secrets."),
       ),
     ]);
+  const existingPostgres = /postgres|neon|supabase/i.test(a.existing || "") &&
+    !/mysql|maria|mongo|sqlite/i.test(a.existing || "");
   if (
     a.relational === "Yes" &&
     ["One shared group", "Several client workspaces"].includes(a.access) &&
     (a.stack === "Starting fresh" ||
-      (a.stack === "Keep an existing stack" &&
-        /postgres|neon/i.test(a.existing || "") &&
-        !/mysql|maria|mongo|sqlite/i.test(a.existing || "")))
+      (a.stack === "Keep an existing stack" && existingPostgres))
   )
     add(
       "32",
@@ -340,9 +347,9 @@ export function buildKit(input, locale = "en") {
       "rls",
       [
         check(
-          t("A disposable PostgreSQL database with the published fixture."),
-          t("Run reference/verify-isolation.sql after reference/schema.sql."),
-          t("Reader writes are denied; revoking Acme leaves Birch readable."),
+          t("Two fictional workspaces and a restricted runtime identity on the chosen PostgreSQL access path."),
+          t("Read and edit through the actual driver or Data API with the agreed roles. Revoke one membership and repeat at the agreed time in the same session."),
+          t("Only authorized records are visible. A reader cannot change them. Revocation removes only the specified access."),
         ),
       ],
       "proposed",
@@ -367,10 +374,34 @@ export function buildKit(input, locale = "en") {
       ],
     );
   const rehearsal = firstCheck(lesson, a, locale);
+  add("41", "Response time at expected volume", ["workflow", "device"], "experience", [
+    check(
+      t("A representative fictional input and a response-time target agreed for the intended device."),
+      t("Run the first task at the typical and largest supported input sizes. Record size, elapsed time and outcome for both."),
+      t("Both runs meet the agreed time and produce the expected result. Record any missed target with its measured value."),
+    ),
+  ]);
+  add("42", "Release and recovery rehearsal", ["workflow", "distribution", ...boundaryKeys], planning ? null : "hosting", [
+    planning
+      ? check(t("A fictional input for the first task."),
+        t("Resolve the open access and storage choices before selecting a release rehearsal."),
+        t("The agreed delivery method determines where the first task will be repeated."))
+      : local || ephemeral
+      ? check(
+        t("The distributed build in a fresh browser profile with the fictional input."),
+        t("Open the build as the user would, run the first task, close it and reopen it."),
+        t("The task is repeatable and data after reopening matches the agreed storage choice."),
+      )
+      : check(
+        t("A disposable deployment with its revision, rollback procedure and alert recipient recorded."),
+        t("Rehearse an interrupted first task in staging. Inspect the operational signal, restore the agreed revision and repeat the task."),
+        t("The responsible person can find the failure without private data in logs. The first task succeeds on the restored release, including access to earlier records when the app stores data."),
+      ),
+  ]);
   add(
     "40",
     m("{lesson} practice", { lesson: lesson ? p(lesson[0]) : t("First workflow") }),
-    ["workflow", "success"],
+    ["workflow", "success", ...boundaryKeys],
     "workflow",
     [check(...rehearsal)],
   );
@@ -382,7 +413,9 @@ export function buildKit(input, locale = "en") {
       " — " +
       r.title +
       "\n\n" +
-      (r.missing.length
+      (r.choice === "review"
+        ? t("Owner review")
+        : r.missing.length
         ? m("Open • dependent work blocked: {keys}", { keys: r.missing.join(", ") })
         : r.choice === "proposed"
           ? t("Proposed • owner approval required before provisioning.")
@@ -411,7 +444,7 @@ export function buildKit(input, locale = "en") {
     .join("\n\n");
   const snapshot = JSON.stringify([
     VERSION,
-    ...(approved.length ? [approved] : []),
+    ...(turns.length ? [turns.map(turn => [input.interview.indexOf(turn) + 1, turn.proposal])] : []),
     fields.map((q) => state(q.key)),
     fields.map((q) =>
       detail(q.key) ? [q.key, a[q.key], detail(q.key)] : [q.key, a[q.key]],
@@ -439,10 +472,32 @@ export function buildKit(input, locale = "en") {
       "\n\n## " + t("Implementation order") + "\n\n" +
       t("Resolve inputs blocking the first workflow. Implement REQ-01 inside the approved access and data boundaries. Rehearse its checks, then expand to exceptions and release reviews.") + "\n",
   };
-  Object.assign(files, skillFiles(rows, false, a, locale, chosenSkills));
-  files["FIRST_CHECK.md"] = checkMarkdown(rehearsal, "V-40a", locale);
+  // Reconcile accepted interview notes with the project's current storage and access decisions.
+  const storageServices = ["neon", "rls", "identity", "ownership", "records", "files"];
+  const fitsBoundary = key => {
+    if (rows.some(row => row.skill === key)) return true;
+    if (planning) return false;
+    if (key === "indexeddb" && (a.access !== "Just the owner" || a.storage === sharedStore)) return false;
+    if (key === "files" && a.files === "No") return false;
+    if (a.stack === "Keep an existing stack") {
+      if (key === "rls" && !existingPostgres) return false;
+      if (key === "neon" && !/\bneon\b/i.test(a.existing || "")) return false;
+    }
+    if (a.store === "No" && ["neon", "records", "rls", "files", "indexeddb", "recovery"].includes(key)) return false;
+    return !(local || ephemeral) || !storageServices.includes(key);
+  };
+  const chosenSkills = [...new Set([...recommended, ...supplemented])].filter(fitsBoundary);
+  Object.assign(files, skillFiles(rows, false, a, locale, chosenSkills, planning));
+  const boundaryNotice = t("Use a fictional sketch while the access or storage decision is open. Confirm the boundary in PRODUCT_SPEC.md before implementing or verifying the real workflow.");
+  files["FIRST_CHECK.md"] = checkMarkdown(rehearsal, "V-40a", locale, planning ? boundaryNotice : "");
   if (isDashboard(a)) files["fixtures/invoices.csv"] = invoiceCSV;
-  if (lesson) files["LEARN_THIS_RECIPE.md"] = localizedLesson(lesson, locale);
+  if (lesson) {
+    files["LEARN_THIS_RECIPE.md"] = customRehearsal(lesson, a)
+      ? ["# " + t("Learn the recipe"), p(lesson[0]), "## " + t("Try it"),
+          "[FIRST_CHECK.md](FIRST_CHECK.md)", "## " + t("Storage choice"),
+          planning ? boundaryNotice : stackAdvice(a, locale), "[PRODUCT_SPEC.md](PRODUCT_SPEC.md)"].join("\n\n") + "\n"
+      : localizedLesson(lesson, locale);
+  }
   files["FIELD_GUIDE.md"] =
     "# " + t("Decision field guide") + "\n\n" +
     fields
@@ -472,11 +527,13 @@ export function buildKit(input, locale = "en") {
         "\n\n" + t("Expected") + "\n" +
         quote(c.expected || t("Resolve the expected behavior before running.")) +
         "\n\n" + t("Method") + ": " +
-        (["21", "22", "24", "30"].includes(r.id)
+        (r.choice === "review" || ["21", "22", "24", "30"].includes(r.id)
           ? t("Owner review")
           : t("Manual rehearsal or equivalent automated scenario")) +
         "\n" + t("Eligibility") + ": " +
-        (r.missing.length
+        (r.choice === "review"
+          ? t("Owner review")
+          : r.missing.length
           ? t("Blocked by open inputs")
           : r.choice === "proposed"
             ? t("Awaiting owner approval")
@@ -495,23 +552,31 @@ export function buildKit(input, locale = "en") {
   if (approved.length) {
     const section = "\n\n## " + p("Confirmed interview decisions") + "\n\n";
     const notes = approved.map((proposal, i) => {
-      const id = "AI-" + (i + 1);
+      const number = input.interview.indexOf(turns[i]) + 1;
+      const id = "AI-" + number;
       const d = proposal.decision;
-      const lines = [id, quote(d ? d.value : proposal.explanation)];
+      const deferred = proposal.extension?.targetSkill
+        ? !fitsBoundary(proposal.extension.targetSkill)
+        : proposal.skills.length > 0 && !proposal.skills.some(fitsBoundary);
+      const review = t("Revisit this earlier interview item if the current access or storage boundary changes.");
+      const lines = [id, ...(deferred ? [review] : []), quote(d ? d.value : proposal.explanation)];
       if (proposal.extension) {
-        const path = "skills/project-interview-" + (i + 1) + "/SKILL.md";
+        const base = deferred ? "reference/skills/" : "skills/";
+        const folder = "project-interview-" + number;
+        const path = base + folder + "/SKILL.md";
         const ext = proposal.extension;
-        files[path] = "---\nname: project-interview-" + (i + 1) + "\ndescription: " + JSON.stringify(ext.title) +
+        files[path] = "---\nname: " + folder + "\ndescription: " + JSON.stringify(ext.title) +
           "\n---\n\n# " + ext.title + "\n\n" + p("Project-only skill") + " · " + id + "\n\n" +
+          (deferred ? review + "\n\n" : "") +
           quote(ext.instruction) + "\n\n## " + t("Verify") + "\n\n" + quote(proposal.check) + "\n";
         if (ext.targetSkill) {
-          const target = "skills/" + ext.targetSkill + "/SKILL.md";
-          files[target] += "\n\n[" + p("Project-only skill") + " · " + id + "](../project-interview-" + (i + 1) + "/SKILL.md)\n";
+          const target = base + ext.targetSkill + "/SKILL.md";
+          files[target] += "\n\n[" + p("Project-only skill") + " · " + id + "](../" + folder + "/SKILL.md)\n";
         }
         lines.push("[" + p("Project-only skill") + "](" + path + ")");
-        files["START_HERE.md"] += "\n- [" + id + "](" + path + ")";
+        if (!deferred) files["START_HERE.md"] += "\n- [" + id + "](" + path + ")";
       }
-      files["VERIFICATION.md"] += "\n\n### " + id + "\n\n" + quote(proposal.check) + "\n\n" + t("Status") + ": " + t("Not run") + "\n";
+      files["VERIFICATION.md"] += "\n\n### " + id + "\n\n" + (deferred ? review + "\n\n" : "") + quote(proposal.check) + "\n\n" + t("Status") + ": " + t("Not run") + "\n";
       return lines.join("\n\n");
     });
     files["PRODUCT_SPEC.md"] += section + notes.join("\n\n") + "\n";

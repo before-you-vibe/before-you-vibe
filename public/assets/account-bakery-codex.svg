@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="560" height="230" viewBox="0 0 560 230" role="img" aria-labelledby="title desc">
   <title id="title">OpenAI Codex setup workflow</title>
-  <desc id="desc">Sign in with ChatGPT Plus → Open the kit in Codex → Ask about the starter file.</desc>
+  <desc id="desc">Sign in with ChatGPT → Open the app project → Ask about the starter file.</desc>
   <defs><pattern id="grain" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".68" fill="#977953" opacity=".22"/><circle cx="6" cy="5" r=".45" fill="#977953" opacity=".20"/></pattern></defs>
   <rect width="560" height="230" rx="12" fill="#f3e8d0"/>
   <rect width="560" height="230" rx="12" fill="url(#grain)"/>
@@ -19,7 +19,7 @@
       <path fill="#d6a480" d="M10 42a17 17 0 0 1 31-9h34v9h-5v8H59v-5H43A17 17 0 0 1 10 42Z"/><circle cx="25" cy="42" r="5" fill="#fff8e8"/><path d="M45 38h21"/>
     </g>
     <path d="M-40 142h80" stroke="#b6a281"/>
-    <text y="169" fill="#423426" font-family="Georgia, serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Sign in with</tspan><tspan x="0" dy="24">ChatGPT Plus</tspan></text>
+    <text y="169" fill="#423426" font-family="Georgia, serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Sign in with</tspan><tspan x="0" dy="24">ChatGPT</tspan></text>
   </g>
   <g transform="translate(280)">
     <circle cy="87" r="55" fill="#fff8e8" stroke="#bda786" stroke-width="1.2"/>
@@ -30,7 +30,7 @@
       <rect fill="#fff8e8" x="8" y="15" width="68" height="52" rx="5"/><path fill="#648269" d="M8 20q0-5 5-5h58q5 0 5 5v9H8Z"/><path d="M17 22h1m6 0h1m6 0h1m-10 18 9 7-9 7m16 0h14"/><path fill="#ebce8e" d="M59 51h9v6h-9Z"/>
     </g>
     <path d="M-40 142h80" stroke="#b6a281"/>
-    <text y="169" fill="#423426" font-family="Georgia, serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Open the kit</tspan><tspan x="0" dy="24">in Codex</tspan></text>
+    <text y="169" fill="#423426" font-family="Georgia, serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Open the</tspan><tspan x="0" dy="24">app project</tspan></text>
   </g>
   <g transform="translate(471)">
     <circle cy="87" r="55" fill="#fff8e8" stroke="#bda786" stroke-width="1.2"/>

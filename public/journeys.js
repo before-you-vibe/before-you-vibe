@@ -22,6 +22,7 @@ export function mountJourneys(snapshot, restore) {
   const find = id => panel.querySelector("#"+id);
   const note = find("journey-status");
   const code = find("private-code");
+  const generatedCode = find("backup-code");
   const file = find("journey-file");
   const backups = find("backup-result");
   let last;
@@ -31,10 +32,27 @@ export function mountJourneys(snapshot, restore) {
     last = undefined;
     backups.hidden = true;
     code.value = "";
+    generatedCode.value = "";
     file.value = "";
     note.textContent = "";
   }
-  panel.addEventListener("toggle", () => { if (!panel.open) clearSecrets(); });
+  const summary = panel.querySelector("summary");
+  function closePanel() {
+    panel.open = false;
+    document.querySelector("#stage-title")?.focus({preventScroll:true});
+  }
+  find("back-to-guide").onclick = closePanel;
+  panel.addEventListener("toggle", () => {
+    if (panel.open) return;
+    clearSecrets();
+    delete panel.dataset.recover;
+    summary.textContent = t("My journeys");
+    if (location.hash === "#journeys") {
+      const url = new URL(location.href);
+      url.hash = "";
+      history.replaceState(null, "", url);
+    }
+  });
   function list() {
     const items = find("journey-list");
     items.replaceChildren();
@@ -50,7 +68,7 @@ export function mountJourneys(snapshot, restore) {
         when.textContent = [title, date.toLocaleString(documentLocale())].filter(Boolean).join(" · ");
         row.append(when, " ");
         for (const [label, action] of [["Reopen", async () => {
-          if (await restore(checkedSnapshot(JSON.parse(localStorage.getItem(key))))) panel.open = false;
+          if (await restore(checkedSnapshot(JSON.parse(localStorage.getItem(key))))) closePanel();
         }],["Delete", () => {
           if (confirm(t("Delete this saved copy?"))) { localStorage.removeItem(key); list(); }
         }]]) {
@@ -62,6 +80,7 @@ export function mountJourneys(snapshot, restore) {
         items.append(row);
       }
     } catch { /* A portable export still works when browser storage is disabled. */ }
+    find("saved-journeys").hidden = items.childElementCount === 0;
   }
   list();
   window.addEventListener("storage", e => { if (!e.key || e.key.startsWith(prefix)) list(); });
@@ -77,29 +96,54 @@ export function mountJourneys(snapshot, restore) {
     try {
       const result = await makeCode(snapshot());
       if (id !== generation) return;
-      last = result; backups.hidden = false; code.value = last.code; code.focus(); code.select();
+      last = result; backups.hidden = false;
+      generatedCode.value = last.code; generatedCode.focus(); generatedCode.select();
       note.textContent = t("Keep this code somewhere private. Anyone with it can open this copy.");
     } catch { note.textContent = t("Could not create the backup in this browser."); }
   };
   find("copy-code").onclick = async () => {
-    try { await navigator.clipboard.writeText(code.value); note.textContent = t("Copied."); }
-    catch { code.focus(); code.select(); note.textContent = t("Select and copy the text below."); }
+    try { await navigator.clipboard.writeText(generatedCode.value); note.textContent = t("Copied."); }
+    catch { generatedCode.focus(); generatedCode.select(); note.textContent = t("Select and copy the text below."); }
   };
   find("backup-file").onclick = () => {
     if (!last) return;
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([last.file],{type:"application/octet-stream"}));
     a.download = "before-you-vibe-journey.byv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    code.value = last.key; code.focus(); code.select();
+    generatedCode.value = last.key; generatedCode.focus(); generatedCode.select();
     note.textContent = t("Keep this key separately. You need both the file and the key to restore.");
   };
-  find("recover-journey").onclick = async () => {
+  find("restore-form").onsubmit = async event => {
+    event.preventDefault();
+    const id = ++generation;
     const selected = file.files[0];
     try {
       if (selected && selected.size > maxCodeLength) throw new Error();
       const s = checkedSnapshot(await readCode(code.value, selected ? await selected.text() : undefined));
-      if (await restore(s)) { clearSecrets(); panel.open = false; }
-    } catch { note.textContent = t("Could not restore. Check the entire code, or select the matching file and key."); }
+      if (generation !== id || !panel.open) return;
+      if (await restore(s)) closePanel();
+    } catch {
+      if (generation === id && panel.open) note.textContent = t("Could not restore. Check the entire code, or select the matching file and key.");
+    }
   };
-  if (location.hash === "#journeys") panel.open = true;
+  function syncRecoveryLink() {
+    if (location.hash === "#journeys") {
+      panel.dataset.recover = "";
+      summary.textContent = t("Recover my journey");
+      panel.open = true;
+      code.focus({ preventScroll:true });
+      panel.scrollIntoView({ block:"nearest" });
+    } else if (panel.hasAttribute("data-recover")) {
+      closePanel();
+    }
+  }
+  window.addEventListener("hashchange", syncRecoveryLink);
+  syncRecoveryLink();
+  // The native fragment jump at load can move focus back to the page body.
+  if (document.readyState !== "complete" && location.hash === "#journeys") {
+    window.addEventListener("load", () => requestAnimationFrame(() => {
+      if (panel.open && location.hash === "#journeys" && document.activeElement === document.body)
+        code.focus({ preventScroll:true });
+    }), { once:true });
+  }
 }

@@ -11,15 +11,15 @@ Linked requirements: REQ-07.
 
 ## Prepare
 
-Model membership as a relation between verified subject and workspace, with a role. Make each private resource belong to exactly one workspace. Derive identity from the server session; treat a workspace URL as a requested scope. Use a unique membership key. Scope invitations, lists, downloads, search and background jobs to that workspace.
+Confirm whether the product has one shared group, several isolated workspaces with one active membership per user, or users in multiple workspaces. For one group, apply its actual roles and record ownership. For isolated workspaces, give each private resource a workspace and model membership between verified user, workspace and role. Enforce a unique membership pair and, when required, a single active workspace per user.
 
 ## Implement
 
-On every protected operation check the current membership and capability. A verified workspace administrator may revoke one membership through a dedicated management path. Avoid storing an authoritative list of memberships in long-lived sessions. Purge or partition affected caches on removal. Build a table of roles and actions for the owner to approve. Distinguish the actor who can assign an instructor from a learner who may edit only their own progress. Include queued exports and membership changes in the same model.
+Derive identity from the verified session and check current membership and capability on every protected operation. The URL selects a requested workspace. Apply the same scope to lists, search, invitations, files, cache keys and jobs that exist in the product. Check queued exports when they run and when they are downloaded. Let only the designated role revoke membership and invalidate affected caches.
 
 ## Verify
 
-Create Alex in Acme and Birch. Open both. Remove Alex from Acme, then open the same Acme URL in Alex’s existing session. Require a denial with no contents; also reopen Birch and require normal access. Record separate observations. Revoke a member after an export is queued. When the job runs and when its result is downloaded, the current authorization policy still applies. Record the effect on the other workspace.
+Choose the test matching the agreed model. In one group, revoke a member and confirm an unrelated member retains access. For a single active membership, try to add a second and verify that the first remains valid and the second workspace stays private. For multiple memberships, let Alex open Acme and Birch, revoke Acme and revisit both in the same session. Acme denies content and Birch still opens. Record each actual result.
 
 ## Official references
 

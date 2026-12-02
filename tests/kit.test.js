@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { samples, visible } from "../public/catalog.js";
 import { buildKit } from "../public/kit.js";
+import { presets } from "../public/presets.js";
+import { acceptTurn, addTurn } from "../public/interview.js";
 import { zip } from "../public/zip.js";
 import { mkdtemp, writeFile, rm, readFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -103,5 +105,83 @@ test("an explicit confirmation never treats uncertainty in a supported language 
     const kit = buildKit({ idea, confirmed: { idea: JSON.stringify([idea, ""]) } });
     assert.ok(kit.open.some((q) => q.key === "idea"));
     assert.ok(!kit.confirmed.some((q) => q.key === "idea"));
+  }
+});
+
+test("the first rehearsal follows an edited result or ownership boundary", () => {
+  const success = "The chosen company appears on a printable receipt.";
+  for (const locale of ["en", "it", "es", "pt-BR", "fr"]) {
+    const edited = buildKit({ ...samples.portal, success }, locale);
+    assert.equal(edited.rehearsal[2], success);
+    assert.ok(edited.files["FIRST_CHECK.md"].includes(success));
+    const exclusive = buildKit({ ...samples.portal, membership: "No" }, locale);
+    assert.doesNotMatch(exclusive.rehearsal.join(" "), /Birch/);
+    assert.ok(exclusive.files["VERIFICATION.md"].includes("V-07d"));
+  }
+});
+
+test("Supabase tenant policies use the existing data path and other database engines keep their own migrations", () => {
+  const answers = { ...samples.portal, stack: "Keep an existing stack" };
+  const supabase = buildKit({ ...answers, existing: "Supabase Auth and Data API" });
+  assert.match(supabase.files["skills/rls/SKILL.md"], /Supabase Data API/);
+  assert.match(supabase.rows.find(row => row.id === "32").checks[0].action, /actual driver or Data API/);
+  const mysql = buildKit({ ...answers, existing: "Laravel and MySQL" });
+  assert.ok(mysql.files["reference/skills/rls/SKILL.md"]);
+  assert.ok(!mysql.rows.some(row => row.id === "32"));
+  assert.ok(mysql.files["skills/ownership/SKILL.md"]);
+});
+
+test("an open data boundary leaves hosted procedures in the library until the route is decided", () => {
+  const input = { ...presets.dashboard.answers, runtime: "Not sure", markets: "Not sure" };
+  for (const lang of ["en", "it", "es", "pt-BR", "fr"]) {
+    const draft = buildKit(input, lang);
+    for (const id of ["01", "23", "40", "42"])
+      assert.ok(draft.rows.find(row => row.id === id).missing.includes("runtime"));
+    for (const skill of ["identity", "hosting", "neon"]) {
+      assert.ok(draft.files["reference/skills/" + skill + "/SKILL.md"]);
+      assert.ok(!draft.files["skills/" + skill + "/SKILL.md"]);
+    }
+    const local = buildKit({ ...input, runtime: "In this browser only" }, lang);
+    assert.deepEqual(local.rows.find(row => row.id === "40").missing, []);
+    assert.ok(local.rows.find(row => row.id === "24").missing.includes("markets"));
+    assert.notEqual(draft.files["skills/security/SKILL.md"], local.files["skills/security/SKILL.md"]);
+    const server = buildKit({ ...input, runtime: "On a server" }, lang);
+    assert.ok(server.files["skills/identity/SKILL.md"]);
+    assert.ok(server.files["skills/hosting/SKILL.md"]);
+  }
+});
+
+test("a customized lesson uses the same workflow as the first check", () => {
+  for (const lang of ["en", "it", "es", "pt-BR", "fr"]) {
+    const a = { ...samples.portal, files: "No", membership: "No", stack: "Keep an existing stack", existing: "Rails, SQLite" };
+    const kit = buildKit(a, lang);
+    const lesson = kit.files["LEARN_THIS_RECIPE.md"];
+    assert.ok(lesson.includes("[FIRST_CHECK.md](FIRST_CHECK.md)"));
+    assert.ok(lesson.includes(a.existing));
+    assert.doesNotMatch(lesson + kit.files["FIRST_CHECK.md"], /Birch/);
+  }
+});
+
+test("a previous hosted interview procedure stays available as a reference after switching to browser memory", () => {
+  const a = { ...presets.dashboard.answers, store: "Yes", relational: "Yes" };
+  const proposal = { explanation: "Use a Neon development project for a server prototype.",
+    decision: {key: "project", value: "Test the online path with Neon."}, skills: ["neon"], complete: true, nextQuestion: "",
+    check: "Read the saved record from Neon.", extension: { title: "Hosted prototype", instruction: "Use the approved development database.", targetSkill: "neon" } };
+  const answers = acceptTurn(addTurn(a, "Where will it run?", "Test the server version.", proposal));
+  const online = buildKit(answers);
+  assert.ok(online.files["skills/neon/SKILL.md"]);
+  for (const lang of ["en", "it", "es", "pt-BR", "fr"]) {
+    const offline = buildKit({ ...answers, store: "No", runtime: "In this browser only" }, lang);
+    assert.ok(offline.files["reference/skills/neon/SKILL.md"].includes("../project-interview-1/SKILL.md"));
+    assert.ok(offline.files["reference/skills/project-interview-1/SKILL.md"].includes(proposal.extension.instruction));
+    assert.ok(!offline.files["skills/neon/SKILL.md"]);
+    assert.ok(!offline.files["skills/project-interview-1/SKILL.md"]);
+    assert.ok(offline.files["PRODUCT_SPEC.md"].includes(proposal.decision.value));
+    assert.ok(!offline.files["START_HERE.md"].includes("project-interview-1"));
+    const existing = buildKit({ ...answers, stack: "Keep an existing stack", existing: "SQLite on the existing server" }, lang);
+    assert.ok(existing.files["reference/skills/project-interview-1/SKILL.md"]);
+    assert.ok(!existing.files["skills/neon/SKILL.md"]);
+    const retained = buildKit({ ...answers, stack: "Keep an existing stack", existing: "Neon Postgres" }, lang);
+    assert.ok(retained.files["skills/project-interview-1/SKILL.md"]);
   }
 });

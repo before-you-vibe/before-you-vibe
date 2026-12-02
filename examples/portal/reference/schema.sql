@@ -6,14 +6,18 @@ CREATE SCHEMA byv;
 REVOKE ALL ON SCHEMA byv FROM PUBLIC;
 GRANT USAGE ON SCHEMA byv TO byv_runtime;
 
+-- Only the migration/provisioning identity manages workspace IDs.
+CREATE TABLE byv.workspaces (
+  workspace text PRIMARY KEY CHECK (workspace <> '')
+);
 CREATE TABLE byv.memberships (
   subject text NOT NULL CHECK (subject <> ''),
-  workspace text NOT NULL,
+  workspace text NOT NULL REFERENCES byv.workspaces,
   permission text NOT NULL CHECK (permission IN ('reader', 'editor')),
   PRIMARY KEY (subject, workspace)
 );
 CREATE TABLE byv.documents (
-  workspace text NOT NULL,
+  workspace text NOT NULL REFERENCES byv.workspaces,
   document_id text NOT NULL,
   title text NOT NULL,
   PRIMARY KEY (workspace, document_id)
@@ -31,7 +35,9 @@ CREATE POLICY provision_documents ON byv.documents TO CURRENT_USER
 GRANT SELECT ON byv.memberships TO byv_runtime;
 GRANT SELECT, INSERT, DELETE, UPDATE (title) ON byv.documents TO byv_runtime;
 CREATE POLICY own_memberships ON byv.memberships FOR SELECT TO byv_runtime
-  USING (subject = nullif(current_setting('byv.subject', true), ''));
+  USING (subject = nullif(current_setting('byv.subject', true), '')
+     AND workspace = nullif(current_setting('byv.workspace', true), ''));
+-- These predicates read memberships under the runtime role and its policy above.
 CREATE POLICY member_reads ON byv.documents FOR SELECT TO byv_runtime
   USING (EXISTS (SELECT 1 FROM byv.memberships m WHERE m.workspace = documents.workspace));
 CREATE POLICY editor_inserts ON byv.documents FOR INSERT TO byv_runtime

@@ -6,7 +6,7 @@ import {
 } from "./decisions.js";
 import { browserOnly, agentChoices, editorChoices } from "./build-profile.js";
 import { dashboardModes, isDashboard } from "./dashboard.js";
-export const VERSION = "0.6.0";
+export const VERSION = "1.0.0";
 export const stages = [
   "The idea",
   "People & access",

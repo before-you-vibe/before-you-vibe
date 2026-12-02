@@ -1,6 +1,6 @@
 // Used by the website and the offline account guide.
 export const codingIntro =
-  "A coding agent is the only subscription we recommend budgeting for when you start. Pick one: Claude Code, Codex or Google Antigravity. Their starter subscriptions are about US$20/month. You can try an agent your account already includes first. Monthly prices shown are US list prices before tax. Sign in to the agent with your subscription account. To call a provider’s model from your app, use its separate developer API and billing account. Included agent usage, overage credits and API credits pay for different things.";
+  "Start with one coding tool you can already access. Open the app’s project folder in your editor. Give the agent the path to START_HERE.md inside the extracted kit. A coding agent is the only subscription we recommend budgeting for if its included usage becomes insufficient. The prices below are US examples. Check local currency, taxes, eligibility and renewal terms before subscribing. Using a model API in the app has separate billing.";
 
 export const codingPlans = [
   {
@@ -12,14 +12,14 @@ export const codingPlans = [
     pro: "A good fit if you want the agent to work in your project folder and explain its plan before editing. Use the terminal, VS Code, JetBrains or the Claude desktop app.",
     con: "Claude chat and Claude Code draw from the same allowance. Long sessions and large files can use up Pro sooner.",
     steps: [
-      "Sign up for Claude with Google or email. Open the upgrade page and choose monthly Pro.",
-      "Install Claude Code from the quickstart. Open your project folder, start Claude Code and sign in with the Claude account you upgraded.",
+      "Check whether your existing individual or work account includes Claude Code. For an individual subscription, compare Pro with the coding tools you already have before choosing a plan.",
+      "Install Claude Code from the quickstart. Open your project folder and sign in with the account that provides access.",
       "Ask the agent to read START_HERE.md and explain the first task before editing. Check your remaining allowance in Claude Settings under Usage.",
     ],
     limit:
       "Pro and Max have five-hour and weekly limits. Verified Ultra accounts have a weekly limit and can keep working past five hours. Leave optional usage credits off to stick to your subscription price. Claude Code can use an ANTHROPIC_API_KEY for separately metered API usage. Max and Ultra can claim monthly Claude API credits for eligible API calls through a linked Console organization.",
     links: [
-      ["Sign up and upgrade", "https://claude.ai/upgrade"],
+      ["Open Claude", "https://claude.ai/"],
       ["Claude plans", "https://claude.com/pricing"],
       ["Claude Code quickstart", "https://code.claude.com/docs/en/quickstart"],
       [
@@ -41,7 +41,7 @@ export const codingPlans = [
     pro: "A good fit if you already use ChatGPT and want to open a local project in its desktop app. Eligible cloud access lets you send longer coding tasks to run in the background.",
     con: "Local and cloud tasks share the allowance, and cloud tasks can use it faster. ChatGPT Work and other included agent features can draw from the same pool.",
     steps: [
-      "Create a personal ChatGPT account. Open your profile, select Upgrade Plan and choose Get Plus.",
+      "Sign in with your existing ChatGPT account or create a Free account where available. Try a small local task first. Check cloud access and local pricing if your work needs more.",
       "Open Codex in the ChatGPT desktop app, or install the Codex terminal client or editor extension. Sign in with your ChatGPT account and select your project folder.",
       "Ask Codex to read START_HERE.md and suggest a small change. Use Settings › Usage to check your allowance and reset time.",
     ],
@@ -49,7 +49,7 @@ export const codingPlans = [
       "Plus has a five-hour usage window and weekly limits can also apply. Model choice and task size affect how quickly you hit them. Eligible users can buy extra ChatGPT credits. Keep automatic top-ups off for a fixed subscription budget. API-key sessions use separate API billing. Eligible Pro accounts can claim monthly API credits for a linked API organization.",
     links: [
       ["Create a ChatGPT account", "https://chatgpt.com/auth/login"],
-      ["Upgrade to Plus", "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus"],
+      ["Plus plan details", "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus"],
       ["Codex plans and limits", "https://learn.chatgpt.com/docs/pricing"],
       [
         "Get started with Codex",
@@ -71,14 +71,14 @@ export const codingPlans = [
     pro: "A good fit for web apps if you want the agent to open your running app in a browser and check the interface. Work in the Antigravity app, a supported editor or the terminal.",
     con: "Standard promotional trials can offer fewer models and lower agent limits than paid Pro. Confirm the allowance on the account you plan to use.",
     steps: [
-      "Create or sign in to a personal Google Account. Open Google One and select Google AI Pro.",
+      "Sign in with an eligible personal Google Account. Try Antigravity with the included weekly allowance. Check Google One pricing for your country if you need a higher quota.",
       "Install the Antigravity app or a supported editor extension from the getting-started guide. Sign in using the same personal Google Account and open the project folder.",
-      "Ask Antigravity to read START_HERE.md and propose the first small change. In settings, review baseline quota and set AI Credit Overages to Never for a fixed subscription budget.",
+      "Ask Antigravity to read START_HERE.md and propose one small change. Review the quota in Settings. On an eligible paid plan, set AI Credit Overages to Never if you want to stay within the included usage.",
     ],
     limit:
       "Paid Pro quota refreshes every five hours until the weekly limit. Complex tasks can consume more of it. Eligible accounts can claim US$10/month in separate GenAI and Cloud developer credits. Gemini API calls use a separate project and billing, where eligible credits can offset some usage.",
     links: [
-      ["Sign up for Google AI Pro", "https://one.google.com/about/google-ai-plans/"],
+      ["Compare Google AI plans", "https://one.google.com/about/google-ai-plans/"],
       ["Install and sign in", "https://antigravity.google/docs/getting-started"],
       ["Antigravity quota and overages", "https://antigravity.google/docs/plans/"],
       [

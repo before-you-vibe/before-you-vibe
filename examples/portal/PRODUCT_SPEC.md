@@ -1,10 +1,10 @@
 # Product specification
 
-Catalog 0.6.0 · Brief revision d2fd179f
+Catalog 1.0.0 · Brief revision eed08110
 
 ## Start here
 
-Read PRODUCT_SPEC.md. Summarize the first workflow and its open decisions. Read the linked skills and VERIFICATION.md. Implement one unblocked workflow in the existing project. Run its checks, record the observations by ID, and ask me before changing the expected behavior.
+Read PRODUCT_SPEC.md and BUILD_DECISIONS.md. Inspect the existing project. Identify the first workflow, its access boundary and any decision blocking it. Use the linked skills to build one unblocked path with fictional data. Run FIRST_CHECK.md, record the observed result by ID in VERIFICATION.md and ask me before changing the expected behavior.
 
 ## Owner context
 
@@ -105,6 +105,12 @@ What should that person accomplish on their first visit?
 
 What outcomes will show that it works?
 > The correct company document opens and its title matches the selected record.
+
+What is the primary access boundary?
+> Several client workspaces
+
+Does your app keep records between visits?
+> Yes
 
 Guidance: skills/workflow/SKILL.md
 
@@ -258,6 +264,36 @@ Do records need relationships or shared queries?
 
 Guidance: skills/rls/SKILL.md
 
+### REQ-41 — Response time at expected volume
+
+Suggested inputs awaiting owner confirmation
+
+What should that person accomplish on their first visit?
+> Open a document belonging to the selected company.
+
+Which task needs to work by keyboard and on a phone?
+> Open a company document using a phone or keyboard.
+
+Guidance: skills/experience/SKILL.md
+
+### REQ-42 — Release and recovery rehearsal
+
+Suggested inputs awaiting owner confirmation
+
+What should that person accomplish on their first visit?
+> Open a document belonging to the selected company.
+
+How will the first release be used?
+> Internal tool
+
+What is the primary access boundary?
+> Several client workspaces
+
+Does your app keep records between visits?
+> Yes
+
+Guidance: skills/hosting/SKILL.md
+
 ### REQ-40 — Client portal practice
 
 Suggested inputs awaiting owner confirmation
@@ -267,6 +303,12 @@ What should that person accomplish on their first visit?
 
 What outcomes will show that it works?
 > The correct company document opens and its title matches the selected record.
+
+What is the primary access boundary?
+> Several client workspaces
+
+Does your app keep records between visits?
+> Yes
 
 Guidance: skills/workflow/SKILL.md
 

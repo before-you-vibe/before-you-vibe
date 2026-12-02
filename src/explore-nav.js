@@ -5,7 +5,7 @@ export function exploreNav(world, locale, guide = false) {
   const links = [
     ["Blog", "/blog"],
     ["App kits", "/" + (world || "bakery") + "#presets"],
-    ["Choose a world", "/"],
+    ["Choose a world", "/#world-heading"],
     ["Free developer tools", world ? "/accounts?world=" + world : "/accounts"],
     ["Connect your AI", world ? "/" + world + "/connect" : "/connect.html"],
     ["Contribute", "/#community"],

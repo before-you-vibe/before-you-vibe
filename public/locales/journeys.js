@@ -1,5 +1,9 @@
 const columns = { en:0, it:1, es:2, "pt-BR":3, fr:4 };
 const messages = new Map([
+  ["Paste your private code or file key", "Incolla il codice privato o la chiave del file", "Pega el código privado o la clave del archivo", "Cole o código privado ou a chave do arquivo", "Collez le code privé ou la clé du fichier"],
+  ["Restore with an encrypted file", "Usa un file cifrato", "Usar un archivo cifrado", "Usar um arquivo criptografado", "Utiliser un fichier chiffré"],
+  ["Saved on this device", "Copie salvate sul dispositivo", "Copias guardadas en este dispositivo", "Cópias salvas neste dispositivo", "Copies enregistrées sur cet appareil"],
+  ["Back to planner", "Torna al planner", "Volver al planificador", "Voltar ao planejador", "Revenir au planificateur"],
   ["Reporting period","Periodo di riferimento","Periodo del informe","Período do relatório","Période du rapport"],
   ["Copy code or key","Copia codice o chiave","Copiar código o clave","Copiar código ou chave","Copier le code ou la clé"],
   ["Copied.","Copiato.","Copiado.","Copiado.","Copié."],

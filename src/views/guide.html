@@ -22,7 +22,7 @@
       <a href="#main" class="skip">Skip to guide</a>
       <a href="#step-controls" class="skip">Skip to step controls</a>
       <header class="bar wrap">
-        <a class="brand" href="{{base}}"
+        <a class="brand" href="{{base}}" aria-label="{{portalLabel}}"
           ><img src="/assets/byv-badge.webp" width="78" height="36" alt="" /><span
             >Before You Vibe</span
           ></a
@@ -43,18 +43,33 @@
         </div>
         <details class="draft-tools journey-tools" id="journeys">
           <summary>My journeys</summary>
-          <p>Save a copy here or take it to another device. Each copy includes your answers, notes and AI interview.</p>
-          <button type="button" class="small" id="save-journey">Save a copy on this device</button>
-          <ul id="journey-list"></ul>
-          <button type="button" class="small" id="make-backup">Create a private recovery code</button>
-          <p>On another device, open My journeys and enter your code. BYV cannot retrieve a lost code. For long journeys, you can download an encrypted file and keep its key separately.</p>
-          <div id="backup-result" hidden><button type="button" class="small" id="copy-code">Copy code or key</button> <button type="button" class="small" id="backup-file">Download encrypted file and show key</button></div>
-          <label for="private-code">Private code or file key</label>
-          <textarea id="private-code" rows="2" autocomplete="off" spellcheck="false" autocapitalize="off" translate="no"></textarea>
-          <label for="journey-file">Encrypted file (only with a file key)</label>
-          <input type="file" id="journey-file" accept=".byv">
-          <button type="button" class="small" id="recover-journey">Restore this journey</button>
+          <form id="restore-form">
+            <label for="private-code">Paste your private code or file key</label>
+            <textarea id="private-code" rows="2" autocomplete="off" spellcheck="false" autocapitalize="off" translate="no" required></textarea>
+            <details><summary>Restore with an encrypted file</summary>
+              <label for="journey-file">Encrypted file (only with a file key)</label>
+              <input type="file" id="journey-file" accept=".byv">
+            </details>
+            <button type="submit" class="primary" id="recover-journey">Restore this journey</button>
+          </form>
           <p role="status" id="journey-status"></p>
+          <div id="saved-journeys" hidden>
+            <h2>Saved on this device</h2>
+            <ul id="journey-list"></ul>
+          </div>
+          <div class="journey-save">
+            <p>Save a copy here or take it to another device. Each copy includes your answers, notes and AI interview.</p>
+            <button type="button" class="small" id="save-journey">Save a copy on this device</button>
+            <button type="button" class="small" id="make-backup">Create a private recovery code</button>
+            <p>On another device, open My journeys and enter your code. BYV cannot retrieve a lost code. For long journeys, you can download an encrypted file and keep its key separately.</p>
+            <div id="backup-result" hidden>
+              <label for="backup-code">Private code or file key</label>
+              <textarea id="backup-code" rows="2" readonly spellcheck="false" translate="no"></textarea>
+              <button type="button" class="small" id="copy-code">Copy code or key</button>
+              <button type="button" class="small" id="backup-file">Download encrypted file and show key</button>
+            </div>
+          </div>
+          <button id="back-to-guide" type="button" class="small">Back to planner</button>
         </details>
         <section id="screen" aria-labelledby="stage-title"></section>
         <p class="model-help">
@@ -73,7 +88,7 @@
         <p id="status" class="sr" role="status"></p>
       </main>
       <footer class="wrap footer">
-        <span>Before You Vibe · Public alpha</span
+        <span>Before You Vibe · 1.0</span
         ><a href="https://github.com/before-you-vibe/before-you-vibe/issues"
           >Report a problem</a
         >

@@ -40,7 +40,7 @@ function frame(root, locale, heading, body, t) {
   return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${heading} · BYV Learning Lab</title><link rel="stylesheet" href="${root}/lab.css"></head>
   <body><header><a href="${root}">BYV Learning Lab</a><a href="${root}/download">${t("Download local lab")}</a></header><main><h1>${heading}</h1>${body}</main></body></html>`;
 }
-export function learningLab({ rooms, asset }) {
+export function learningLab({ rooms, asset, siteNavigation = false }) {
   return async function handle(req, res, url, {
     locale = "en",
     root = basePath,
@@ -64,7 +64,8 @@ export function learningLab({ rooms, asset }) {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader(
       "Content-Security-Policy",
-      "default-src 'none'; style-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+      "default-src 'none'; style-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" +
+        (siteNavigation ? "; script-src 'self'" : ""),
     );
     const route = url.pathname.slice(basePath.length).replace(/^\//, "");
     if (["GET", "HEAD"].includes(req.method) && ["lab.css", "download"].includes(route))

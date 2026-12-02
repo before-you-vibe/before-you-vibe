@@ -107,6 +107,7 @@ body {
 .kit-card p {
   margin: 0.35rem 0 1.1rem;
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 .kit-card .kit-links {
   margin-top: auto;

@@ -54,7 +54,9 @@ function appCards(base, locale) {
         const [, action, expected] = firstCheck(recipeLessons[id], kit.answers, locale);
         return `<article class="kit-card">
     <div class="app-type-row"><h3>${title}</h3><app-example data-title="${title}">${escape(plannerText(locale, appExamples[id]))}</app-example></div><p>${escape(plannerText(locale, kit.summary))}</p>
-    <details class="recipe-check"><summary>${t("Try this in the preview")}</summary><p>${escape(action)}</p></details>
+    <details class="recipe-check"><summary>${t("Read the steps")}</summary><p>${escape(action)}</p>
+      ${id === "dashboard" ? `<p><a href="/#invoice-heading">${t("Try it with three invoices")}</a></p>` : ""}
+      <a download href="/downloads/checks/${id}.md">${t("Download the check sheet")}</a></details>
     <p class="kit-outcome"><strong>${t("Expected result")}</strong> · ${escape(expected)}</p>
     <div class="kit-links"><a class="download" download href="/downloads/${id}.zip" aria-label="${locale === "en" ? "Download ZIP for " : t("Download ZIP") + ": "}${title}">${t("Download ZIP")}</a>
     <a href="${base}/guide?sample=${id}&amp;start=1" aria-label="${locale === "en" ? "Customize " : t("Customize") + ": "}${title}">${t("Customize")}</a></div>
@@ -108,7 +110,7 @@ function accountCard(p, world, locale) {
   return `<article id="${escape(p.id)}" class="provider">
     <div class="provider-body"><h3${legacy < 0 ? "" : ` id="platform-${legacy + 1}"`}>${t(p.name)}</h3>
     <p>${escape(toolSummary(p.id, locale))}</p>
-    <details name="setup-${p.category}"><summary>${t("Set up and verify")} ${escape(p.name.split(" · ")[0])}</summary>
+    <details name="setup-${p.category}"><summary>${t("Set up and verify")} ${t(p.name.split(" · ")[0])}</summary>
     <img class="diagram" loading="lazy" width="560" height="230" src="${locale === "en" ? "" : "/" + locale.toLowerCase()}/assets/account-${world}-${escape(p.id)}.svg" alt="${t(accountArtAlt[p.id])}">
     <p>${t(p.offer)}</p><dl><dt>${t("What works well")}</dt><dd>${t(p.pro)}</dd><dt>${t("What to watch")}</dt><dd>${t(p.con)}</dd></dl><ol>${p.steps.map(step => `<li>${t(step)}</li>`).join("")}</ol><p>${t(p.limit)}</p>
     <div class="source-links">${links}</div></details></div></article>`;
@@ -118,7 +120,7 @@ function renderAccounts(world, locale) {
   const t = (message) => escape(accountCopy(locale, editorial(locale, message)));
   const fields = {
     world, worldName: t(worlds[world].name), hero: escape(worlds[world].hero),
-    checked: t(checked), local: t(localTools),
+    checked: t(checked), local: t(localTools), exploreNav: exploreNav(world, locale),
     editions: Object.keys(worlds).map(id => `<a href="/accounts?world=${id}"${id === world ? ' aria-current="page"' : ""}>${t(id === "bakery" ? "Bakery edition" : "Shelter edition")}</a>`).join(" "),
     index: chapters.map(([id,title]) => `<a href="#${id}">${t(title)}</a>`).join(" "),
     sections: chapters.map(([id,title,intro]) => `<section class="chapter" id="${id}" aria-labelledby="${id}-heading">
@@ -128,16 +130,23 @@ function renderAccounts(world, locale) {
   return editorialMarkup(locale, templates.accounts).replace(/{{(\w+)}}/g, (_, key) => fields[key]);
 }
 
+function pilotEntry(locale, world = "bakery") {
+  const t = message => escape(editorial(locale, message));
+  return `<div class="pilot-entry"><a href="/${world}/guide?start=1&amp;pilot=1">${t("Open the AI interview with your invitation")}</a> <span>${t("MiniMax is our first sponsor.")}</span> <a href="/trust#participate">${t("Request an invitation")}</a></div>`;
+}
+
 export function renderPage(page, id, locale = "en") {
   locale = normalizeLocale(locale);
   if (page === "trust") return editorialMarkup(locale, templates.trust)
     .replace("{{count}}", String(Object.keys(presets).length)).replace("{{exploreNav}}", exploreNav(undefined, locale));
-  if (page === "partners") return editorialMarkup(locale, templates.partners);
+  if (page === "partners") return editorialMarkup(locale, templates.partners)
+    .replace("{{exploreNav}}", exploreNav(undefined, locale)).replace("{{pilotEntry}}", pilotEntry(locale));
   if (page === "accounts") return renderAccounts(id ?? "bakery", locale);
   if (page === "worlds") {
     const demo = invoiceDemo(locale);
     return editorialMarkup(locale, templates.worlds)
       .replace("{{exploreNav}}", exploreNav(undefined, locale))
+      .replace("{{pilotEntry}}", pilotEntry(locale))
       .replace(/{{demo_(months|rows|count|total)}}/g, (_, key) => demo[key])
       .replace("{{worldCards}}", worldCards(locale))
       .replace("{{editorialBoard}}", editorialBoard(locale));
@@ -152,12 +161,13 @@ export function renderPage(page, id, locale = "en") {
       ]),
     ),
     base,
+    portalLabel: escape("Before You Vibe · " + editorial(locale, "Back to {{worldName}}").replace("{{worldName}}", editorial(locale, world.name))),
     exploreNav: exploreNav(id, locale, page === "guide"),
     origin: escape(siteOrigin),
     world: id,
     cards: page === "portal" ? appCards(base, locale) : "",
     ...(page === "connect" ? connectionFields(locale) : {}),
-    ...(page === "portal" ? { editorialBoard: editorialBoard(locale) } : {}),
+    ...(page === "portal" ? { editorialBoard: editorialBoard(locale), pilotEntry: pilotEntry(locale, id) } : {}),
     style: world.stylesheet
       ? `<link rel="stylesheet" href="/${escape(world.stylesheet)}" />`
       : "",

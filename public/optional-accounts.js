@@ -7,10 +7,10 @@ export const paymentAlternatives = [
     steps: [
       "Sign in to the PayPal Developer Dashboard. In Testing Tools, open Sandbox Accounts and identify the personal buyer and business seller.",
       "Create a sandbox app for the business account. Keep its secret on the server and point your development integration at the sandbox.",
-      "Use the sandbox buyer to pay for one fictional order. Match its order ID and amount to the seller’s record before marking it paid.",
+      "Approve a fictional order with the sandbox buyer. Mark it paid only after your server verifies a completed capture for the expected seller, order, amount and currency. Leave pending captures pending.",
     ],
     limit: "Before going live, check merchant eligibility and the fee schedule for your country.",
-    links: [["Developer dashboard", "https://developer.paypal.com/dashboard/"], ["Sandbox accounts", "https://developer.paypal.com/sandbox-testing/accounts"], ["US merchant fees", "https://www.paypal.com/us/business/paypal-business-fees"]],
+    links: [["Developer dashboard", "https://developer.paypal.com/dashboard/"], ["Sandbox accounts", "https://developer.paypal.com/sandbox-testing/accounts"], ["Local PayPal offerings", "https://developer.paypal.com/api/codes/country-region"], ["Payment capture status", "https://developer.paypal.com/api/rest/webhooks/event-names/"], ["US merchant fees", "https://www.paypal.com/us/business/paypal-business-fees"]],
   },
   {
     id: "square", category: "payments", name: "Square · test a seller checkout",
@@ -22,8 +22,8 @@ export const paymentAlternatives = [
       "Choose a sandbox test seller and keep its sandbox access token in your development server’s environment.",
       "Run a test checkout using a documented test payment method. Open the seller’s Sandbox Dashboard and match the amount to your app’s order.",
     ],
-    limit: "Check supported regions, payment methods and processing costs before connecting a real seller.",
-    links: [["Developer console", "https://developer.squareup.com/apps"], ["Sandbox guide", "https://developer.squareup.com/docs/devtools/sandbox/overview"], ["US processing fees", "https://squareup.com/us/en/payments/our-fees"]],
+    limit: "Check Square availability for the seller’s location and currency. Test a sandbox seller in each supported launch country and check that country’s processing fees before going live.",
+    links: [["Developer console", "https://developer.squareup.com/apps"], ["Sandbox guide", "https://developer.squareup.com/docs/devtools/sandbox/overview"], ["Supported seller countries", "https://developer.squareup.com/docs/international-development"], ["US processing fees", "https://squareup.com/us/en/payments/our-fees"]],
   },
 ];
 

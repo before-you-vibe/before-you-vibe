@@ -8,6 +8,22 @@ import { presets } from "../public/presets.js";
 import { addTurn, acceptTurn } from "../public/interview.js";
 import { usageStore, usageHandler } from "../src/usage.js";
 import { nodeResponse } from "../src/worker-response.js";
+import { renderPage } from "../src/world-pages.js";
+import { locales } from "../public/i18n.js";
+import { journeyText } from "../public/locales/journeys.js";
+
+test("the recovery form precedes saved copies and creation tools in both planners and every language", () => {
+  for (const locale of Object.keys(locales)) {
+    for (const world of ["bakery", "shelter"]) {
+      const html = renderPage("guide", world, locale);
+      const fields = ["private-code", "recover-journey", "journey-list", "save-journey", "make-backup", "backup-code"];
+      const positions = fields.map(id => html.indexOf('id="' + id + '"'));
+      assert.ok(positions.every((position, i) => position >= 0 && (!i || position > positions[i - 1])));
+      assert.ok(html.includes('<label for="private-code">' + journeyText(locale, "Paste your private code or file key") + "</label>"));
+      assert.match(html, /<textarea id="backup-code"[^>]*readonly/);
+    }
+  }
+});
 
 test("both private recovery formats reproduce a confirmed interview and reject mismatched or corrupt inputs", async () => {
   let answers = structuredClone(presets.dashboard.answers);

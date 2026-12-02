@@ -14,6 +14,20 @@ const first = { explanation:"Two colleagues need shared corrections.", check:"Co
 const extra = { explanation:"Record the manager's approval.", check:"Reopen the approved correction in both sessions.",
   nextQuestion:"", complete:true, decision:{key:"project",value:"Only a manager approves a correction."},skills:["workflow"],
   extension:{title:"Approval procedure",instruction:"Store the approving manager and the correction together.",targetSkill:"workflow"} };
+test("an interview-selected skill uses the same existing-stack procedure as a linked requirement", () => {
+  const answers = { ...presets.portal.answers, stack: "Keep an existing stack", existing: "Laravel, MySQL, PayPal", files: "No" };
+  const proposal = { ...extra, skills: ["payments"], extension: null };
+  const added = acceptTurn(addTurn(answers, "How will customers pay?", "Use our provider.", proposal));
+  const linked = { ...answers, distribution: "Paid service" };
+  for (const locale of ["en", "it", "es", "pt-BR", "fr"]) {
+    const path = "skills/payments/SKILL.md";
+    const selectedBody = buildKit(added, locale).files[path];
+    const requiredBody = buildKit(linked, locale).files[path];
+    assert.ok(selectedBody);
+    assert.equal(selectedBody.split("---")[1], requiredBody.split("---")[1]);
+    assert.doesNotMatch(selectedBody, /Stripe Checkout Sessions/);
+  }
+});
 test("only approved turns affect artifacts and revision; edits supersede the affected supplemental skills",()=>{
   const base=presets.dashboard.answers;
   const draft=addTurn(base,"Who uses it?","Two colleagues",first);
@@ -49,7 +63,8 @@ for (const provider of ["openai","anthropic","minimax"]) test(provider+" receive
     const req=JSON.parse(options.body);
     actual=JSON.parse(req.input??req.messages[0].content);
     const text=JSON.stringify(extra);
-    return Response.json(provider==="openai"?{status:"completed",output:[{type:"message",content:[{type:"output_text",text}]}]}:{content:[{type:"text",text}]});
+    if (provider==="minimax") assert.deepEqual(req.output_config,{effort:"medium"});
+    return Response.json(provider==="openai"?{status:"completed",output:[{type:"message",content:[{type:"output_text",text}]}]}:{stop_reason:"end_turn",content:[{type:"text",text}]});
   }});
   const r=await nodeResponse(new Request("https://example.test/api/tutor",{method:"POST",headers:{origin:"https://example.test","content-type":"application/json","x-byv-pilot":code},body:JSON.stringify({
     provider,locale:"it",question:"workflow",message:"Next",interview:answers,selection:["current choice"],

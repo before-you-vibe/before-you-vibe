@@ -13,8 +13,8 @@ export const accountArtAlt = {
   "b2": "Create a private bucket. Create a bucket app key. Test a private file download.",
   "paypal": "Open a sandbox. Try a test checkout. Verify the payment event.",
   "square": "Create an app in Sandbox. Try a test checkout. Verify the payment event.",
-  "codex": "Sign in with ChatGPT Plus. Open the kit in Codex. Ask about the starter file.",
-  "claude": "Sign in with Claude Pro. Open your kit folder. Ask for a plan.",
-  "cursor": "Open Grok Build. Open your kit folder. Ask it to read the starter file.",
-  "gemini": "Sign in with Google. Open the kit folder. Ask for a first change."
+  "codex": "Sign in with ChatGPT. Open the app project in Codex. Ask about the kit’s starter file.",
+  "claude": "Check Claude Code access. Open the app project. Ask for a plan.",
+  "cursor": "Open Grok Build. Open the app project. Ask it to read the kit’s starter file.",
+  "gemini": "Sign in with Google. Open the app project. Ask for a first change."
 };

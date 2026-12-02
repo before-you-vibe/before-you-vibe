@@ -15,6 +15,8 @@ import { localizedPage, localizedSitemap, siteOrigin } from "./localized-page.js
 import { blogPaths } from "./blog.js";
 import { labReadme } from "./learning-lab/lab-copy.mjs";
 import { localizedAccountDiagram } from "./locales/account-diagrams.js";
+import { downloadableCheck } from "../public/first-check.js";
+import { editorial } from "./locales/editorial.js";
 
 const downloads = new Map();
 function downloadBytes(id, locale) {
@@ -34,6 +36,7 @@ function downloadBytes(id, locale) {
 
 export const siteLab = (rooms) => learningLab({
   rooms,
+  siteNavigation: true,
   asset: async (route, res, locale, method) => {
     const source = (name) => content["learning-lab/" + name];
     if (route === "lab.css") {
@@ -63,6 +66,19 @@ const notFound = {
   "pt-BR": "Página não encontrada",
   fr: "Page introuvable",
 };
+function sendNotFound(req, res, locale) {
+  const page = (req.headers.accept || "").includes("text/html");
+  const title = notFound[locale];
+  const body = page
+    ? `<!doctype html><html lang="${locale}"><head><meta charset="utf-8">
+       <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+       <title>${title} · Before You Vibe</title><link rel="stylesheet" href="/accounts.css"></head>
+       <body class="trust-page"><main><h1>${title}</h1><p><a href="${localPath("/", locale)}">Before You Vibe</a> ·
+       <a href="${localPath("/bakery#presets", locale)}">${editorial(locale, "App kits")}</a></p></main></body></html>`
+    : title;
+  res.writeHead(404, { "Content-Type": (page ? "text/html" : "text/plain") + "; charset=utf-8", "Content-Language": locale, "Vary": "Accept" })
+    .end(req.method === "HEAD" ? undefined : body);
+}
 const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -117,6 +133,22 @@ export function siteHandler({ lab, connector, readAsset }) {
         return;
       }
       if (serveWorld(req, res, path, url.search, locale, finalize)) return;
+      const sheet = /^\/downloads\/checks\/([a-z]+)\.md$/.exec(path);
+      if (sheet) {
+        const body = downloadableCheck(sheet[1], locale, siteOrigin);
+        if (body === null) {
+          sendNotFound(req, res, locale);
+          return;
+        }
+        res.writeHead(200, {
+          "Content-Type": "text/markdown; charset=utf-8",
+          "Content-Disposition": 'attachment; filename="byv-' + sheet[1] + '-' + locale.toLowerCase() + '.md"',
+          "Content-Length": Buffer.byteLength(body),
+          "Content-Language": locale,
+          "Cache-Control": "no-cache",
+        }).end(req.method === "HEAD" ? undefined : body);
+        return;
+      }
       const archive = /^\/downloads\/([a-z]+)\.zip$/.exec(path);
       if (
         archive &&
@@ -142,8 +174,7 @@ export function siteHandler({ lab, connector, readAsset }) {
       const type = types[extname(path)];
       if (!type || path.startsWith("//") || path.includes("\\") ||
           path.split("/").some((part) => part === "." || part === "..")) {
-        res.writeHead(404, { "Content-Language": locale, "Content-Type": "text/plain; charset=utf-8" })
-          .end(req.method === "HEAD" ? undefined : notFound[locale]);
+        sendNotFound(req, res, locale);
         return;
       }
       const diagram = locale !== "en" && /^\/assets\/account-(?:bakery|shelter)-([a-z0-9]+)\.svg$/.exec(path);
@@ -156,9 +187,8 @@ export function siteHandler({ lab, connector, readAsset }) {
       });
       res.end(req.method === "HEAD" ? undefined : body);
     } catch {
-      if (!res.headersSent)
-        res.writeHead(404, { "Content-Language": locale, "Content-Type": "text/plain; charset=utf-8" });
-      res.end(req.method === "HEAD" ? undefined : notFound[locale]);
+      if (!res.headersSent) sendNotFound(req, res, locale);
+      else res.end();
     }
   };
 }

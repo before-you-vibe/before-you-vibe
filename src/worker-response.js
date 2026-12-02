@@ -6,6 +6,7 @@ export async function nodeResponse(request, handler) {
   let output = null;
   const req = {
     method: request.method,
+    signal: request.signal,
     url: url.pathname + url.search,
     headers: {
       ...Object.fromEntries(request.headers),

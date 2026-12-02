@@ -7,6 +7,8 @@ description: "Use for private single-device collections without server-side shar
 
 Use for private single-device collections without server-side sharing or account recovery.
 
+[Choose the data access path](../../data-store.md)
+
 ## Prepare
 
 Give each record a stable ID. Define a versioned object store and indexes only for actual lookups. Plan a migration before increasing the database version.

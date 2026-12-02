@@ -1,6 +1,6 @@
 # Verification log
 
-Catalog 0.6.0 · Brief revision c9792ef5
+Catalog 1.0.0 · Brief revision cbf6d034
 
 Begin with FIRST_CHECK.md in your preview. Use the other checks with your agent. Keep the original expected results. For each run record Passed, Failed, Blocked or Not run, the implementation revision and redacted evidence. Recheck affected scenarios after changing the brief.
 
@@ -208,16 +208,50 @@ Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
 
+### V-41a · REQ-41
+
+Setup
+> A representative fictional input and a response-time target agreed for the intended device.
+
+Action
+> Run the first task at the typical and largest supported input sizes. Record size, elapsed time and outcome for both.
+
+Expected
+> Both runs meet the agreed time and produce the expected result. Record any missed target with its measured value.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Suggested inputs awaiting review
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-42a · REQ-42
+
+Setup
+> A disposable deployment with its revision, rollback procedure and alert recipient recorded.
+
+Action
+> Rehearse an interrupted first task in staging. Inspect the operational signal, restore the agreed revision and repeat the task.
+
+Expected
+> The responsible person can find the failure without private data in logs. The first task succeeds on the restored release, including access to earlier records when the app stores data.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Suggested inputs awaiting review
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
 ### V-40a · REQ-40
 
 Setup
-> Start with an empty reading log and the fictional title North Pier.
+> Ask your agent for a preview, the fictional input for your customized workflow and a clean starting screen.
 
 Action
-> Add North Pier, reopen the log, export a backup and import it twice into a fresh browser profile.
+> Add a book with a title and reading date.
 
 Expected
-> The restored list has one North Pier with the original date.
+> The saved title and date appear after reopening the log.
 
 Method: Manual rehearsal or equivalent automated scenario
 Eligibility: Suggested inputs awaiting review

@@ -8,12 +8,13 @@
   <link rel="icon" href="/assets/byv.svg">
   <link rel="stylesheet" href="/worlds.css">
   <link rel="stylesheet" href="/partners.css">
+  <link rel="stylesheet" href="/editorial.css"><script type="module" src="/explore.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="mast">
     <a class="wordmark" href="/"><img src="/assets/byv-badge.webp" alt="" width="78" height="36">Before You Vibe</a>
-    <nav aria-label="Main"><a href="#pilot">Sponsor a pilot</a></nav>
+    {{exploreNav}}
   </header>
   <main id="main">
     <section class="hero" aria-labelledby="pitch">
@@ -21,6 +22,7 @@
       <h1 id="pitch">Put your tools in the hands of someone building their first app.</h1>
       <p class="lead">When someone asks “Where should I host this?” they already have a project in mind. Sponsor the step that helps them answer it, try your service and see what it does for their own app.</p>
       <a class="button" href="https://x.com/Keledan">Discuss sponsorship on X</a>
+      <a href="#pilot">Sponsor a pilot</a>
       <div class="world-art" aria-hidden="true">
         <img class="shelter-art" src="/assets/dispatch.webp" alt="" fetchpriority="high">
         <img class="bakery-art" src="/assets/morning-bakery.webp" alt="">
@@ -44,7 +46,8 @@
     </section>
     <section class="chapter" aria-labelledby="visibility">
       <h2 id="visibility">Recognition where the work happens.</h2>
-      <p>Your name and link appear beside the guide or resource you support, where builders can act on what they’ve learned. Launch sponsors also receive visibility on <a href="https://www.tomshw.it/">Tom’s Hardware Italy</a>. We agree on the placement together and label paid coverage.</p>
+      {{pilotEntry}}
+      <p>We identify the sponsor beside the resource it supports. Coverage in a publication requires a separate agreement and a clear sponsorship label.</p>
       <p>The kit stays free. BYV labels sponsorships, explains trade-offs and keeps editorial control over its recommendations. Builders choose when to visit your service or ask for help.</p>
     </section>
     <section id="pilot" class="pilot" aria-labelledby="pilot-heading">

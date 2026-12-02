@@ -9,6 +9,8 @@ Use for a fresh hobby app with relational data. Keep an existing database when t
 
 Linked requirements: REQ-31.
 
+[Choose the data access path](../../reference/data-store.md)
+
 ## Prepare
 
 Create an isolated Neon development project or branch in the chosen region. From Connect, select database, runtime role and pooled connection. Store that URL as server-only DATABASE_URL. Keep a direct migration connection under DIRECT_DATABASE_URL in the migration environment. Use the Neon-provided TLS settings.

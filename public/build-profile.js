@@ -50,116 +50,139 @@ export function stackAdvice(a, locale = "en") {
   return t("smallest");
 }
 
-// Stack-specific procedures are replaced in the active kit. The full starter keeps the reference stack.
-const portable = {
+// Guided kits select one procedure. The full library also distributes the matching alternatives.
+export const portable = {
   rls: [
     "PostgreSQL row policies in the existing application",
+    "Use when enforcing or changing tenant isolation on the project’s existing PostgreSQL data path.",
     "Verify the actual database version, runtime role and account boundary in a disposable copy.",
-    "Use the project's own migration tools to enable and test policies for each private table. Derive identity from the trusted server session and bind it only for the current transaction. Keep administrative roles outside the runtime connection.",
+    "Identify the runtime role and how the application reaches PostgreSQL. For a Supabase Data API use its verified Auth subject in policies. For trusted server SQL bind the verified subject to the current transaction on one connection. Use the project’s own migrations. Keep DDL and bypass roles outside normal requests.",
     "Check access with the runtime login for two fictional users. Revoke one membership and repeat in the same session. Review grants, views and connection pooling before launch.",
+    "https://www.postgresql.org/docs/current/ddl-rowsecurity.html",
+    "https://supabase.com/docs/guides/database/postgres/row-level-security",
   ],
   records: [
     "Records and data changes",
-    "Identify the project's data store, constraints and migration history.",
+    "Use when changing persistent records, relationships or constraints in an existing store.",
+    "Identify the existing store, constraints and migration history. For dates, amounts or bookings, document the stored type, precision and zone semantics before changing the schema.",
     "Use its native migrations and data access layer. Enforce ownership, stable identifiers, uniqueness and atomic changes. Rehearse the migration with existing fictional rows and the previous app version.",
     "Retry the same write twice and verify the intended count. Roll back the application in staging and read an older record.",
+    "https://martinfowler.com/bliki/ParallelChange.html",
   ],
   identity: [
     "Sign-in and account recovery",
+    "Use when implementing sign-in, session checks or recovery in the project’s identity system.",
     "Identify the existing sign-in library, session lifetime, recovery method and privileged roles.",
     "Use verified server sessions for each private action. Use the framework's expiring single-use recovery flow and protect privileged roles with MFA. Keep credentials out of logs.",
     "Sign out and reopen a private record. Reuse a consumed recovery link in a test mailbox. Confirm denial in both cases.",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html",
   ],
   hosting: [
     "Deploy on the approved host",
+    "Use when releasing a server application or rehearsing rollback on the selected host.",
     "Find the existing deployment and rollback procedure, environment, budget and owner.",
-    "Keep the approved host, health checks, scoped secrets and deployment workflow. Rehearse a rollback in staging.",
-    "Open the preview, complete the first task, restore the previous revision and repeat.",
+    "Read the host’s preview and production settings for the chosen project and region. Isolate credentials and configure readiness and ongoing error alerts. When data changes, apply the reviewed migration once and keep the previous app version compatible with the expanded schema. Record the usage limit and alert recipient.",
+    "Open the preview over HTTPS and complete the first task. Restore the previous application revision in staging and read the existing test record if the app stores data. Confirm the revision and the recipient of a test alert.",
+    "https://vercel.com/docs/deployments/rollback-production-deployment",
+    "https://render.com/docs/deploys",
+    "https://docs.railway.com/deployments/healthchecks",
   ],
   experience: [
     "Languages and accessibility",
+    "Use when adding a locale, formatting user-visible values or making a task accessible in the existing interface.",
     "Inspect the existing translation catalogs, locale selection and supported devices.",
-    "Use the existing framework's localization mechanism. Set page language, label controls, format currency and dates by locale, and keep focus visible.",
-    "Complete the first task by keyboard at phone width and 200% zoom. Check the same amount and date in each supported locale.",
+    "Use the existing message catalog for whole sentences, plurals, errors, accessible names and outgoing emails. Define the default and fallback. Preserve the chosen language, record ID, original user text and market across navigation. Set lang and dir for the script. Format each date and amount using the field’s calendar, zone and currency as applicable.",
+    "In each requested locale complete the task and recover from an error with keyboard and screen reader. Check focus, long text, missing keys, 200% text and reflow at 320 CSS pixels. Try a calendar date and a timed event near midnight where applicable.",
+    "https://www.w3.org/International/questions/qa-html-dir",
+    "https://www.w3.org/WAI/WCAG22/quickref/",
+    "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
   ],
   recovery: [
     "Restore and retry",
+    "Use when planning recovery targets or rehearsing restoration of the existing data store.",
     "Choose the approved storage system's backup method and agree on acceptable downtime and data loss.",
     "Protect independent backups. Restore a disposable copy with the native tools. Reapply deletion decisions before reopening it.",
     "Compare fictional records before and after restore, retry a save and record the actual recovery time.",
+    "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
   ],
   files: [
     "Private files",
+    "Use when the product accepts private uploads or serves files, previews or signed links.",
     "Identify the existing private file store and its size and retention limits.",
-    "Validate content and size, quarantine uploads, authorize each download and preview, and enforce revocation with the approved provider.",
-    "Open a fictional file as its owner and as an unrelated test user. Repeat after removing the owner's access.",
+    "Authorize each upload, download and preview against the current owner or workspace. For direct uploads, scan a sealed copy or pinned version and serve those exact bytes. A signed URL may be reusable until expiry. For next-request revocation, use an authenticated download handler and control caching.",
+    "Retrieve a harmless file as its owner, then revoke access and try the same preview and link. Check the agreed expiry or denial. Use the normal upload flow for two harmless revisions. Check that the downloaded bytes match the approved revision.",
+    "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+    "https://developers.cloudflare.com/r2/api/s3/presigned-urls/",
+    "https://www.backblaze.com/docs/cloud-storage-s3-compatible-api",
+    "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
   ],
   payments: [
     "Hosted checkout",
+    "Use when connecting an order or entitlement to a payment with the approved checkout provider.",
     "Use the project's approved payment provider and sandbox with separate credentials.",
-    "Verify provider notifications, reconcile amount and currency, and fulfill once per order. Handle refunds and delayed payments.",
-    "Repeat a sandbox notification and check one fulfillment. Review a refund and the corresponding order state.",
+    "Use the chosen provider’s signature verification with its required inputs. PayPal uses the registered webhook ID and transmission headers. Square uses the configured notification URL and raw body. Stripe uses the endpoint secret and raw body. Match the provider’s current payment, merchant, amount and currency to the stored order. Record the transition and a uniquely keyed delivery task atomically before acknowledging. Fulfill from that task, reusing its key on retry.",
+    "Deliver a duplicate and an older notification in the sandbox. Interrupt and resume delivery. Verify a single fulfillment against the seller’s order, pending payments grant no paid access, and a refund applies the agreed entitlement rule.",
+    "https://developer.paypal.com/api/rest/webhooks/rest/",
+    "https://developer.squareup.com/docs/webhooks/step3validate",
+    "https://docs.stripe.com/webhooks",
   ],
 };
-const device = {
+export const device = {
+  recovery: [
+    "Device backup",
+    "Use when records persist in a browser and the owner needs to export and restore them.",
+    "Agree a backup file format and a restore point.",
+    "Export versioned records and validate a restore into a fresh browser profile. Preserve the original file.",
+    "Import twice and compare the counts and IDs with the original.",
+    "https://www.w3.org/TR/IndexedDB/",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria",
+  ],
   workflow: [
     "First browser workflow",
+    "Use for the first user task that runs entirely on the device.",
     "Agree a fictional input and a visible outcome.",
     "Build the smallest browser interaction. Keep parsing local and render imported text safely. Add storage only if the owner selected it.",
     "Compare the visible result with the source and repeat with empty input.",
+    "https://developer.mozilla.org/en-US/docs/Web/API/File_API",
   ],
   security: [
     "Protect browser data",
+    "Use when the browser handles private input, file imports or local exports.",
     "Map file input, display, exports and any network calls.",
     "Validate file type and size, treat cell values as data and render them as text. Keep workbook contents out of logs, telemetry and network requests.",
     "Use a fictional file and review the browser network trace during import. Verify no worksheet contents are sent.",
+    "https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html",
   ],
   privacy: [
     "Review local data handling",
+    "Use when documenting collection, retention or deletion of personal data on a device.",
     "List each field, its purpose and where it lives. Include hosting logs if deployed.",
     "Keep local processing and any export under the user's control. Document retention and how to clear browser data. Review the privacy worksheet before using real data.",
     "Close the tab or clear the test profile according to the selected retention model. Verify the expected result; inspect a fictional export if offered.",
+    "https://www.edpb.europa.eu/sme/learn-the-basics/data-protection-basics_en",
   ],
   hosting: [
     "Preview and optional static hosting",
+    "Use for a local preview or an approved static deployment of the browser app.",
     "Open a local preview for the first check.",
     "If publication is needed, use the approved static host and review traffic logs and usage limits. Keep private records on the device.",
     "Open the preview in a second browser profile. It should start with no private records.",
+    "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Your_first_website/Publishing_your_website",
   ],
 };
-export function scopedSkill(key, original, a) {
+const boundaryReview = [
+  "Decide who can access the first workflow",
+  "Use while the owner is deciding who can see the data or where the first workflow processes or stores it.",
+  "Take one fictional input and trace it from entry through the visible result. List who needs it at each step and what should remain after closing the app.",
+  "Sketch the flow with fictional data. Record the boundaries the owner confirms before selecting an identity service, database or deployment.",
+  "Ask the owner who may read the example, what a second person should see and whether the example should survive reopening. Record open decisions in the brief.",
+  "https://www.w3.org/TR/privacy-principles/",
+];
+export function scopedSkill(key, original, a, reviewingBoundary = false) {
+  if (reviewingBoundary && key === "security") return boundaryReview;
   const local = browserOnly(a) || isDevicePlan(a);
-  let replacement = local && device[key];
-  if (local && key === "recovery")
-    replacement = [
-      "Device backup",
-      "Agree a backup file format and a restore point.",
-      "Export versioned records and validate a restore into a fresh browser profile. Preserve the original file.",
-      "Import twice and compare the counts and IDs with the original.",
-    ];
-  if (
-    !replacement &&
-    (a.stack !== "Starting fresh" ||
-      local ||
-      (a.relational === "No" && key === "records"))
-  )
-    replacement = portable[key];
-  if (!replacement) return original;
-  const [title, prepare, implement, verify] = replacement;
-  const links =
-    key === "experience"
-      ? ["https://www.w3.org/WAI/test-evaluate/easy-checks/"]
-      : key === "privacy"
-        ? original.slice(5)
-        : local
-          ? ["https://developer.mozilla.org/en-US/docs/Web/API/File_API"]
-          : ["https://asvs.owasp.org/"];
-  return [
-    title,
-    "Apply within the owner's selected tools and data boundary.",
-    prepare,
-    implement,
-    verify,
-    ...links,
-  ];
+  const usePortable = local || a.stack !== "Starting fresh" ||
+    (a.relational === "No" && key === "records");
+  return (local && device[key]) || (usePortable && portable[key]) || original;
 }

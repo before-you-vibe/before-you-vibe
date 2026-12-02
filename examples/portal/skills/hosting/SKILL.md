@@ -1,17 +1,17 @@
 ---
 name: hosting
-description: "Use for a web service that must run publicly on Railway."
+description: "Use the Railway procedure when Railway is the selected host. On another host use its preview, readiness and rollback mechanisms to run the same release checks."
 ---
 
 # Deploy & roll back on Railway
 
-Use for a web service that must run publicly on Railway.
+Use the Railway procedure when Railway is the selected host. On another host use its preview, readiness and rollback mechanisms to run the same release checks.
 
-Linked requirements: REQ-21.
+Linked requirements: REQ-21, REQ-42.
 
 ## Prepare
 
-Listen on 0.0.0.0 and the PORT environment variable. Add a GET /health endpoint returning 200 only when the process is ready. Supply a reproducible start command or Dockerfile. Configure the readiness path and timeout in the service dashboard or supported infrastructure as code. The included railway.toml illustrates the legacy settings. Set secrets on the service and choose a region and budget.
+Listen on 0.0.0.0 and the PORT environment variable. Add a GET /health endpoint returning 200 only when the process is ready. Supply a reproducible start command or Dockerfile. Configure the readiness path and timeout in the service dashboard or supported infrastructure as code. For a new service use the dashboard or Railway Infrastructure as Code. The included TOML is for existing legacy deployments. Set service secrets and confirm that the plan supports the required region and spending limit.
 
 ## Implement
 
@@ -26,3 +26,5 @@ Request /health and one real workflow over the generated HTTPS domain. Note depl
 - https://docs.railway.com/infrastructure-as-code
 - https://docs.railway.com/deployments/healthchecks
 - https://docs.railway.com/guides/public-networking
+- https://vercel.com/docs/deployments/rollback-production-deployment
+- https://render.com/docs/deploys

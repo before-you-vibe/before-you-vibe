@@ -39,7 +39,7 @@ if (share) {
     const option = document.createElement("option");
     option.value = String(choices.length);
     option.textContent =
-      source + " · " + (answers.idea || t("untitled")).slice(0, 70);
+      source + " · " + (plannerAnswer(locale, "idea", answers.idea) || t("untitled")).slice(0, 70);
     choices.push({ answers, cursor });
     select.append(option);
     display();

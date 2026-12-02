@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { usageStore, usageHandler } from "./usage.js";
-import { createTutor } from "./tutor.js";
+import { createTutor, sqliteTutorBudget } from "./tutor.js";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -14,15 +14,10 @@ const staticRoot = fileURLToPath(new URL("../public/", import.meta.url));
 const sweep = setInterval(sweepMemoryExchange, 30_000);
 sweep.unref();
 const loopbackPilot = process.argv.includes("--local-pilot");
-let usage = { day: "", attempts: 0 };
-const tutor = createTutor(process.env, { local: loopbackPilot, reserve(day, cap) {
-  if (usage.day !== day) usage = { day, attempts: 0 };
-  if (usage.attempts >= cap) return false;
-  usage.attempts++;
-  return true;
-} });
 const statsDb = new DatabaseSync(process.env.BYV_COUNTERS_DB || ":memory:");
-const counts = usageStore((sql, ...params) => statsDb.prepare(sql).all(...params));
+const run = (sql, ...params) => statsDb.prepare(sql).all(...params);
+const tutor = createTutor(process.env, { local: loopbackPilot, reserve: sqliteTutorBudget(run) });
+const counts = usageStore(run);
 const stats = usageHandler(counts);
 const handler = siteHandler({
   lab: siteLab(localClassrooms()),

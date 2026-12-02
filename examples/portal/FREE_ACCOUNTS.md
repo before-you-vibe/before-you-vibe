@@ -1,8 +1,8 @@
 # Free account setup
 
-Provider terms checked on 1 December 2026. Recheck the linked plan before provisioning.
+Provider terms checked on 2 December 2026. Recheck the linked plan before provisioning.
 
-You can plan an app, try every preset and download a kit in BYV without an account. Start locally with fictional data. When you want to back up your code, start with GitHub. Pick one database when the app needs to save records and one host when you need a public URL. The kits use Neon and Railway as starting examples. Add payments, private file storage or a coding agent when you need them.
+Start with fictional data on your own device. You can use the planner and download the kit without an account. A browser can keep a personal collection in IndexedDB. Consider a hosted database when people need to share records or recover them across devices. Use an existing repository, host or coding account where it fits. The guides below describe optional services.
 
 ## Source control
 
@@ -40,7 +40,7 @@ Check the included restore history before keeping records you need to recover.
 
 ### Supabase · database with built-in tools
 
-The ongoing Free plan includes two active projects and 500 MB of database storage per project. It also includes 1 GB of file storage and Auth for up to 50,000 monthly active users.
+Free allows two active projects across organizations where you are an owner or administrator. Each database has a 500 MB size limit. The organization shares the 1 GB file storage and 50,000 monthly active user allowances across its projects.
 
 - **Pros** — You can inspect rows in a visual table editor and add hosted sign-in or file storage as the app grows.
 - **Cons** — A project can pause after a week of low database activity. Free users export their own backups.
@@ -49,13 +49,13 @@ The ongoing Free plan includes two active projects and 500 MB of database storag
 2. Open Connect for the database address. For a server that only has IPv4, select the session pooler. Store the connection URL on the server and use a restricted database role for the app.
 3. Save a fictional record through the app and find it in the Supabase Table Editor. Review the usage page after testing.
 
-You can restore an inactive project from the dashboard. If you use Supabase's Data API, enable row-level security and test who can read or write each table.
+Check the restore deadline in Studio when a Free project is paused. Export the database backup and Storage objects separately before losing access. For the Data API, enable row-level security and test the allowed operations with real application roles.
 
-[Create account](https://supabase.com/dashboard/sign-up) · [Connect to Postgres](https://supabase.com/docs/guides/database/connecting-to-postgres) · [Free plan](https://supabase.com/pricing)
+[Create account](https://supabase.com/dashboard/sign-up) · [Connect to Postgres](https://supabase.com/docs/guides/database/connecting-to-postgres) · [Free plan](https://supabase.com/pricing) · [Quota by organization](https://supabase.com/docs/guides/platform/billing-on-supabase) · [Paused project recovery](https://supabase.com/docs/guides/platform/free-project-pausing)
 
 ### Aiven for PostgreSQL · managed Postgres
 
-The ongoing Free tier requires no payment card and provides one PostgreSQL service per account with 1 GB of storage.
+The ongoing Free tier requires no payment card and provides one PostgreSQL service per organization with 1 GB of storage.
 
 - **Pros** — Aiven runs a regular Postgres instance you can connect to with standard tools such as psql and Drizzle.
 - **Cons** — The Free service can power off after inactivity. It allows up to 20 database connections and lacks built-in connection pooling.
@@ -75,7 +75,7 @@ Check the available region and single-instance limits before keeping records oth
 New accounts get a one-time $5 trial for up to 30 days. The ongoing Free plan gives you $1 of usage each month across one project with up to three services. Neither requires a payment card.
 
 - **Pros** — Railway runs a full Node server, can deploy directly from GitHub and gives you a public Railway URL.
-- **Cons** — Free services sleep when idle. Services stop when you run out of the month's included usage, and unverified trials have restricted outbound networking.
+- **Cons** — Free services sleep when idle and stop when their monthly usage runs out. Free does not include region selection. If your app must run in a specific region, confirm that the selected plan lets you choose it.
 
 1. Sign in to Railway. Connect your GitHub account to start trial verification and check whether your workspace shows the Full or Limited Trial.
 2. Create a project and deploy your GitHub repository. Set server secrets under Variables, configure the health check path and let the app listen on the assigned PORT.
@@ -130,7 +130,7 @@ Creating an account gives access to a sandbox with simulated transactions. Live 
 
 Check local fees, refund treatment and tax obligations before accepting money.
 
-[Create account](https://dashboard.stripe.com/register) · [Sandbox instructions](https://docs.stripe.com/testing) · [Local fees](https://stripe.com/pricing)
+[Create account](https://dashboard.stripe.com/register) · [Sandbox instructions](https://docs.stripe.com/testing) · [Local fees](https://stripe.com/pricing) · [Supported seller countries](https://stripe.com/global)
 
 ### PayPal · test buyer and seller checkout
 
@@ -141,11 +141,11 @@ PayPal Sandbox gives you a simulated buyer account and a simulated business acco
 
 1. Sign in to the PayPal Developer Dashboard. In Testing Tools, open Sandbox Accounts and identify the personal buyer and business seller.
 2. Create a sandbox app for the business account. Keep its secret on the server and point your development integration at the sandbox.
-3. Use the sandbox buyer to pay for one fictional order. Match its order ID and amount to the seller’s record before marking it paid.
+3. Approve a fictional order with the sandbox buyer. Mark it paid only after your server verifies a completed capture for the expected seller, order, amount and currency. Leave pending captures pending.
 
 Before going live, check merchant eligibility and the fee schedule for your country.
 
-[Developer dashboard](https://developer.paypal.com/dashboard/) · [Sandbox accounts](https://developer.paypal.com/sandbox-testing/accounts) · [US merchant fees](https://www.paypal.com/us/business/paypal-business-fees)
+[Developer dashboard](https://developer.paypal.com/dashboard/) · [Sandbox accounts](https://developer.paypal.com/sandbox-testing/accounts) · [Local PayPal offerings](https://developer.paypal.com/api/codes/country-region) · [Payment capture status](https://developer.paypal.com/api/rest/webhooks/event-names/) · [US merchant fees](https://www.paypal.com/us/business/paypal-business-fees)
 
 ### Square · test a seller checkout
 
@@ -158,9 +158,9 @@ Square Sandbox is a free environment where a test seller can accept simulated pa
 2. Choose a sandbox test seller and keep its sandbox access token in your development server’s environment.
 3. Run a test checkout using a documented test payment method. Open the seller’s Sandbox Dashboard and match the amount to your app’s order.
 
-Check supported regions, payment methods and processing costs before connecting a real seller.
+Check Square availability for the seller’s location and currency. Test a sandbox seller in each supported launch country and check that country’s processing fees before going live.
 
-[Developer console](https://developer.squareup.com/apps) · [Sandbox guide](https://developer.squareup.com/docs/devtools/sandbox/overview) · [US processing fees](https://squareup.com/us/en/payments/our-fees)
+[Developer console](https://developer.squareup.com/apps) · [Sandbox guide](https://developer.squareup.com/docs/devtools/sandbox/overview) · [Supported seller countries](https://developer.squareup.com/docs/international-development) · [US processing fees](https://squareup.com/us/en/payments/our-fees)
 
 ## Private file storage
 
@@ -169,15 +169,15 @@ Check supported regions, payment methods and processing costs before connecting 
 For eligible new customers, the AWS Free account plan provides $100 in initial credits and opportunities to earn another $100. It lasts up to six months or until credits run out. S3 eligibility and regional pricing must be checked in the account.
 
 - **Pros** — S3 supports private buckets and temporary download links, with tooling for many server frameworks.
-- **Cons** — The Free account is temporary and signup requires a payment method for verification. Paid accounts can incur charges beyond credits.
+- **Cons** — The Free plan is temporary. Most new customers can sign up without a payment method. AWS may request one to verify identity. Paid plans can incur charges beyond available credits.
 
-1. Start at AWS Free Tier, choose Free account plan if available, and complete its identity and payment-method verification. Enable MFA for the root identity.
+1. Start from AWS Free Tier. Check your eligibility and the plan shown for your new account. Complete the verification requested during signup and enable MFA for the root identity.
 2. In S3 create a development bucket in the approved region, keep Block Public Access on, and grant the app a scoped role. Use a fictional file.
 3. Download through your app as the intended reader. Check an unrelated account cannot read it. Review storage, requests, transfer and the credit expiry in Billing.
 
 Plan for export or deletion before the free period ends. BYV's storage skill also works with a compatible private bucket you already operate.
 
-[Create account and compare plans](https://aws.amazon.com/free/) · [Registration](https://aws.amazon.com/free/registration-faqs/) · [S3 pricing](https://aws.amazon.com/s3/pricing/)
+[Create account and compare plans](https://aws.amazon.com/free/) · [Registration](https://aws.amazon.com/free/free-tier-faqs/) · [S3 pricing](https://aws.amazon.com/s3/pricing/)
 
 ### Cloudflare R2 · serve stored files
 
@@ -211,7 +211,7 @@ Storage above 10 GB and ordinary transfer above the monthly allowance can incur 
 
 ## Coding agents
 
-A coding agent is the only subscription we recommend budgeting for when you start. Pick one: Claude Code, Codex or Google Antigravity. Their starter subscriptions are about US$20/month. You can try an agent your account already includes first. Monthly prices shown are US list prices before tax. Sign in to the agent with your subscription account. To call a provider’s model from your app, use its separate developer API and billing account. Included agent usage, overage credits and API credits pay for different things.
+Start with one coding tool you can already access. Open the app’s project folder in your editor. Give the agent the path to START_HERE.md inside the extracted kit. A coding agent is the only subscription we recommend budgeting for if its included usage becomes insufficient. The prices below are US examples. Check local currency, taxes, eligibility and renewal terms before subscribing. Using a model API in the app has separate billing.
 
 ### Claude Code · Anthropic
 
@@ -220,13 +220,13 @@ Claude Pro includes Claude Code for US$20/month or US$200 billed annually. Max (
 - **Pros** — A good fit if you want the agent to work in your project folder and explain its plan before editing. Use the terminal, VS Code, JetBrains or the Claude desktop app.
 - **Cons** — Claude chat and Claude Code draw from the same allowance. Long sessions and large files can use up Pro sooner.
 
-1. Sign up for Claude with Google or email. Open the upgrade page and choose monthly Pro.
-2. Install Claude Code from the quickstart. Open your project folder, start Claude Code and sign in with the Claude account you upgraded.
+1. Check whether your existing individual or work account includes Claude Code. For an individual subscription, compare Pro with the coding tools you already have before choosing a plan.
+2. Install Claude Code from the quickstart. Open your project folder and sign in with the account that provides access.
 3. Ask the agent to read START_HERE.md and explain the first task before editing. Check your remaining allowance in Claude Settings under Usage.
 
 Pro and Max have five-hour and weekly limits. Verified Ultra accounts have a weekly limit and can keep working past five hours. Leave optional usage credits off to stick to your subscription price. Claude Code can use an ANTHROPIC_API_KEY for separately metered API usage. Max and Ultra can claim monthly Claude API credits for eligible API calls through a linked Console organization.
 
-[Sign up and upgrade](https://claude.ai/upgrade) · [Claude plans](https://claude.com/pricing) · [Claude Code quickstart](https://code.claude.com/docs/en/quickstart) · [Sign-in and usage limits](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan) · [Monthly API credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)
+[Open Claude](https://claude.ai/) · [Claude plans](https://claude.com/pricing) · [Claude Code quickstart](https://code.claude.com/docs/en/quickstart) · [Sign-in and usage limits](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan) · [Monthly API credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)
 
 ### Codex · OpenAI
 
@@ -235,13 +235,13 @@ ChatGPT Plus (US$20/month) includes Codex in the desktop app, terminal and edito
 - **Pros** — A good fit if you already use ChatGPT and want to open a local project in its desktop app. Eligible cloud access lets you send longer coding tasks to run in the background.
 - **Cons** — Local and cloud tasks share the allowance, and cloud tasks can use it faster. ChatGPT Work and other included agent features can draw from the same pool.
 
-1. Create a personal ChatGPT account. Open your profile, select Upgrade Plan and choose Get Plus.
+1. Sign in with your existing ChatGPT account or create a Free account where available. Try a small local task first. Check cloud access and local pricing if your work needs more.
 2. Open Codex in the ChatGPT desktop app, or install the Codex terminal client or editor extension. Sign in with your ChatGPT account and select your project folder.
 3. Ask Codex to read START_HERE.md and suggest a small change. Use Settings › Usage to check your allowance and reset time.
 
 Plus has a five-hour usage window and weekly limits can also apply. Model choice and task size affect how quickly you hit them. Eligible users can buy extra ChatGPT credits. Keep automatic top-ups off for a fixed subscription budget. API-key sessions use separate API billing. Eligible Pro accounts can claim monthly API credits for a linked API organization.
 
-[Create a ChatGPT account](https://chatgpt.com/auth/login) · [Upgrade to Plus](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus) · [Codex plans and limits](https://learn.chatgpt.com/docs/pricing) · [Get started with Codex](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) · [Codex sign-in and API keys](https://learn.chatgpt.com/docs/auth) · [Monthly API credits](https://help.openai.com/en/articles/20001626-api-credits-benefit-for-eligible-chatgpt-subscriptions)
+[Create a ChatGPT account](https://chatgpt.com/auth/login) · [Plus plan details](https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus) · [Codex plans and limits](https://learn.chatgpt.com/docs/pricing) · [Get started with Codex](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) · [Codex sign-in and API keys](https://learn.chatgpt.com/docs/auth) · [Monthly API credits](https://help.openai.com/en/articles/20001626-api-credits-benefit-for-eligible-chatgpt-subscriptions)
 
 ### Antigravity · Google
 
@@ -250,13 +250,13 @@ Google AI Pro (US$19.99/month through Google One) expands the Antigravity agent 
 - **Pros** — A good fit for web apps if you want the agent to open your running app in a browser and check the interface. Work in the Antigravity app, a supported editor or the terminal.
 - **Cons** — Standard promotional trials can offer fewer models and lower agent limits than paid Pro. Confirm the allowance on the account you plan to use.
 
-1. Create or sign in to a personal Google Account. Open Google One and select Google AI Pro.
+1. Sign in with an eligible personal Google Account. Try Antigravity with the included weekly allowance. Check Google One pricing for your country if you need a higher quota.
 2. Install the Antigravity app or a supported editor extension from the getting-started guide. Sign in using the same personal Google Account and open the project folder.
-3. Ask Antigravity to read START_HERE.md and propose the first small change. In settings, review baseline quota and set AI Credit Overages to Never for a fixed subscription budget.
+3. Ask Antigravity to read START_HERE.md and propose one small change. Review the quota in Settings. On an eligible paid plan, set AI Credit Overages to Never if you want to stay within the included usage.
 
 Paid Pro quota refreshes every five hours until the weekly limit. Complex tasks can consume more of it. Eligible accounts can claim US$10/month in separate GenAI and Cloud developer credits. Gemini API calls use a separate project and billing, where eligible credits can offset some usage.
 
-[Sign up for Google AI Pro](https://one.google.com/about/google-ai-plans/) · [Install and sign in](https://antigravity.google/docs/getting-started) · [Antigravity quota and overages](https://antigravity.google/docs/plans/) · [Gemini Code Assist and CLI retirement](https://developers.google.com/gemini-code-assist/docs/deprecations/code-assist-individuals) · [Developer credits](https://developers.google.com/profile/help/benefits) · [Gemini API billing](https://ai.google.dev/gemini-api/docs/billing)
+[Compare Google AI plans](https://one.google.com/about/google-ai-plans/) · [Install and sign in](https://antigravity.google/docs/getting-started) · [Antigravity quota and overages](https://antigravity.google/docs/plans/) · [Gemini Code Assist and CLI retirement](https://developers.google.com/gemini-code-assist/docs/deprecations/code-assist-individuals) · [Developer credits](https://developers.google.com/profile/help/benefits) · [Gemini API billing](https://ai.google.dev/gemini-api/docs/billing)
 
 ### Grok Build (formerly Cursor) · AI editor
 
@@ -266,7 +266,7 @@ The Free plan includes limited use of the editor's Agent, Chat and Tab completio
 - **Cons** — Free agent usage is limited. The available models and features depend on the plan.
 
 1. Download the desktop app from the Grok Build (formerly Cursor) download page. Open it, create or sign in to your account and select Free if offered during signup.
-2. Open your extracted BYV kit folder. Ask the agent to read START_HERE.md and explain the first step.
+2. Open the app’s project folder in your editor. Give the agent the path to START_HERE.md inside the extracted kit.
 3. Review any proposed changes before applying them. Check your plan's included usage in the billing dashboard.
 
 Existing Grok Build (formerly Cursor) Hobby accounts use their legacy plan. The BYV connection guide has the optional remote connector setup.

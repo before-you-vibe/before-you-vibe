@@ -5,14 +5,83 @@ import { readFile, readdir } from "node:fs/promises";
 import { accounts, accountIntro, checked, localTools } from "../public/accounts.js";
 import { accountArtAlt } from "../public/account-art.js";
 import { codingIntro } from "../public/coding-plans.js";
-import { locales } from "../public/i18n.js";
+import { locales, localPath } from "../public/i18n.js";
 import { accountCopy } from "../public/locales/accounts.js";
 import { plannerText } from "../public/planner-copy.js";
-import { editorialMessages, hasEditorialTranslation } from "../src/locales/editorial.js";
-import { blogPage } from "../src/blog.js";
+import { editorial, editorialMessages, hasEditorialTranslation } from "../src/locales/editorial.js";
+import { blogPaths, blogPage } from "../src/blog.js";
 import { renderPage } from "../src/world-pages.js";
+import { siteHandler, siteLab } from "../src/site-handler.js";
+import { nodeResponse } from "../src/worker-response.js";
 
 const translatedLocales = Object.keys(locales).filter((locale) => locale !== "en");
+
+test("each pilot invitation opens the matching world and discloses the sponsor in the page language", async () => {
+  const handler = siteHandler({});
+  for (const locale of Object.keys(locales)) {
+    for (const path of ["/", "/bakery", "/shelter", "/trust", "/partners"]) {
+      const url = new URL(localPath(path, locale), "https://example.test");
+      const html = await (await nodeResponse(new Request(url), handler)).text();
+      const world = path === "/shelter" ? "shelter" : "bakery";
+      const target = localPath("/" + world + "/guide?start=1&amp;pilot=1", locale);
+      assert.ok(html.includes(`href="${target}">${editorial(locale, "Open the AI interview with your invitation")}</a>`), url.toString());
+      if (path === "/trust") {
+        assert.ok(html.includes('id="participate" tabindex="-1"'));
+        assert.ok(html.includes('href="https://www.kiarity.com/#contatti"'));
+      } else {
+        assert.ok(html.includes(editorial(locale, "MiniMax is our first sponsor.")));
+        assert.ok(html.includes(`href="${localPath("/trust#participate", locale)}"`));
+      }
+    }
+  }
+});
+
+test("editorial and classroom headers share one localized menu and a focusable world destination", async () => {
+  const handler = siteHandler({ lab: siteLab({ load: () => null }) });
+  for (const locale of Object.keys(locales)) {
+    for (const path of [...blogPaths, "/accounts", "/accounts?world=shelter", "/partners", "/learning-lab", "/bakery/guide"]) {
+      const url = new URL(localPath(path, locale), "https://example.test");
+      const response = await nodeResponse(new Request(url), handler);
+      assert.equal(response.status, 200);
+      const html = await response.text();
+      const header = html.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)?.[1];
+      assert.equal(header?.match(/class="explore-menu"/g)?.length, 1, url.toString());
+      assert.ok(header.includes(editorial(locale, "Explore BYV")));
+      assert.ok(header.includes(`href="${localPath("/#world-heading", locale)}"`));
+      assert.ok(html.includes('src="/explore.js"'));
+      if (path === "/learning-lab") assert.match(response.headers.get("content-security-policy"), /script-src 'self'/);
+    }
+    assert.match(renderPage("worlds", undefined, locale), /<h2 id="world-heading" tabindex="-1">/);
+  }
+});
+
+test("the Excel article opens the localized guided recipe and both catalogs link to the working invoice demo", async () => {
+  const handler = siteHandler({});
+  async function page(href) {
+    const response = await nodeResponse(new Request(new URL(href, "https://example.test")), handler);
+    assert.equal(response.status, 200);
+    return response.text();
+  }
+  for (const locale of Object.keys(locales)) {
+    const article = await page(localPath("/blog/excel-dashboard-from-pc-to-team", locale));
+    const recipe = article.match(/<h1>[^<]+<\/h1>\s*<a class="story-recipe" href="([^"]+)">([^<]+)<\/a>/);
+    assert.ok(recipe);
+    assert.equal(recipe[2], editorial(locale, "Open the Excel recipe"));
+    const guideURL = recipe[1].replaceAll("&amp;", "&");
+    assert.equal(guideURL, localPath("/bakery/guide?sample=dashboard&start=1", locale));
+    assert.ok((await page(guideURL)).includes(`lang="${locale}"`));
+    for (const world of ["bakery", "shelter"]) {
+      const portal = await page(localPath("/" + world, locale));
+      const exercise = portal.match(/<details class="recipe-check">([\s\S]*?)<\/details>/)[1];
+      assert.ok(exercise.includes(`<summary>${editorial(locale, "Read the steps")}</summary>`));
+      const demoURL = localPath("/#invoice-heading", locale);
+      assert.ok(exercise.includes(`href="${demoURL}">${editorial(locale, "Try it with three invoices")}</a>`));
+      assert.ok(exercise.includes(`href="${localPath("/downloads/checks/dashboard.md", locale)}"`));
+      const demo = await page(demoURL);
+      assert.ok(demo.includes('id="invoice-heading"') && demo.includes('id="demo-month"'));
+    }
+  }
+});
 
 test("all three entrances feature the leading blog article after the main choices", () => {
   const latestURL = blogPage("/blog").match(/<h2><a href="([^"]+)"/)[1];

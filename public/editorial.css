@@ -99,3 +99,8 @@
 }
 .kit-card .recipe-check { margin-block: .5rem; }
 .kit-card .kit-outcome { margin-block: .6rem 1rem; }
+.pilot-entry {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .85rem;
+  margin-block: .75rem 1.25rem; color: var(--ink); font-size: .94rem;
+}
+.pilot-entry a { font-weight: 650; text-underline-offset: .18em; }

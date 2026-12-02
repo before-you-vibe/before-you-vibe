@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="560" height="230" viewBox="0 0 560 230" role="img" aria-labelledby="title desc">
   <title id="title">OpenAI Codex setup workflow</title>
-  <desc id="desc">Sign in with ChatGPT Plus → Open the kit in Codex → Ask about the starter file.</desc>
+  <desc id="desc">Sign in with ChatGPT → Open the app project → Ask about the starter file.</desc>
   <defs><pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M14 0H0v14" fill="none" stroke="#5d9581" stroke-width="1" opacity=".34"/></pattern></defs>
   <rect width="560" height="230" rx="12" fill="#173a32"/>
   <rect x="11" y="11" width="538" height="208" rx="5" fill="url(#grid)" stroke="#518b77"/>
@@ -20,7 +20,7 @@
       <path fill="#f3a47c" d="M10 42a17 17 0 0 1 31-9h34v9h-5v8H59v-5H43A17 17 0 0 1 10 42Z"/><circle cx="25" cy="42" r="5" fill="#fff0d3"/><path d="M45 38h21"/>
     </g>
     <path d="M-40 142h80" stroke="#f3a47c" stroke-width="1.6"/>
-    <text y="169" fill="#fff1cf" font-family="system-ui, sans-serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Sign in with</tspan><tspan x="0" dy="24">ChatGPT Plus</tspan></text>
+    <text y="169" fill="#fff1cf" font-family="system-ui, sans-serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Sign in with</tspan><tspan x="0" dy="24">ChatGPT</tspan></text>
   </g>
   <g transform="translate(280)">
     <path d="M-50 42H46l9 9v79H-41l-9-9Z" fill="#071f1b"/>
@@ -32,7 +32,7 @@
       <rect fill="#fff0d3" x="8" y="15" width="68" height="52" rx="5"/><path fill="#519c87" d="M8 20q0-5 5-5h58q5 0 5 5v9H8Z"/><path d="M17 22h1m6 0h1m6 0h1m-10 18 9 7-9 7m16 0h14"/><path fill="#ffe28d" d="M59 51h9v6h-9Z"/>
     </g>
     <path d="M-40 142h80" stroke="#8ed0b5" stroke-width="1.6"/>
-    <text y="169" fill="#fff1cf" font-family="system-ui, sans-serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Open the kit</tspan><tspan x="0" dy="24">in Codex</tspan></text>
+    <text y="169" fill="#fff1cf" font-family="system-ui, sans-serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Open the</tspan><tspan x="0" dy="24">app project</tspan></text>
   </g>
   <g transform="translate(471)">
     <path d="M-50 42H46l9 9v79H-41l-9-9Z" fill="#071f1b"/>

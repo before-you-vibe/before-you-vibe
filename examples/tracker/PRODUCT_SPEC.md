@@ -1,10 +1,10 @@
 # Product specification
 
-Catalog 0.6.0 · Brief revision c9792ef5
+Catalog 1.0.0 · Brief revision cbf6d034
 
 ## Start here
 
-Read PRODUCT_SPEC.md. Summarize the first workflow and its open decisions. Read the linked skills and VERIFICATION.md. Implement one unblocked workflow in the existing project. Run its checks, record the observations by ID, and ask me before changing the expected behavior.
+Read PRODUCT_SPEC.md and BUILD_DECISIONS.md. Inspect the existing project. Identify the first workflow, its access boundary and any decision blocking it. Use the linked skills to build one unblocked path with fictional data. Run FIRST_CHECK.md, record the observed result by ID in VERIFICATION.md and ask me before changing the expected behavior.
 
 ## Owner context
 
@@ -96,6 +96,12 @@ What should that person accomplish on their first visit?
 
 What outcomes will show that it works?
 > The saved title and date appear after reopening the log.
+
+What is the primary access boundary?
+> Just the owner
+
+Does your app keep records between visits?
+> Yes
 
 Guidance: skills/workflow/SKILL.md
 
@@ -225,6 +231,36 @@ How will people identify themselves?
 
 Guidance: skills/security/SKILL.md
 
+### REQ-41 — Response time at expected volume
+
+Suggested inputs awaiting owner confirmation
+
+What should that person accomplish on their first visit?
+> Add a book with a title and reading date.
+
+Which task needs to work by keyboard and on a phone?
+> Add a book using only the keyboard on a narrow screen.
+
+Guidance: skills/experience/SKILL.md
+
+### REQ-42 — Release and recovery rehearsal
+
+Suggested inputs awaiting owner confirmation
+
+What should that person accomplish on their first visit?
+> Add a book with a title and reading date.
+
+How will the first release be used?
+> Hobby project
+
+What is the primary access boundary?
+> Just the owner
+
+Does your app keep records between visits?
+> Yes
+
+Guidance: skills/hosting/SKILL.md
+
 ### REQ-40 — Personal reading log practice
 
 Suggested inputs awaiting owner confirmation
@@ -234,6 +270,12 @@ What should that person accomplish on their first visit?
 
 What outcomes will show that it works?
 > The saved title and date appear after reopening the log.
+
+What is the primary access boundary?
+> Just the owner
+
+Does your app keep records between visits?
+> Yes
 
 Guidance: skills/workflow/SKILL.md
 

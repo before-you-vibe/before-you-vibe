@@ -1,5 +1,6 @@
 import { content } from "#site-content";
 import { editorial, editorialMarkup } from "./locales/editorial.js";
+import { exploreNav } from "./explore-nav.js";
 import { normalizeLocale } from "../public/i18n.js";
 import { plannerText } from "../public/planner-copy.js";
 
@@ -15,6 +16,7 @@ const posts = [
     author: "Roberto Buonanno",
     image: "/assets/blog-excel-dashboard.webp",
     imageAlt: "Two colleagues comparing an invoice dashboard on their laptops beside an open ledger.",
+    recipe: { href: "/bakery/guide?sample=dashboard&amp;start=1", label: "Open the Excel recipe" },
   },
   {
     slug: "free-coding-stack-december-2026",
@@ -53,13 +55,14 @@ function layout(title, description, body, locale) {
   <title>${title} · Before You Vibe</title>
   <meta name="description" content="${description}">
   <link rel="icon" href="/assets/byv.svg"><link rel="stylesheet" href="/worlds.css"><link rel="stylesheet" href="/blog.css">
+  <link rel="stylesheet" href="/editorial.css"><script type="module" src="/explore.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="mast"><a class="wordmark" href="/"><img src="/assets/byv-badge.webp" width="78" height="36" alt="">Before You Vibe</a>
-    <nav aria-label="Main"><a href="/blog">Blog</a><a href="/accounts">Free developer tools</a></nav></header>
+    ${exploreNav(undefined, locale)}</header>
   <main id="main">${body}</main>
-  <footer><a href="/">Choose your world</a> · <a href="/blog">BYV Blog</a> · <a href="https://github.com/before-you-vibe/before-you-vibe">Source on GitHub</a></footer>
+  <footer><a href="/#world-heading">Choose your world</a> · <a href="/blog">BYV Blog</a> · <a href="https://github.com/before-you-vibe/before-you-vibe">Source on GitHub</a></footer>
 </body></html>`);
 }
 
@@ -77,7 +80,9 @@ function makePages(locale) {
       <div>${byline(post, locale)}<h2><a href="${url}">${post.title}</a></h2><p>${post.description}</p></div></article>`);
     const page = layout(post.title, post.description, `<article class="story">
       <header class="story-head"><a class="section-link" href="/blog">BYV Blog</a>
-      <h1>${post.title}</h1><p class="deck">${post.description}</p>${byline(post, locale)}</header>
+      <h1>${post.title}</h1>
+      ${post.recipe ? `<a class="story-recipe" href="${post.recipe.href}">${post.recipe.label}</a>` : ""}
+      <p class="deck">${post.description}</p>${byline(post, locale)}</header>
       <img class="story-cover" src="${post.image}" alt="${post.imageAlt}" width="1440" height="810">
       ${story}</article>`, locale);
     result.set(url, page);

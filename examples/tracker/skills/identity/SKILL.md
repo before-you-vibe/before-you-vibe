@@ -1,17 +1,17 @@
 ---
 name: identity
-description: "Use for private pages, sign-in, session checks and password recovery."
+description: "Use for sign-in, server sessions or account recovery. Keep the approved identity provider. The API examples below apply to Better Auth on Next.js."
 ---
 
 # Authentication & account recovery
 
-Use for private pages, sign-in, session checks and password recovery.
+Use for sign-in, server sessions or account recovery. Keep the approved identity provider. The API examples below apply to Better Auth on Next.js.
 
 Linked requirements: REQ-02, REQ-03.
 
 ## Prepare
 
-On a new Next.js project, choose Better Auth with a server-side database adapter. Configure the canonical base URL, high-entropy server secret, trusted origins and the chosen sign-in provider. Create auth tables using the adapter’s current migration instructions, then review them with the rest of the schema.
+On a new Next.js project, choose Better Auth with a server-side database adapter. Configure the canonical base URL, high-entropy server secret, trusted origins and the chosen sign-in provider. Create auth tables using the adapter’s current migration instructions, then review them with the rest of the schema. With another identity system, use its supported server-side session verification and recovery API, then run the same checks with its real session and test mailbox.
 
 ## Implement
 

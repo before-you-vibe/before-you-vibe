@@ -69,6 +69,8 @@
 .answer-group { margin-block: .6rem; }
 .answer-option { min-height: 2.75rem; padding-block: .45rem; }
 .custom-answer { margin-top: .25rem; }
+.idea-examples { grid-column: 1 / -1; }
+.idea-examples summary { padding-block: .65rem; cursor: pointer; }
 .guide-companion .learning-note { margin-bottom: 0; }
 .learning-note > :first-child { margin-top: 0; }
 .learning-note > :last-child { margin-bottom: 0; }
@@ -178,7 +180,7 @@
 .mobile-guide-help summary img { display: inline-block; width: 2rem; height: 2rem; object-fit: cover; border-radius: 50%; vertical-align: middle; margin: 0 .45rem 0 .1rem; }
 @media (max-width: 720px) {
   .guide-page .bar .explore-menu summary { white-space: nowrap; }
-  .guide-page .bar .brand { padding: 0; }
+  .guide-page .bar .brand { min-width: 44px; min-height: 44px; padding: 0; }
   .guide-page .question-meta .kicker { font-size: .7rem; line-height: 1.25; }
   .guide-page .question-content progress { margin-block: .3rem; }
   .guide-page .question-tip { display: none; }
@@ -199,3 +201,8 @@
 .journey-tools textarea { width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
 .journey-tools ul:empty { display:none; }
 .journey-tools li button { margin-inline-start: .35rem; }
+.journey-tools #restore-form > button { margin-top: .65rem; }
+.journey-tools [role="status"]:empty { display: none; }
+.journey-tools [hidden], .journey-tools[data-recover] .journey-save { display: none; }
+.guide-page:has(#journeys[open]) :is(.draft-bar, #screen, #step-controls, .model-help, .draft-tools:not(#journeys), a[href="#step-controls"]) { display: none; }
+.journey-tools h2 { font-size: 1.1rem; }

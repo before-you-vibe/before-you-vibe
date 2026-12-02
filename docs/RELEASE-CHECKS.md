@@ -1,6 +1,14 @@
-# Public alpha release evidence
+# Release evidence
 
-Checks performed on 1 December 2026, using the public Railway website and fictional briefs.
+## Version 1.0.0 · pre-deployment checks, 2 December 2026
+
+The release gate passed all 67 project tests with zero skips and Wrangler built the production bundle. On the Italian home page the menu opened 27 pixels inside the left edge at 390 CSS pixels. Chrome activated the first and last menu links across nine surfaces and five widths. Five laboratory downloads returned ZIPs. The code field for private recovery received focus at 116 pixels from the top on a 320 × 568 viewport. The Italian idea field appeared at 345 pixels.
+
+Chrome opened the sponsored interview from five entrances in five languages at both 320 and 390 pixels. The frontend tests exercised per-send consent, review of the actual payload, a quota response and a return to the regular planner with simulated provider replies. The English, Italian, Spanish, French and Brazilian Portuguese check sheets use the same expected results as their corresponding kits. See the [participant protocol](PILOT.md) for the human tests and the [pilot runbook](AI-PILOT.md) for operating limits.
+
+## Early public alpha · 1 December 2026
+
+Checks performed using the public Railway website and fictional briefs.
 
 | Check | Observation |
 | --- | --- |

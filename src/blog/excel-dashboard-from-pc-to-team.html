@@ -1,6 +1,6 @@
 <p>Ben spots a mistake in your March report. His invoice says €80. It should say €90. You change the number on your laptop. What does Ben see on his?</p>
 <p>That €10 correction is a good way to decide what to build. Start with a dashboard that reads one Excel file on your PC. When you can trust its totals, give two people a way to see the same correction. The sample workbook has only three invoices, so you can check every result yourself.</p>
-<p><a href="/bakery/guide?sample=dashboard&amp;start=1">Try the Excel invoice dashboard recipe</a>, or <a href="/downloads/dashboard.zip" download>download the starter ZIP with the sample workbook</a>.</p>
+<p><a href="/downloads/dashboard.zip" download>Download the starter ZIP with the sample workbook</a>.</p>
 
 <section><h2>Start with a number you already know</h2>
 <p>Download and unzip the kit into a new folder on your PC. Inside it, open <code>fixtures/invoices.xlsx</code> in Excel or LibreOffice. The <em>Invoices</em> sheet contains these fictional records.</p>
@@ -17,7 +17,7 @@
 
 <section><h2>Build the version that stays on your PC</h2>
 <p>In the guided recipe, choose <strong>Just me and a workbook</strong>. If you downloaded the starter ZIP directly, it already uses that choice. The workbook stays on your computer. Each time you open the dashboard, you choose the file and the browser reads it into memory. This version needs a file picker, a month selector and a total. You can build it without opening a hosting or database account.</p>
-<p>Open the extracted folder in the desktop coding tool you already use. A coding agent is the assistant in that tool that can read and change files in the project. Ask it to read <code>START_HERE.md</code> and the product brief, build the first workflow, and open a local preview for you. Draft instructions are included in the kit. Here is a first request you can use.</p>
+<p>Open your app’s project folder in your coding tool. If this is your first app, create an empty folder for it beside the extracted kit. Give the coding agent the path to the kit’s <code>START_HERE.md</code> and ask it to build the first workflow in your project and open a local preview. Here is a first request you can use.</p>
 <blockquote><p>Let me choose the sample workbook from my PC. Read it in the browser, show the invoices for the month I select, and add up their amounts. Keep the original file untouched. Open the preview so I can try it.</p></blockquote>
 <p>In the preview, choose the file and select March 2026. Look at both the rows and the total. April should give you one invoice for €50. February should give you zero invoices and €0. If March shows €250, you have a useful clue for the agent. The extra €50 is exactly the April invoice. If February still shows €200, tell it which months you selected and in what order.</p>
 <p>Close the preview, reopen it and check that you are asked to choose a file again. Ask the agent to show that importing the fictional workbook sends none of its contents to a server. Once the checks match, open <code>VERIFICATION.md</code>, find <code>V-40a</code> and record what you saw. You now have a useful personal dashboard. You can stop here for as long as Excel remains your source of truth.</p>

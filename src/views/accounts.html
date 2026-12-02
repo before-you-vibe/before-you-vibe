@@ -7,24 +7,25 @@
     <meta name="description" content="Compare free hosting, databases and development tools. See each workflow and follow the setup for the service you choose.">
     <link rel="icon" href="/assets/byv.svg">
     <link rel="stylesheet" href="/accounts.css">
+    <link rel="stylesheet" href="/editorial.css"><script type="module" src="/explore.js"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to the tools guide</a>
     <header class="mast">
       <a class="brand" href="/"><img src="/assets/byv-badge.webp" width="78" height="36" alt=""> Before You Vibe</a>
-      <nav aria-label="Main"><a href="/{{world}}">Back to {{worldName}}</a></nav>
+      {{exploreNav}}
     </header>
     <main id="main">
       <header class="hero">
-        <div><h1>Free developer tools</h1><p>Compare free plans for coding assistants, databases and hosting. See what each service includes, where the limits are and how to get started.</p>
+        <div><a href="/{{world}}">Back to {{worldName}}</a><h1>Free developer tools</h1><p>Compare free plans for coding assistants, databases and hosting. See what each service includes, where the limits are and how to get started.</p>
         <nav class="editions" aria-label="Illustration style">{{editions}}</nav></div>
         <img src="/assets/{{hero}}" width="1536" height="1024" alt="">
       </header>
       <p>Choosing your first stack? <a href="/blog/free-coding-stack-december-2026">Read our December 2026 free-tier comparison</a>.</p>
-      <nav class="chapters" aria-label="Jump to a category">{{index}}</nav>
+      <nav class="chapters" aria-label="Jump to a category">{{index}} <a href="#local">Tools that run locally</a></nav>
       <p><a href="/blog/excel-dashboard-from-pc-to-team">Excel invoice dashboard</a> · A workbook on one device can run entirely in the browser. Choose shared storage when teammates need to see the same edits.</p>
       {{sections}}
-      <section id="local" class="local"><h2>Tools that run locally</h2><p>{{local}}</p></section>
+      <section id="local" class="local" aria-labelledby="local-heading" tabindex="-1"><h2 id="local-heading">Tools that run locally</h2><p>{{local}}</p></section>
     </main>
     <footer><p>Provider terms checked on {{checked}}. Check the linked plan before enabling billing.</p><a href="/{{world}}/guide?start=1">Open the guided planner</a> · <a href="/partners">Partners &amp; sponsorships</a></footer>
   </body>

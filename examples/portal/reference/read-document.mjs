@@ -5,7 +5,10 @@ export async function readDocument(pool, session, workspace, documentId) {
   let discard = false;
   try {
     await client.query("BEGIN");
-    await client.query("SELECT set_config('byv.subject', $1, true)", [session.user.id]);
+    await client.query(
+      "SELECT set_config('byv.subject', $1, true), set_config('byv.workspace', $2, true)",
+      [session.user.id, workspace]
+    );
     const result = await client.query(
       "SELECT title FROM byv.documents WHERE workspace = $1 AND document_id = $2",
       [workspace, documentId]

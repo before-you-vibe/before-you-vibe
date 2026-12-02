@@ -9,6 +9,7 @@ import { locales } from "../public/i18n.js";
 import { presets } from "../public/presets.js";
 import { guidance } from "../public/planner.js";
 import { plannerAnswer, plannerText } from "../public/planner-copy.js";
+import { turnLimit } from "../public/interview-state.js";
 
 const providers = {
   anthropic: { url: "https://api.anthropic.com/v1/messages", model: "claude-haiku-4-5-20251001" },
@@ -16,12 +17,14 @@ const providers = {
   minimax: { url: "https://api.minimax.io/anthropic/v1/messages", model: "MiniMax-M3.1-Flash" },
 };
 const fields = new Map(questions.flat().map(q => [q.key, q]));
+const providerId = z.enum(Object.keys(providers));
 const input = z.object({
-  provider: z.enum(Object.keys(providers)), locale: z.enum(Object.keys(locales)),
+  provider: providerId, locale: z.enum(Object.keys(locales)),
   question: z.enum([...fields.keys()]), recipe: z.enum(Object.keys(presets)).optional(),
   message: z.string().trim().max(800),
   interview: answerSchema.optional(),
   selection: z.array(z.string().max(800)).max(40).optional(),
+  consent: z.object({ provider: providerId, scope: z.enum(["question", "interview"]) }).strict().optional(),
 }).strict();
 const advice = z.object({
   explanation: z.string().trim().min(1).max(900),
@@ -52,7 +55,7 @@ async function askProvider(env, request, send, signal) {
   const config = providers[provider];
   const prefix = provider.toUpperCase();
   const model = env[prefix + "_MODEL"] || config.model;
-  const key = env[prefix + "_API_KEY"];
+  const key = env[prefix + "_API_KEY"].trim();
   const adaptive = request.interview && visibleAnswers(cleanAnswers(request.interview));
   const context = adaptive ? JSON.stringify({ ...interviewContext(adaptive, request.question, request.locale, request.message), selection: request.selection || [] }) : lesson(request);
   const system = adaptive ? interviewRules : instruction;
@@ -63,12 +66,14 @@ async function askProvider(env, request, send, signal) {
     ? { model, store: false, max_output_tokens: adaptive ? 1400 : 700, instructions: system, input: context,
         text: { format: { type: "json_object" } } }
     : { model, max_tokens: adaptive ? 2300 : provider === "minimax" ? 1500 : 700, system,
+        ...(provider === "minimax" && model === "MiniMax-M3.1-Flash" && { output_config: { effort: adaptive ? "medium" : "low" } }),
         messages: [{ role: "user", content: context }] };
   const response = await send(config.url, { method: "POST", redirect: "error", signal,
     headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify(body) });
   if (!response.ok) throw new Error("upstream");
   const result = await response.json();
   if (openai && result.status !== "completed") throw new Error("incomplete");
+  if (!openai && result.stop_reason !== "end_turn") throw new Error("incomplete");
   const blocks = openai
     ? result.output.filter(b => b.type === "message").flatMap(b => b.content) : result.content;
   const text = blocks.filter(b => b.type === (openai ? "output_text" : "text")).map(b => b.text).join("").trim();
@@ -76,20 +81,42 @@ async function askProvider(env, request, send, signal) {
   return adaptive ? checkProposal(adaptive, proposalSchema.parse(json)) : advice.parse(json);
 }
 
-export function createTutor(env, { local = false, reserve, send = fetch, timeout = 12000 }) {
+// A single SQLite statement reserves each attempt before the external call. The
+// fixed row is compatible with the original Worker counter and survives upgrades.
+export function sqliteTutorBudget(run) {
+  run("CREATE TABLE IF NOT EXISTS tutor_usage (id INTEGER PRIMARY KEY, day TEXT NOT NULL, attempts INTEGER NOT NULL)");
+  return (day, cap) => run(
+    `INSERT INTO tutor_usage (id, day, attempts) VALUES (1, ?, 1)
+     ON CONFLICT(id) DO UPDATE SET
+       day = excluded.day, attempts = CASE WHEN day = excluded.day THEN attempts + 1 ELSE 1 END
+     WHERE day < excluded.day OR (day = excluded.day AND attempts < ?)
+     RETURNING attempts`, day, cap,
+  ).length === 1;
+}
+
+function withinPilotPeriod(end, now) {
+  if (end === undefined) return true;
+  const timestamp = Date.parse(end);
+  return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 19) + "Z" === end && now < timestamp;
+}
+
+export function createTutor(env, { local = false, sponsored = false, reserve, send = fetch, timeout = 30000, clock = Date.now }) {
   const cooldown = new Map();
+  let inFlight = 0;
   return async (req, res) => {
-    const finish = (status, data) => res.writeHead(status, {
+    const finish = (status, data, headers = {}) => res.writeHead(status, {
       "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+      ...headers,
     }).end(JSON.stringify(data));
     const pilotCode = env.BYV_PILOT_CODE || "";
-    const enabled = env.BYV_AI_ENABLED !== "false" && (local || pilotCode.length >= 16);
-    const configured = Object.keys(providers).filter(p => enabled && env[p.toUpperCase() + "_API_KEY"]?.trim());
+    const enabled = env.BYV_AI_ENABLED !== "false" && (local || pilotCode.trim().length >= 16) && withinPilotPeriod(env.BYV_AI_ENDS_AT, clock());
+    const permitted = sponsored ? ["minimax"] : Object.keys(providers);
+    const configured = permitted.filter(p => enabled && env[p.toUpperCase() + "_API_KEY"]?.trim());
     if (req.method === "GET") return finish(200, { providers: configured, requiresCode: !local });
-    if (req.method !== "POST") return finish(405, { error: "method" });
+    if (req.method !== "POST") return finish(405, { error: "method" }, { Allow: "GET, POST" });
     if (!configured.length) return finish(503, { error: "unavailable" });
     const origin = (req.socket.encrypted ? "https://" : "http://") + req.headers.host;
-    if (req.headers.origin !== origin || !req.headers["content-type"]?.startsWith("application/json"))
+    if (req.headers.origin !== origin || !/^application\/json(?:\s*;|$)/i.test(req.headers["content-type"] ?? ""))
       return finish(403, { error: "origin" });
     if (!local) {
       const actual = Buffer.from(req.headers["x-byv-pilot"] || "");
@@ -110,20 +137,37 @@ export function createTutor(env, { local = false, reserve, send = fetch, timeout
       }
       data = input.parse(JSON.parse(Buffer.concat(chunks).toString("utf8")));
     } catch { return finish(400, { error: "input" }); }
-    if (!configured.includes(data.provider) || cooldown.get(data.provider) > Date.now())
+    if (!configured.includes(data.provider) || cooldown.get(data.provider) > clock())
       return finish(503, { error: "unavailable" });
+    const scope = data.interview ? "interview" : "question";
+    if ((sponsored || data.consent) && (data.consent?.provider !== data.provider || data.consent?.scope !== scope))
+      return finish(403, { error: "consent" });
+    if (data.interview?.interview?.length >= turnLimit) return finish(400, { error: "input" });
     const cap = Number(env.BYV_AI_DAILY_LIMIT ?? 30);
     if (!Number.isSafeInteger(cap) || cap < 1)
       return finish(429, { error: "limit" });
+    const concurrentCap = Number(env.BYV_AI_MAX_CONCURRENT ?? 2);
+    if (!Number.isSafeInteger(concurrentCap) || concurrentCap < 1) return finish(503, { error: "unavailable" });
+    if (inFlight >= concurrentCap) return finish(429, { error: "busy" }, { "Retry-After": "5" });
+    const now = clock();
+    if (!withinPilotPeriod(env.BYV_AI_ENDS_AT, now)) return finish(503, { error: "unavailable" });
+    if (req.signal?.aborted) return finish(408, { error: "cancelled" });
     try {
-      if (!reserve(new Date().toISOString().slice(0, 10), cap)) return finish(429, { error: "limit" });
+      if (!reserve(new Date(now).toISOString().slice(0, 10), cap))
+        return finish(429, { error: "limit" }, { "Retry-After": String(Math.ceil((86400000 - now % 86400000) / 1000)) });
     } catch { return finish(503, { error: "unavailable" }); }
+    inFlight++;
+    const deadline = AbortSignal.timeout(data.interview ? timeout * 2 : timeout);
+    const signal = req.signal ? AbortSignal.any([req.signal, deadline]) : deadline;
     try {
-      const result = await askProvider(env, data, send, AbortSignal.timeout(data.interview ? timeout * 2 : timeout));
+      const result = await askProvider(env, data, send, signal);
       return finish(200, result);
     } catch {
-      cooldown.set(data.provider, Date.now() + 30000);
-      return finish(503, { error: "unavailable" });
+      if (req.signal?.aborted) return finish(408, { error: "cancelled" });
+      cooldown.set(data.provider, clock() + 30000);
+      return finish(deadline.aborted ? 504 : 503, { error: "unavailable" });
+    } finally {
+      inFlight--;
     }
   };
 }

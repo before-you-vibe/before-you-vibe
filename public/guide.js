@@ -304,7 +304,7 @@ save.addEventListener("change", () => {
   }
 });
 document.querySelector("#erase").addEventListener("click", () => {
-  if (!confirm(t("Erase the current answers and any saved draft on this device?")))
+  if (!confirm(t("Erase the current answers and device draft? Copies in My journeys will stay available.")))
     return;
   try {
     localStorage.removeItem(key);
@@ -369,13 +369,16 @@ function download(reviewed = false) {
   if (reviewed === true && progressed && !countedFinish) { countedFinish = count("finish"); persist(); }
   setTimeout(() => URL.revokeObjectURL(url), 30000);
   status.textContent =
-    t("Kit downloaded. Unzip it in your project folder and use the starting instruction.");
+    t("Kit downloaded. Extract it into its own folder and open START_HERE.md.");
 }
 document.querySelector("#draft").addEventListener("click", download);
 function field(q, choices) {
   const group = el("fieldset", undefined, "answer-group");
   const category = Boolean(q.options);
-  group.append(el("legend", t(category ? "Choose the closest option and add any details below" : "Choose an answer or write your own")));
+  const idea = q.key === "idea";
+  const legend = el("legend", t(category ? "Choose the closest option and add any details below" : "Choose an answer or write your own"));
+  if (idea) legend.className = "sr";
+  group.append(legend);
   const initialAnswer = q.key === "agentPlan" && answers[q.key] === "Cursor / Grok Build"
     ? "Grok Build (formerly Cursor)" : answers[q.key];
   const preset =
@@ -389,7 +392,9 @@ function field(q, choices) {
       ? initialAnswer
       : "";
   const ownText = answers.notes?.[q.key] || (!selected ? initialAnswer || "" : "");
-  const label = el("label", t(category ? "Extra details (optional)" : "Your own answer or extra detail"));
+  const fieldLabel = pick => idea && !pick ? t("Describe your idea in one sentence") :
+    t(category || idea ? "Extra details (optional)" : "Your own answer or extra detail");
+  const label = el("label", fieldLabel(selected));
   label.htmlFor = "own-answer";
   const editor = el("textarea");
   editor.id = label.htmlFor;
@@ -406,22 +411,33 @@ function field(q, choices) {
     answers[q.key] =
       preset && pick === preset.title ? initialAnswer : pick || (category ? "" : entered);
     if (q.key === "dashboardMode" && pick) answers = changeDashboardMode(before, pick);
-    if (q.key === "idea" && pick && pick !== selected) {
+    if (idea) {
       const target = Object.values(presets).find(entry => entry.title === pick);
       const old = Object.values(presets).find(entry => [entry.title, entry.answers.idea].includes(before.idea));
-      if (target) {
-        for (const k of new Set([...Object.keys(old?.answers || {}), ...Object.keys(target.answers)])) {
+      if (old !== target) {
+        for (const k of new Set([...Object.keys(old?.answers || {}), ...Object.keys(target?.answers || {})])) {
           if (k === "idea" || before.notes?.[k] || before.confirmed?.[k]) continue;
           if (before[k] !== undefined && before[k] !== old?.answers[k]) continue;
-          if (target.answers[k] === undefined) delete answers[k];
+          if (target?.answers[k] === undefined) delete answers[k];
           else answers[k] = target.answers[k];
         }
       }
+      label.textContent = fieldLabel(pick);
     }
     answers.notes ??= {};
     if ((pick || category) && entered.trim()) answers.notes[q.key] = entered;
     else delete answers.notes[q.key];
     persist();
+  }
+  const custom = el("div", undefined, "custom-answer");
+  custom.append(label, editor);
+  let options = group;
+  if (idea) {
+    const examples = el("details", undefined, "idea-examples");
+    examples.open = Boolean(selected);
+    options = el("div", undefined, "answer-group");
+    examples.append(el("summary", t("Choose an example")), options);
+    group.append(custom, examples);
   }
   for (const text of category ? choices : [...choices, ""]) {
     const item = el("label", undefined, "answer-option"),
@@ -443,18 +459,16 @@ function field(q, choices) {
       const info = el("app-example", t(appExamples[example[0]]));
       info.dataset.title = t(text);
       row.append(item, info);
-      group.append(row);
+      options.append(row);
     } else {
-      group.append(item);
+      options.append(item);
     }
   }
   editor.addEventListener("input", () => {
     if (!category && !radios.some((r) => r.checked)) radios.at(-1).checked = true;
     storeAnswer();
   });
-  const custom = el("div", undefined, "custom-answer");
-  custom.append(label, editor);
-  group.append(custom);
+  if (!idea) group.append(custom);
   return group;
 }
 function multiField(q, advice) {
@@ -582,7 +596,7 @@ function review(content) {
   connect.rel = "noopener";
   routes.append(button(t("Download kit (.zip)"), () => download(true), "primary"), connect);
   const local = el("details");
-  local.append(el("summary", t("Use the downloaded kit")), el("p", t("Unzip the kit in your project. Open that folder in your agent and send this instruction.")), el("pre", localHandoff(locale)));
+  local.append(el("summary", t("Use the downloaded kit")), el("p", t("Extract the kit into a new folder inside your project. Open the project in your agent, attach the kit’s PRODUCT_SPEC.md and send this instruction.")), el("pre", localHandoff(locale)));
   content.append(routes, local);
   evidence.append(el("p", editorAdvice(answers, locale)), el("p", stackAdvice(answers, locale)));
   const log = el("details");
@@ -772,7 +786,9 @@ function render() {
   content.append(el("p", t(advice.tip), "question-tip"));
   mobileHelp.insertBefore(el("p", t(advice.tip)), tipSummary.nextSibling);
 
-  content.append(multi ? multi.group : field(q, advice.choices));
+  const answerField = multi ? multi.group : field(q, advice.choices);
+  if (q.key === "idea") (content.querySelector(".tutor-panel") || title).after(answerField);
+  else content.append(answerField);
   if (["dashboardMode", "storage", "store", "runtime"].includes(q.key)) {
     const compare = el("a", t("Compare free developer tools"));
     compare.href = localPath("/accounts?world=" + worldId + (q.key === "runtime" ? "#hosting" : "#database"), locale);

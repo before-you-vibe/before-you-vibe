@@ -5,8 +5,8 @@ import { codingIntro, codingPlans } from "./coding-plans.js";
 import { paymentAlternatives, storageAlternatives } from "./optional-accounts.js";
 
 export const accountIntro =
-  "You can plan an app, try every preset and download a kit in BYV without an account. Start locally with fictional data. When you want to back up your code, start with GitHub. Pick one database when the app needs to save records and one host when you need a public URL. The kits use Neon and Railway as starting examples. Add payments, private file storage or a coding agent when you need them.";
-export const checked = "1 December 2026";
+  "Start with fictional data on your own device. You can use the planner and download the kit without an account. A browser can keep a personal collection in IndexedDB. Consider a hosted database when people need to share records or recover them across devices. Use an existing repository, host or coding account where it fits. The guides below describe optional services.";
+export const checked = "2 December 2026";
 export const accounts = [
   {
     id: "github",
@@ -58,7 +58,7 @@ export const accounts = [
     category: "database",
     name: "Supabase · database with built-in tools",
     offer:
-      "The ongoing Free plan includes two active projects and 500 MB of database storage per project. It also includes 1 GB of file storage and Auth for up to 50,000 monthly active users.",
+      "Free allows two active projects across organizations where you are an owner or administrator. Each database has a 500 MB size limit. The organization shares the 1 GB file storage and 50,000 monthly active user allowances across its projects.",
     pro: "You can inspect rows in a visual table editor and add hosted sign-in or file storage as the app grows.",
     con: "A project can pause after a week of low database activity. Free users export their own backups.",
     steps: [
@@ -66,11 +66,13 @@ export const accounts = [
       "Open Connect for the database address. For a server that only has IPv4, select the session pooler. Store the connection URL on the server and use a restricted database role for the app.",
       "Save a fictional record through the app and find it in the Supabase Table Editor. Review the usage page after testing.",
     ],
-    limit: "You can restore an inactive project from the dashboard. If you use Supabase's Data API, enable row-level security and test who can read or write each table.",
+    limit: "Check the restore deadline in Studio when a Free project is paused. Export the database backup and Storage objects separately before losing access. For the Data API, enable row-level security and test the allowed operations with real application roles.",
     links: [
       ["Create account", "https://supabase.com/dashboard/sign-up"],
       ["Connect to Postgres", "https://supabase.com/docs/guides/database/connecting-to-postgres"],
       ["Free plan", "https://supabase.com/pricing"],
+      ["Quota by organization", "https://supabase.com/docs/guides/platform/billing-on-supabase"],
+      ["Paused project recovery", "https://supabase.com/docs/guides/platform/free-project-pausing"],
     ],
   },
   {
@@ -78,7 +80,7 @@ export const accounts = [
     category: "database",
     name: "Aiven for PostgreSQL · managed Postgres",
     offer:
-      "The ongoing Free tier requires no payment card and provides one PostgreSQL service per account with 1 GB of storage.",
+      "The ongoing Free tier requires no payment card and provides one PostgreSQL service per organization with 1 GB of storage.",
     pro: "Aiven runs a regular Postgres instance you can connect to with standard tools such as psql and Drizzle.",
     con: "The Free service can power off after inactivity. It allows up to 20 database connections and lacks built-in connection pooling.",
     steps: [
@@ -100,7 +102,7 @@ export const accounts = [
     offer:
       "New accounts get a one-time $5 trial for up to 30 days. The ongoing Free plan gives you $1 of usage each month across one project with up to three services. Neither requires a payment card.",
     pro: "Railway runs a full Node server, can deploy directly from GitHub and gives you a public Railway URL.",
-    con: "Free services sleep when idle. Services stop when you run out of the month's included usage, and unverified trials have restricted outbound networking.",
+    con: "Free services sleep when idle and stop when their monthly usage runs out. Free does not include region selection. If your app must run in a specific region, confirm that the selected plan lets you choose it.",
     steps: [
       "Sign in to Railway. Connect your GitHub account to start trial verification and check whether your workspace shows the Full or Limited Trial.",
       "Create a project and deploy your GitHub repository. Set server secrets under Variables, configure the health check path and let the app listen on the assigned PORT.",
@@ -177,6 +179,7 @@ export const accounts = [
       ["Create account", "https://dashboard.stripe.com/register"],
       ["Sandbox instructions", "https://docs.stripe.com/testing"],
       ["Local fees", "https://stripe.com/pricing"],
+      ["Supported seller countries", "https://stripe.com/global"],
     ],
   },
   ...paymentAlternatives,
@@ -187,9 +190,9 @@ export const accounts = [
     offer:
       "For eligible new customers, the AWS Free account plan provides $100 in initial credits and opportunities to earn another $100. It lasts up to six months or until credits run out. S3 eligibility and regional pricing must be checked in the account.",
     pro: "S3 supports private buckets and temporary download links, with tooling for many server frameworks.",
-    con: "The Free account is temporary and signup requires a payment method for verification. Paid accounts can incur charges beyond credits.",
+    con: "The Free plan is temporary. Most new customers can sign up without a payment method. AWS may request one to verify identity. Paid plans can incur charges beyond available credits.",
     steps: [
-      "Start at AWS Free Tier, choose Free account plan if available, and complete its identity and payment-method verification. Enable MFA for the root identity.",
+      "Start from AWS Free Tier. Check your eligibility and the plan shown for your new account. Complete the verification requested during signup and enable MFA for the root identity.",
       "In S3 create a development bucket in the approved region, keep Block Public Access on, and grant the app a scoped role. Use a fictional file.",
       "Download through your app as the intended reader. Check an unrelated account cannot read it. Review storage, requests, transfer and the credit expiry in Billing.",
     ],
@@ -197,7 +200,7 @@ export const accounts = [
       "Plan for export or deletion before the free period ends. BYV's storage skill also works with a compatible private bucket you already operate.",
     links: [
       ["Create account and compare plans", "https://aws.amazon.com/free/"],
-      ["Registration", "https://aws.amazon.com/free/registration-faqs/"],
+      ["Registration", "https://aws.amazon.com/free/free-tier-faqs/"],
       ["S3 pricing", "https://aws.amazon.com/s3/pricing/"],
     ],
   },
@@ -212,7 +215,7 @@ export const accounts = [
     con: "Free agent usage is limited. The available models and features depend on the plan.",
     steps: [
       "Download the desktop app from the Grok Build (formerly Cursor) download page. Open it, create or sign in to your account and select Free if offered during signup.",
-      "Open your extracted BYV kit folder. Ask the agent to read START_HERE.md and explain the first step.",
+      "Open the app’s project folder in your editor. Give the agent the path to START_HERE.md inside the extracted kit.",
       "Review any proposed changes before applying them. Check your plan's included usage in the billing dashboard.",
     ],
     limit: "Existing Grok Build (formerly Cursor) Hobby accounts use their legacy plan. The BYV connection guide has the optional remote connector setup.",

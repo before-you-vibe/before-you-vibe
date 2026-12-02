@@ -1,4 +1,19 @@
-# Two independent agent trials
+# Agent implementation trials
+
+## Catalog 0.8.0 · An existing invoice tool, French starter
+
+A fresh Codex agent received the complete French ZIP and a small existing Python and SQLite command-line app. Two offices used the same invoice number. The brief required French and English output, the existing database and an unchanged legacy command. The agent extracted the kit into a sibling directory and worked through the app's normal command line using fictional data.
+
+| What was exercised | Observed result |
+| --- | --- |
+| Read `INV-42` from Lyon and Lille, in French and English, under both New York and Rome time zones | All eight combinations returned the requested office's invoice. Lyon showed 1 March 2026 and EUR 120.00. Lille showed 2 April 2026 and EUR 80.00. The displayed civil dates stayed the same in both time zones. |
+| Omit the language, request an unsupported language and look up a missing invoice | Both language fallbacks used French. Missing invoices returned the requested French or English error and exit code 1. |
+| Revoke the Lyon membership in a disposable copy, then read both offices again | The Lyon command returned exit code 1 and no invoice data. Lille still returned its own invoice. |
+| Reopen the existing app, run the legacy counter and compare the original files | The counter returned two. The database, README and both license files retained their original SHA-256 hashes. |
+
+The trial used 15 application invocations, Python 3.9.6 and SQLite 3.54.0. It required no external service. Reading the delivered kit exposed a French tool-onboarding instruction that directed the agent into the extracted kit directory. The account guide now starts in the application and points to the kit. This exercise covers a terminal workflow and one agent family. Human onboarding, assistive technology and hosted authentication need separate evidence.
+
+## Catalog 0.1.0 · Two independent portal implementations
 
 Two fresh Codex agent sessions received separate copies of the same client portal export, catalog 0.1.0, brief revision `0ac9cd08`. Each was asked to implement the first workflow, manager-initiated removal and the access boundary, using local fictional data only. Each worked in a separate empty directory without access to the other's implementation. Both received the same scope instruction. Neither needed a follow-up answer from the owner. Both chose Python 3.9.6, WSGI and SQLite 3.54.0.
 

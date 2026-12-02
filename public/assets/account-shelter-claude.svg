@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="560" height="230" viewBox="0 0 560 230" role="img" aria-labelledby="title desc">
   <title id="title">Claude Code setup workflow</title>
-  <desc id="desc">Sign in with Claude Pro → Open your kit folder → Ask for a plan.</desc>
+  <desc id="desc">Check Claude Code access → Open the app project → Ask for a plan.</desc>
   <defs><pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M14 0H0v14" fill="none" stroke="#5d9581" stroke-width="1" opacity=".34"/></pattern></defs>
   <rect width="560" height="230" rx="12" fill="#173a32"/>
   <rect x="11" y="11" width="538" height="208" rx="5" fill="url(#grid)" stroke="#518b77"/>
@@ -20,7 +20,7 @@
       <path fill="#f3a47c" d="M10 42a17 17 0 0 1 31-9h34v9h-5v8H59v-5H43A17 17 0 0 1 10 42Z"/><circle cx="25" cy="42" r="5" fill="#fff0d3"/><path d="M45 38h21"/>
     </g>
     <path d="M-40 142h80" stroke="#f3a47c" stroke-width="1.6"/>
-    <text y="169" fill="#fff1cf" font-family="system-ui, sans-serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Sign in with</tspan><tspan x="0" dy="24">Claude Pro</tspan></text>
+    <text y="169" fill="#fff1cf" font-family="system-ui, sans-serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Check access to</tspan><tspan x="0" dy="24">Claude Code</tspan></text>
   </g>
   <g transform="translate(280)">
     <path d="M-50 42H46l9 9v79H-41l-9-9Z" fill="#071f1b"/>
@@ -32,7 +32,7 @@
       <path fill="#519c87" d="M9 21h25l9 9h31v36H9Z"/><path fill="#8ed0b5" d="M9 68l9-31h58l-9 31Z"/><path d="M29 49h23m-26 8h14"/><path fill="#fff0d3" d="M47 29V16h16v14"/>
     </g>
     <path d="M-40 142h80" stroke="#8ed0b5" stroke-width="1.6"/>
-    <text y="169" fill="#fff1cf" font-family="system-ui, sans-serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Open your</tspan><tspan x="0" dy="24">kit folder</tspan></text>
+    <text y="169" fill="#fff1cf" font-family="system-ui, sans-serif" font-weight="700" font-size="21" text-anchor="middle"><tspan x="0">Open the</tspan><tspan x="0" dy="24">app project</tspan></text>
   </g>
   <g transform="translate(471)">
     <path d="M-50 42H46l9 9v79H-41l-9-9Z" fill="#071f1b"/>

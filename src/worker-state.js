@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { usageStore, usageHandler } from "./usage.js";
-import { createTutor } from "./tutor.js";
+import { createTutor, sqliteTutorBudget } from "./tutor.js";
 import { createExchange } from "./exchange.js";
 import { workerConnector } from "./connector.js";
 import { siteHandler, siteLab } from "./site-handler.js";
@@ -40,18 +40,6 @@ export class SiteState extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     const sql = ctx.storage.sql;
-    this.tutor = createTutor(env, { reserve(day, cap) {
-      sql.exec("CREATE TABLE IF NOT EXISTS tutor_usage (id INTEGER PRIMARY KEY, day TEXT NOT NULL, attempts INTEGER NOT NULL)");
-      return [...sql.exec(
-        `INSERT INTO tutor_usage VALUES (1, ?, 1)
-         ON CONFLICT(id) DO UPDATE SET
-           day = excluded.day,
-           attempts = CASE WHEN day = excluded.day THEN attempts + 1 ELSE 1 END
-         WHERE day <> excluded.day OR attempts < ?
-         RETURNING attempts`,
-        day, cap,
-      )].length === 1;
-    } });
     this.rooms = classrooms(sql);
     this.handoffs = handoffs(sql);
     this.exchange = createExchange(this.handoffs);
@@ -84,7 +72,13 @@ export class SiteState extends DurableObject {
   async fetch(request) {
     const path = new URL(request.url).pathname;
     if (path === "/api/usage") return nodeResponse(request, usageHandler(this.counters()));
-    if (path === "/api/tutor") return nodeResponse(request, this.tutor);
+    if (path === "/api/tutor") {
+      this.tutor ??= createTutor(this.env, {
+        sponsored: true,
+        reserve: sqliteTutorBudget((query, ...args) => [...this.ctx.storage.sql.exec(query, ...args)]),
+      });
+      return nodeResponse(request, this.tutor);
+    }
     const response = path === "/mcp" || path.startsWith("/api/")
       ? await workerConnector(request, this.exchange, event => this.env.SITE_STATE.getByName("guide-counts").recordMcp(event))
       : await nodeResponse(request, this.handleLab);

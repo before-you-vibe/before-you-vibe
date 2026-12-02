@@ -1,6 +1,6 @@
 // Each send is explicit. The guide owns the draft and commits only owner-approved proposals.
 import { plannerText, plannerAnswer } from "./planner-copy.js";
-import { interviewContext, interviewQuestion } from "./interview.js";
+import { interviewQuestion } from "./interview.js";
 import { skillCopy } from "./locales/kit-skills.js";
 import { playbooks } from "./playbooks.js";
 import { questions } from "./catalog.js";
@@ -9,8 +9,9 @@ import { turnLimit } from "./interview-state.js";
 const names = { anthropic: "Anthropic", openai: "OpenAI", minimax: "MiniMax" };
 let preferred = "";
 let accessCode = "";
-let adaptive;
+let adaptive = true;
 let reopen = false;
+let firstVisit = true;
 function element(tag, text) {
   const node = document.createElement(tag);
   if (text) node.textContent = text;
@@ -22,12 +23,12 @@ export function showTutor(parent, { locale, question, getRecipe, getAnswers, onT
   const panel = element("details");
   panel.className = "tutor-panel";
   const deepLink = new URLSearchParams(location.search).get("interview") === "1";
-  adaptive ??= deepLink || Boolean(getAnswers().interview?.length);
-  const summary = element("summary", t("AI pilot"));
+  const summary = element("summary", t("AI interview sponsored by MiniMax"));
   panel.append(summary);
-  parent.append(panel);
+  parent.querySelector("#stage-title").after(panel);
   let controller;
   let loaded = false;
+  let loading = false;
   const stop = () => { controller?.abort(); controller = undefined; };
   function field(title, input) {
     const label = element("label", t(title));
@@ -55,27 +56,53 @@ export function showTutor(parent, { locale, question, getRecipe, getAnswers, onT
   modeLabel.className = "interview-mode";
   modeLabel.append(mode, t("Personalized interview"));
   const disclosure = element("p");
+  const consent = element("input");
+  consent.type = "checkbox";
+  const consentText = element("span");
+  const consentLabel = element("label");
+  consentLabel.className = "interview-mode";
+  consentLabel.append(consent, consentText);
   const preview = element("details");
   const payload = element("pre");
-  preview.append(element("summary", t("Preview shared context")), payload);
+  preview.append(element("summary", t("Preview the data this request will send to BYV")), payload);
   const transcript = element("div");
   const prompt = element("strong");
   const message = element("textarea");
   message.rows = 3;
   message.maxLength = 800;
   message.value = draft.get();
-  const ask = action("Ask for guidance", () => request(false));
-  const finish = action("Ask for my skill pack", () => request(true));
+  const goal = element("select");
+  goal.append(new Option(t("Ask for guidance"), "guidance"), new Option(t("Ask for my skill pack"), "summary"));
+  const goalField = field("What do you need from this request?", goal);
+  const ask = action("Ask for guidance", request);
   const status = element("p");
   status.setAttribute("role", "status");
   const result = element("div");
   result.setAttribute("aria-live", "polite");
+  const form = element("div");
+  form.hidden = true;
+  const standard = action("Continue in the standard guide", () => {
+    panel.open = false;
+    stop();
+    parent.querySelector("#stage-title")?.focus();
+  });
+  form.append(field("AI provider", provider), codeField, modeLabel, transcript, prompt,
+    goalField, field("What would you like help with? (optional)", message), disclosure, preview,
+    consentLabel, ask);
+  panel.append(element("p", t("The public pilot is by invitation. The standard planner and skill kits are free.")), standard, form, status, result);
   const selection = () => [...parent.querySelectorAll(".answer-group input:checked")].map(el => el.value).filter(Boolean);
   const unavailable = () => t("AI is unavailable. Continue with this question in the standard guide.");
+  function requestData() {
+    const conclusion = t("Summarize my skill pack and the decisions still open.");
+    const userText = adaptive && goal.value === "summary"
+      ? [message.value, conclusion].filter(Boolean).join("\n")
+      : message.value;
+    return { provider: provider.value, locale, question, recipe: getRecipe(), message: userText,
+      ...(adaptive && { interview: getAnswers(), selection: selection() }) };
+  }
   function refreshPreview() {
-    if (preview.open && adaptive) payload.textContent = JSON.stringify({
-      ...interviewContext(getAnswers(), question, locale, message.value), selection: selection(),
-    }, null, 2);
+    if (!preview.open) return;
+    payload.textContent = JSON.stringify(requestData(), null, 2);
   }
   preview.ontoggle = refreshPreview;
   function renderConversation() {
@@ -108,92 +135,111 @@ export function showTutor(parent, { locale, question, getRecipe, getAnswers, onT
     else if (last.accepted) transcript.append(element("p", t("Confirmed interview decisions")));
     if (!isReview) transcript.append(action("Review my kit", onReview));
   }
+  function updateActions() {
+    consent.disabled = !provider.value || Boolean(controller);
+    ask.disabled = consent.disabled || !consent.checked || Boolean(adaptive && getAnswers().interview?.length >= turnLimit);
+  }
   function refresh() {
     stop();
+    consent.checked = false;
     result.replaceChildren();
     status.textContent = "";
     preferred = provider.value;
-    disclosure.textContent = t(adaptive ? "Each send shares your current selection, active draft answers and notes, recent interview and approved decisions with this provider." :
+    disclosure.textContent = t(adaptive ? "BYV receives the active draft to prepare the provider’s context, including your answers, notes, recent interview and approved decisions. Use fictional examples." :
       "Send this planner question, the recipe name if selected, and your optional message to the provider you choose.");
-    preview.hidden = prompt.hidden = finish.hidden = !adaptive;
+    prompt.hidden = goalField.hidden = !adaptive;
+    consentText.textContent = preferred ? t("I agree to share this context with {provider} for this request.").replace("{provider}", names[preferred]) : t("Choose a provider");
     ask.textContent = preferred ? t("Ask {provider}").replace("{provider}", names[preferred]) : t("Ask for guidance");
-    ask.disabled = !preferred;
+    updateActions();
     if (adaptive && (getAnswers().interview?.length || 0) >= turnLimit) {
-      ask.disabled = true;
       status.textContent = t("Interview limit reached. Review your kit or continue in the guide.");
     }
-    finish.disabled = ask.disabled;
     renderConversation();
     refreshPreview();
   }
-  async function request(conclude) {
+  async function request() {
+    if (controller || !provider.value || !consent.checked || (adaptive && getAnswers().interview?.length >= turnLimit)) return;
     if (!codeField.hidden && !code.value) { status.textContent = t("Enter the pilot access code."); code.focus(); return; }
-    const snapshot = getAnswers();
-    const conclusion = t("Summarize my skill pack and the decisions still open.");
-    const userText = conclude ? [message.value.slice(0, 795 - conclusion.length), conclusion].filter(Boolean).join("\n") : message.value;
-    const focus = interviewQuestion(snapshot, question, locale);
+    const data = requestData();
+    if (data.message.length > message.maxLength) {
+      status.textContent = t("Shorten your note so the summary request fits the 800-character limit.");
+      message.focus();
+      return;
+    }
+    const focus = interviewQuestion(data.interview || getAnswers(), question, locale);
     const active = new AbortController();
     stop(); controller = active;
-    ask.disabled = finish.disabled = true;
+    consent.checked = false;
+    updateActions();
     result.replaceChildren();
     status.textContent = t("Asking your provider… You can keep using the guide.");
     try {
       const response = await fetch("/api/tutor", { method: "POST",
-        signal: AbortSignal.any([active.signal, AbortSignal.timeout(adaptive ? 27000 : 15000)]),
+        signal: AbortSignal.any([active.signal, AbortSignal.timeout(adaptive ? 65000 : 35000)]),
         headers: { "content-type": "application/json", ...(!codeField.hidden && { "x-byv-pilot": code.value }) },
-        body: JSON.stringify({ provider: preferred, locale, question, recipe: getRecipe(), message: userText,
-          ...(adaptive && { interview: snapshot, selection: selection() }) }),
+        body: JSON.stringify({ ...data, consent: {provider: data.provider, scope: adaptive ? "interview" : "question"} }),
       });
       if (active.signal.aborted || !panel.isConnected) return;
       if (response.status === 401) { status.textContent = t("Check the pilot access code. The standard guide is ready."); return; }
+      if (response.status === 429) {
+        const {error} = await response.json();
+        if (!active.signal.aborted && panel.isConnected) status.textContent = t(error === "limit" ?
+          "The pilot has reached its daily limit. You can continue in the standard guide." :
+          "The pilot is busy. Try again later or continue in the standard guide.");
+        return;
+      }
       if (!response.ok) throw new Error();
-      const data = await response.json();
+      const reply = await response.json();
       if (active.signal.aborted || !panel.isConnected) return;
       if (adaptive) {
-        onTurn(focus, userText, data);
+        onTurn(focus, data.message, reply);
         message.value = "";
         draft.set("");
         refresh();
       } else {
-        if (typeof data.explanation !== "string" || typeof data.check !== "string") throw new Error();
+        if (typeof reply.explanation !== "string" || typeof reply.check !== "string") throw new Error();
         status.textContent = "";
-        result.append(element("p", data.explanation), element("p", t("Try this check") + " · " + data.check));
+        result.append(element("p", reply.explanation), element("p", t("Try this check") + " · " + reply.check));
       }
     } catch {
       if (!active.signal.aborted && panel.isConnected) status.textContent = unavailable();
     } finally {
-      if (controller === active) { controller = undefined; ask.disabled = finish.disabled = false; }
+      if (controller === active) { controller = undefined; updateActions(); }
     }
   }
   mode.onchange = () => { adaptive = mode.checked; refresh(); };
   provider.onchange = refresh;
-  message.oninput = () => { stop(); ask.disabled = !preferred || (adaptive && getAnswers().interview?.length >= turnLimit);
-    finish.disabled = ask.disabled; result.replaceChildren(); status.textContent = ""; draft.set(message.value); refreshPreview(); };
+  goal.onchange = refresh;
+  consent.onchange = updateActions;
+  message.oninput = () => { stop(); consent.checked = false; updateActions();
+    result.replaceChildren(); status.textContent = ""; draft.set(message.value); refreshPreview(); };
   for (const event of ["input", "change"]) parent.addEventListener(event, e => {
     if (!panel.contains(e.target) && panel.open) refresh();
   });
   panel.addEventListener("toggle", async () => {
-    if (!panel.open) { stop(); reopen = false; ask.disabled = !preferred; return; }
-    if (loaded && provider.options.length > 1) { refresh(); return; }
-    if (loaded && !provider.options.length) return;
+    if (!panel.open) { stop(); reopen = false; consent.checked = false; updateActions(); return; }
+    if (loaded) { refresh(); return; }
+    if (loading) return;
+    loading = true;
     provider.replaceChildren();
-    loaded = true;
-    panel.append(modeLabel, disclosure, preview, transcript, prompt, field("AI provider", provider), codeField,
-      field("What would you like help with? (optional)", message), ask, finish, status, result);
     let config;
     try {
       const r = await fetch("/api/tutor", {cache:"no-store", signal:AbortSignal.timeout(4000)});
       if (!r.ok) throw new Error();
       config = await r.json();
     } catch { config = {providers: []}; }
+    loading = false;
     if (!panel.isConnected) return;
-    provider.append(new Option(t("Choose a provider"), ""));
-    for (const id of config.providers || []) if (Object.hasOwn(names, id)) provider.append(new Option(names[id], id));
-    if (config.providers?.includes(preferred)) provider.value = preferred;
+    const enabled = Array.isArray(config?.providers) ? config.providers.filter(id => Object.hasOwn(names, id)) : [];
+    if (!enabled.length) { status.textContent = unavailable(); return; }
+    for (const id of enabled) provider.append(new Option(names[id], id));
+    provider.value = enabled.includes(preferred) ? preferred : enabled.includes("minimax") ? "minimax" : enabled[0];
     codeField.hidden = !config.requiresCode;
+    loaded = true;
+    form.hidden = false;
     refresh();
-    if (!config.providers?.length) status.textContent = unavailable();
   });
-  if (reopen || deepLink || (isReview && getAnswers().interview?.length)) panel.open = true;
+  if (firstVisit || reopen || (deepLink && adaptive && getAnswers().interview?.length) || (isReview && getAnswers().interview?.length)) panel.open = true;
+  firstVisit = false;
   return stop;
 }
