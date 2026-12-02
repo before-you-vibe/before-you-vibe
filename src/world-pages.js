@@ -11,7 +11,7 @@ import { accountArtAlt } from "../public/account-art.js";
 import { worlds } from "../public/worlds.js";
 
 const templates = {};
-for (const name of ["worlds", "portal", "guide", "connect", "accounts"]) {
+for (const name of ["worlds", "portal", "guide", "connect", "accounts", "partners"]) {
   templates[name] = await readFile(
     new URL("./views/" + name + ".html", import.meta.url),
     "utf8",
@@ -83,6 +83,7 @@ function renderAccounts(world) {
 }
 
 export function renderPage(page, id) {
+  if (page === "partners") return templates.partners;
   if (page === "accounts") return renderAccounts(id ?? "bakery");
   if (page === "worlds")
     return templates.worlds.replace("{{worldCards}}", worldCards);
@@ -111,6 +112,7 @@ export function serveWorld(req, res, path, search) {
   const lastWorld = /(?:^|;\s*)byv-world=([a-z0-9-]+)(?:;|$)/.exec(req.headers.cookie || "")?.[1];
   let page;
   if (path === "/" || path === "/index.html") page = "worlds";
+  else if (path === "/partners" || path === "/partners/") page = "partners";
   else if (path === "/accounts") page = "accounts";
   else if (
     Object.hasOwn(worlds, id) &&
