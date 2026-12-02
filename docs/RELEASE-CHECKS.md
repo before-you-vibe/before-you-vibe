@@ -17,6 +17,8 @@ node scripts/verify-start-journey.mjs --handoff https://beforeyouvibe.app
 node scripts/verify-pilot-conversation.mjs https://beforeyouvibe.app
 ```
 
+**Public release.** Code revision `5bab363` passed all 75 tests locally and on GitHub. Cloudflare deployed Worker `5ea12628-0627-4b0c-b61a-c3f93bf8f2b1` to beforeyouvibe.app. All 60 public ZIPs and 60 standalone worksheets matched the release outputs. The public handoff check passed at 390 × 844 and 1440 × 900, including keyboard access and an English-to-French switch. Both pilot failure rehearsals passed with simulated replies. The existing production smoke test passed for 55 localized pages, ten downloads, the learning lab and MCP handoff. [CI result](https://github.com/before-you-vibe/before-you-vibe/actions/runs/46914113725)
+
 **Human evidence.** Recruitment, independent beginner success and two-week reuse are pending. The facilitator has a resettable stale dashboard and a private observation template. [Eight-person session](PILOT.md)
 
 ## Version 1.0.0 · 2 December 2026

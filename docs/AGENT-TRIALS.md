@@ -1,5 +1,21 @@
 # Agent implementation trials
 
+## 1.0.1 · From the public home page to the first dashboard
+
+A fresh Chrome profile opened the public home page and followed **Try the Excel recipe**. The three solo confirmations led to the guided ZIP with brief revision `d5b16ced`. The trial extracted it into `invoice-app/byv-kit/` inside a clean application folder. The review offered two ZIP buttons and told the maker to attach PRODUCT_SPEC.md; its message used bare kit filenames. The tester supplied the distinction between the folder where code belongs and the subfolder where the kit documents live.
+
+**Graphical client observation.** Cursor 3.32.24 opened the application folder, confirmed by its window status. The missing test is **submitting the handoff in Cursor’s chat and reviewing the generated diff in that window**. Native control required macOS accessibility and screen-recording permissions unavailable to the trial. The tester left those settings intact.
+
+**Coding-agent observation.** A fresh Codex CLI session in the same application folder read the original downloaded kit and built a local XLSX dashboard. An independent Chrome 158 session opened the resulting index.html and used the keyboard and file picker to import the kit’s invoices.xlsx. March showed 2 invoices and EUR 200, April showed 1 and EUR 50, and February showed 0 and EUR 0. Reload cleared the result. The rehearsal observed no outgoing HTTP or WebSocket requests.
+
+The tester then returned through three **Back** actions and switched the completed solo plan to team corrections. The original guided export `c09e476a` still expected the solo total. On the public 1.0.1 release, the same actions produced `e89c4af7`, also obtained by choosing the team exercise from a fresh start. Its sheet called for the changed invoice and EUR 210 in both sessions. [Release checks](RELEASE-CHECKS.md)
+
+## 1.0.1 · The dashboard still shows EUR 200
+
+In the facilitator’s fictional shared dashboard, two separate Chrome profiles initially showed two March invoices and EUR 200. The maker changed INV-102 from 80 to 90 in A. A showed EUR 210. After refreshing, B still showed INV-102 at 80 and EUR 200. The maker’s local copy of FIRST_CHECK.md retained the expected EUR 210, the observed EUR 200 and the failed outcome.
+
+A fresh signed-in Codex CLI session received that completed worksheet and its printed correction message. It found that B was reading a copy of the invoices made at startup and changed the disposable app to read the current amounts. The agent exercised the app handler. An independent Chrome replay then restarted the app with the original fictional data, opened two fresh profiles, repeated the edit and refreshed B. Both profiles showed two March invoices totaling EUR 210. April remained one invoice for EUR 50 in each. The workbook, CSV and packaged check sheet retained their hashes. The owner’s copy retained the first failed observation. [Repeat the facilitator setup](PILOT.md#set-up-the-facilitators-shared-preview)
+
 ## 1.0.1 · An existing Ruby application
 
 Two fresh Codex CLI sessions used the French full starter, Ruby 2.6.10 and the app’s existing PStore database. The first received the public 1.0.0 kit beside the application. The second received the 1.0.1 handoff exactly as printed, with the kit under `app/byv-kit/`. Both started in the application folder. The owner supplied the same fictional workshop records and asked for a read-only filter for open repairs. Before either change, `ruby jobs.rb ouverts Lyon` exited with status 2.

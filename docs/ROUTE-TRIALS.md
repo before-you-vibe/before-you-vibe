@@ -1,6 +1,6 @@
 # Three briefs through the guide, invited pilot and MCP
 
-On 2 December 2026 the public site served the four-path launcher from `f95a2a8`. Chrome 158.0.8127.107 exercised the fixed guide and the invited interview. The official MCP JavaScript client 1.32.2 called the public connector. The same nine cases ran again on the corrected local release. All three briefs and approval clicks were scripted. No participant, graphical MCP client or live provider took part in this comparison.
+On 2 December 2026 the public baseline was `f95a2a8`. Chrome 158.0.8127.107 exercised the fixed guide and the invited interview. The official MCP JavaScript client 1.32.2 called the public connector. The same nine cases ran on the corrected local release and again on the public site after deployment of Worker `5ea12628-0627-4b0c-b61a-c3f93bf8f2b1`. All three briefs and approval clicks were scripted. No participant, graphical MCP client or live provider took part in this comparison. [Public launcher](https://beforeyouvibe.app/bakery/start)
 
 ## What changed the build
 
@@ -8,7 +8,7 @@ Confirm the solo Excel recipe’s scope, workflow and result. Return to the firs
 
 On the corrected release, the fixed guide and both interviews kept the new scope confirmed and offered the team workflow and expected result for fresh approval. The first check on each route called for two fictional sessions, editing INV-102 from 80 to 90, refreshing the other session and observing two March invoices totaling EUR 210. April stays unchanged. An owner’s distinct wording or note survives a scope change.
 
-The public fixed MCP helper also returned a persistent group plan when an owner switched an approved team draft **back to solo**. The corrected helper uses the previous scope, with support for older drafts that recorded its approval. The Worker regression exercises both cases, with and without the named preset. Each gives a single owner, browser-only execution and the unedited EUR 200 total. [Regression checks](../tests/dashboard-scope.test.js)
+The original public fixed MCP helper also returned a persistent group plan when an owner switched an approved team draft **back to solo**. The corrected helper uses the previous scope, with support for older drafts that recorded its approval. The production connector passed all four combinations of an explicit previous scope or saved approval, with or without the named preset. Each gave a single owner, browser-only execution and the unedited EUR 200 total, with the new scope awaiting confirmation. [Regression checks](../tests/dashboard-scope.test.js)
 
 ## Decisions at the comparison point
 
@@ -20,7 +20,7 @@ The fixed guide recorded each answer through its visible controls. For the pilot
 | The owner of a solo workbook now has two teammates who correct invoices. | Revisited the approved solo recipe and selected the shared scope. | One proposed scope change. The owner confirmed it and received the team check. | One proposed scope change. The owner confirmed it and retrieved the same scope and expected amount. | Only scope was confirmed. The other 25 fields had suggested values, including correction rights, sign-in, storage and recovery. Zero blank fields does not grant approval to provision a service. |
 | An existing Ruby workshop register needs a read-only filter for open repairs. Keep PStore, the legacy command, README and license. | Confirmed “Keep an existing stack” then named Ruby and PStore. | Confirmed the stack choice and then its specific constraints. | The same two approvals retained the constraints in the downloaded spec. | Ten fields confirmed and 14 unanswered, including sign-in, retention, recovery and budget. The owner check expects Lyon’s open R-01 and R-03 and excludes closed R-02 and Lille’s R-01. |
 
-The exported skill directories matched across the three routes for each brief.
+After deployment, all nine cases matched their local runs on the actual values, confirmed fields, suggested fields, unanswered fields and exported skill directories. The public MCP returned the corrected EUR 210 exercise in `FIRST_CHECK.md`. The five scripted interview replies used zero hosted inference calls.
 
 | Brief | Exported skills |
 | --- | --- |
