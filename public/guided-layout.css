@@ -1,0 +1,137 @@
+/* Keep the reading area and the step controls in separate viewport rows. */
+.guide-page {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  --dock-surface: #172f29;
+  --step-accent: #edbb70;
+}
+[data-world="bakery"] .guide-page {
+  --dock-surface: #fffaf0;
+  --step-accent: #576d48;
+}
+.guide-scroll {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  scroll-padding-block: 1rem;
+}
+.guide-scroll .skip:focus { z-index: 5; }
+.interview, .dock-inner {
+  width: min(100%, 1180px);
+  padding-inline: clamp(1rem, 4vw, 3.5rem);
+  margin-inline: auto;
+}
+.interview { padding-block: clamp(1rem, 2.8vh, 2rem) 1.5rem; }
+.question-layout {
+  grid-template-columns: minmax(12rem, 0.68fr) minmax(0, 1.7fr);
+  grid-template-areas: "companion question";
+  gap: clamp(1.5rem, 3.5vw, 3.5rem);
+}
+.guide-companion { grid-area: companion; min-width: 0; }
+.question-content { grid-area: question; overflow-wrap: anywhere; }
+.question-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+}
+.question-meta > * { margin: 0; }
+.guide-depth {
+  font-size: .875rem;
+  color: var(--muted);
+}
+.guide-depth select {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  min-height: 2rem;
+}
+.question-content progress {
+  display: block;
+  appearance: none;
+  border: 0;
+  height: .3rem;
+  margin-block: .65rem 1rem;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--line);
+}
+.question-content progress::-webkit-progress-bar { background: var(--line); }
+.question-content progress::-webkit-progress-value { background: var(--step-accent); }
+.question-content progress::-moz-progress-bar { background: var(--step-accent); }
+.question-content h1 { font-size: clamp(1.7rem, 3vw, 2.85rem); }
+.question-content h2 { font-size: clamp(1.4rem, 2.5vw, 2rem); }
+.question-tip { margin-block: .5rem .85rem; }
+.answer-group { margin-block: .6rem; }
+.answer-option { min-height: 2.75rem; padding-block: .45rem; }
+.custom-answer { margin-top: .25rem; }
+.guide-companion .learning-note { margin-bottom: 0; }
+.learning-note > :first-child { margin-top: 0; }
+.learning-note > :last-child { margin-bottom: 0; }
+.step-dock {
+  background: var(--dock-surface);
+  border-block-start: 1px solid var(--line);
+  box-shadow: 0 -4px 18px #121c1610;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.step-dock[hidden] { display: none; }
+.dock-inner, .dock-decisions {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+.dock-inner { padding-block: .7rem; }
+.dock-inner button { min-height: 2.75rem; line-height: 1.2; }
+.dock-back { margin-right: auto; }
+.dock-back::before, .dock-next::after {
+  display: inline-block;
+  width: .46em;
+  height: .46em;
+  border: solid currentColor;
+  border-width: .12em .12em 0 0;
+  content: "";
+}
+.dock-back::before { transform: rotate(-135deg); margin-right: .65em; }
+.dock-next::after { transform: rotate(45deg); margin-left: .7em; }
+.dock-back:disabled { opacity: .45; cursor: default; text-decoration: none; }
+.dock-skip { border: 0; color: var(--muted); }
+.dock-decisions { padding-right: .8rem; margin-right: .25rem; border-right: 1px solid var(--line); }
+.dock-inner .decision-status {
+  font-size: .88rem;
+  margin: 0 auto 0 0;
+}
+.dock-inner:has(.decision-status) .dock-back { margin-right: .45rem; }
+
+@media (max-width: 720px) {
+  .question-layout { display: flex; flex-direction: column; gap: 1rem; align-items: stretch; }
+  .guide-companion { display: contents; }
+  .question-content { order: 1; }
+  .scene { order: 0; }
+  #explanation { order: 2; }
+  #explanation:empty { display: none; }
+  .scene > img { max-height: 5rem; }
+  .scene .speaker { width: 2rem; }
+  .scene-caption { font-size: .97rem; padding-block: .25rem; }
+  .crew-advice { line-height: 1.3; }
+  .dock-inner { display: grid; grid-template-columns: auto 1fr auto auto; gap: .3rem; padding-block: .45rem; }
+  .dock-decisions { border: 0; margin: 0; padding: 0; justify-self: center; }
+  .dock-decisions button { font-size: .86rem; padding-inline: .45rem; }
+  .dock-next { grid-column: -2; }
+}
+@media (max-width: 580px) {
+  .dock-inner { grid-template-columns: auto 1fr auto; }
+  .dock-inner .decision-status { grid-column: 1; grid-row: 1; font-size: .78rem; }
+  .dock-decisions { grid-column: 2 / -1; grid-row: 1; justify-self: end; gap: .15rem; }
+  .dock-decisions button { min-height: 2.5rem; padding-block: .3rem; font-size: .78rem; }
+  .dock-back, .dock-next { grid-row: 2; }
+  .dock-next { grid-column: 2 / -1; justify-self: end; }
+  .dock-back { justify-self: start; }
+  .step-dock:not(:has(.dock-decisions)) .dock-inner { row-gap: 0; }
+}
+@media (max-height: 450px) and (min-width: 581px) {
+  .dock-inner { padding-block: .22rem; }
+}

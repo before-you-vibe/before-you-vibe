@@ -2,66 +2,73 @@
 <html lang="en" data-world="{{world}}">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content" />
     <meta name="theme-color" content="#102423" />
     <link rel="icon" href="/assets/byv.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/shelter.css" />
     <link rel="stylesheet" href="/world-nav.css" />
     {{style}}
+    <link rel="stylesheet" href="/guided-layout.css" />
     <title>Field guide · Before You Vibe</title>
     <meta
       name="description"
       content="Define your app and export a local agent handoff."
     />
   </head>
-  <body>
-    <a href="#main" class="skip">Skip to guide</a>
-    <header class="bar wrap">
-      <a class="brand" href="{{base}}"
-        ><img src="/assets/byv-badge.webp" width="78" height="36" alt="" /><span
-          >Before You Vibe</span
-        ></a
-      >
-      <nav aria-label="Main">
-        <a href="{{base}}">Home</a><a href="{{base}}/connect">Connect your AI</a>
-      <a href="/">Choose a world</a><a href="/accounts?world={{world}}" target="_blank" rel="noopener">Free account guide (new tab)</a></nav>
-    </header>
-    <main id="main" class="wrap interview">
-      <noscript
-        >The guided planner uses JavaScript in your browser. You can also
-        <a href="/downloads/starter.zip" download
-          >download the complete starter kit</a
-        >.</noscript
-      >
-      <label class="guide-depth">Explanation <select id="guide-depth" aria-controls="explanation"><option value="concise">Concise</option><option value="detailed">Detailed</option></select></label>
-      <section id="screen" aria-labelledby="stage-title"></section>
-      <p class="model-help">
-        Want your own AI to help with these decisions?
-        <a href="{{base}}/connect" target="_blank" rel="noopener"
-          >Connect your AI</a
+  <body class="guide-page">
+    <div class="guide-scroll">
+      <a href="#main" class="skip">Skip to guide</a>
+      <a href="#step-controls" class="skip">Skip to step controls</a>
+      <header class="bar wrap">
+        <a class="brand" href="{{base}}"
+          ><img src="/assets/byv-badge.webp" width="78" height="36" alt="" /><span
+            >Before You Vibe</span
+          ></a
         >
-      </p>
-      <details class="draft-tools">
-        <summary>Draft options</summary>
-        <label
-          ><input id="save" type="checkbox" /> Save my answers on this
-          device</label
+        <nav aria-label="Main">
+          <a href="{{base}}">Home</a><a href="{{base}}/connect">Connect your AI</a>
+        <a href="/">Choose a world</a><a href="/accounts?world={{world}}" target="_blank" rel="noopener">Free account guide (new tab)</a></nav>
+      </header>
+      <main id="main" class="wrap interview">
+        <noscript
+          >The guided planner uses JavaScript in your browser. You can also
+          <a href="/downloads/starter.zip" download
+            >download the complete starter kit</a
+          >.</noscript
         >
-        <p>
-          Saving is optional. You can download an unfinished brief at any time.
+        <label class="guide-depth">Explanation <select id="guide-depth" aria-controls="explanation"><option value="concise">Concise</option><option value="detailed">Detailed</option></select></label>
+        <section id="screen" aria-labelledby="stage-title"></section>
+        <p class="model-help">
+          Want your own AI to help with these decisions?
+          <a href="{{base}}/connect" target="_blank" rel="noopener"
+            >Connect your AI</a
+          >
         </p>
-        <button id="draft" class="small">Download draft</button>
-        <button id="erase" class="small">Erase answers</button>
-      </details>
-      <p id="status" class="sr" role="status"></p>
-    </main>
-    <footer class="wrap footer">
-      <span>Before You Vibe · Public alpha</span
-      ><a href="https://github.com/before-you-vibe/before-you-vibe/issues"
-        >Report a problem</a
-      >
-    </footer>
+        <details class="draft-tools">
+          <summary>Draft options</summary>
+          <label
+            ><input id="save" type="checkbox" /> Save my answers on this
+            device</label
+          >
+          <p>
+            Saving is optional. You can download an unfinished brief at any time.
+          </p>
+          <button id="draft" class="small">Download draft</button>
+          <button id="erase" class="small">Erase answers</button>
+        </details>
+        <p id="status" class="sr" role="status"></p>
+      </main>
+      <footer class="wrap footer">
+        <span>Before You Vibe · Public alpha</span
+        ><a href="https://github.com/before-you-vibe/before-you-vibe/issues"
+          >Report a problem</a
+        >
+      </footer>
+    </div>
+    <nav id="step-controls" class="step-dock" aria-label="Step controls" tabindex="-1" hidden>
+      <div class="dock-inner"></div>
+    </nav>
     <script type="module" src="/guide.js"></script>
   </body>
 </html>

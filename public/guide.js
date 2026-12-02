@@ -126,13 +126,27 @@ document.querySelector("#erase").addEventListener("click", () => {
   history.replaceState(null, "", "/" + worldId + "/guide?start=1");
   go("idea");
 });
+const dock = document.querySelector("#step-controls");
+const controls = dock.querySelector(".dock-inner");
+const narrowGuide = matchMedia("(max-width: 720px)");
+function placeExplanation() {
+  const region = document.querySelector("#explanation");
+  if (!region) return;
+  if (narrowGuide.matches) document.querySelector("#stage-title").after(region);
+  else document.querySelector(".guide-companion").append(region);
+}
+narrowGuide.addEventListener("change", placeExplanation);
+
 function go(next) {
   cursor = next;
   persist();
   render();
   const heading = document.querySelector("#stage-title");
   heading.focus({ preventScroll: true });
-  document.querySelector("#screen").scrollIntoView({ block: "start" });
+  const scroller = document.querySelector(".guide-scroll");
+  scroller.scrollTop = 0;
+  if (heading.getBoundingClientRect().bottom > scroller.clientHeight)
+    heading.scrollIntoView({ block: "start" });
 }
 function download() {
   const kit = buildKit(answers),
@@ -320,10 +334,10 @@ function diff(kit) {
   return changed;
 }
 let initialValues = structuredClone(answers);
-function review() {
+function review(content) {
   const kit = buildKit(answers),
     changed = diff(kit);
-  screen.append(
+  content.append(
     el(
       "p",
       kit.confirmed.length +
@@ -335,17 +349,17 @@ function review() {
     ),
   );
   if (changed.length)
-    screen.append(
+    content.append(
       el(
         "p",
         "Requirements changed since opening this guide: " + changed.join(", "),
         "hint",
       ),
     );
-  screen.append(el("h2", "Your first build"), el("p", editorAdvice(answers)), el("p", stackAdvice(answers)), el("h3", "Try this in the preview"));
+  content.append(el("h2", "Your first build"), el("p", editorAdvice(answers)), el("p", stackAdvice(answers)), el("h3", "Try this in the preview"));
   const steps = el("ol");
   for (const step of kit.rehearsal) steps.append(el("li", step));
-  screen.append(steps);
+  content.append(steps);
   const log = el("details");
   log.append(el("summary", "Decision log · edit an answer"));
   stages.forEach((title, i) => {
@@ -366,14 +380,14 @@ function review() {
 
     log.append(block);
   });
-  screen.append(log);
+  content.append(log);
   if (kit.open.length) {
     const open = el("details");
     open.append(el("summary", "Open questions"));
     const list = el("ul", undefined, "review-list");
     for (const q of kit.open) list.append(el("li", q.title));
     open.append(list);
-    screen.append(open);
+    content.append(open);
   }
   const label = el("label", "Preview a file");
   label.htmlFor = "preview";
@@ -393,12 +407,11 @@ function review() {
     preview.textContent = kit.files[select.value];
   };
   const h = el("h3", "Your handoff files");
-  screen.append(
+  content.append(
     h,
     label,
     select,
     preview,
-    button("Download kit (.zip)", download, "primary"),
     el("h3", "Use it with your coding agent"),
     el(
       "p",
@@ -440,6 +453,8 @@ function render() {
     room = isReview ? stages.length : path[index].room;
   const [name, person, role] = world.rooms[room];
   screen.replaceChildren();
+  controls.replaceChildren();
+  dock.hidden = false;
   const layout = el("div", undefined, "question-layout"),
     scene = el("aside", undefined, "scene"),
     art = el("img");
@@ -478,13 +493,25 @@ function render() {
   title.tabIndex = -1;
   const explanation = el("div");
   explanation.id = "explanation";
-  content.append(tag, progress, title, depthLabel, explanation);
-  layout.append(scene, content);
+  const meta = el("div", undefined, "question-meta");
+  meta.append(tag, depthLabel);
+  content.append(meta, progress, title);
+  const companion = el("div", undefined, "guide-companion");
+  companion.append(scene, explanation);
+  layout.append(content, companion);
   screen.append(layout);
+  placeExplanation();
   updateExplanation();
+  const back = button("Back", () => {
+    const live = sequence(answers);
+    const previous = isReview ? live.at(-1) : live[live.findIndex(step => step.q.key === cursor) - 1];
+    if (previous) go(previous.q.key);
+  }, "dock-back secondary");
+  back.disabled = !isReview && index === 0;
+  controls.append(back);
   if (isReview) {
-    review();
-    screen.append(button("Back to last question", () => go(path.at(-1).q.key)));
+    review(content);
+    controls.append(button("Download kit (.zip)", download, "dock-next primary"));
     return;
   }
   const q = path[index].q,
@@ -500,7 +527,8 @@ function render() {
     "decision-status",
   );
   current.setAttribute("role", "status");
-  content.append(current);
+  current.tabIndex = -1;
+  controls.append(current);
   if (["editor", "agentPlan"].includes(q.key)) {
     const route = el("p", editorAdvice(answers), "learning-note");
     route.setAttribute("aria-live", "polite");
@@ -517,14 +545,14 @@ function render() {
       current.textContent = "Decision: " + decision(q, answers);
     }),
   );
-  const controls = el("div", undefined, "toolbar");
-  controls.append(
+  const decisions = el("div", undefined, "dock-decisions");
+  decisions.append(
     button("Confirm my choice", () => {
       if (!Object.hasOwn(answers, q.key)) multi?.commit();
       if (decision(q, answers) === "Undecided") {
-        current.textContent =
-          "Undecided. Choose an answer or add a concrete detail before confirming.";
-        status.textContent = current.textContent;
+        current.textContent = "Choose an answer first";
+        const firstInput = content.querySelector(".answer-option input");
+        firstInput?.focus();
         return;
       }
       (answers.confirmed ??= {})[q.key] = signature(answers, q.key);
@@ -532,39 +560,26 @@ function render() {
       current.textContent = "Decision: Confirmed";
     }),
   );
-  if (index > 0)
-    controls.append(
-      button("Back", () => go(sequence(answers)[index - 1].q.key)),
-    );
+  function advance() {
+    const live = sequence(answers);
+    const position = live.findIndex(step => step.q.key === cursor);
+    go(live[position + 1]?.q.key || reviewKey);
+  }
+  decisions.append(button("Leave undecided", () => {
+    answers[q.key] = "";
+    if (answers.notes) delete answers.notes[q.key];
+    if (answers.confirmed) delete answers.confirmed[q.key];
+    advance();
+  }, "dock-skip"));
   controls.append(
-    button(
-      index === path.length - 1 ? "Review handoff" : "Continue",
-      () => {
-        if (!Object.hasOwn(answers, q.key)) multi?.commit();
-        const live = sequence(answers),
-          n = live.findIndex((s) => s.q.key === cursor);
-        go(live[n + 1]?.q.key || reviewKey);
-      },
-      "primary",
-    ),
-  );
-  controls.append(
-    button("Leave undecided", () => {
-      answers[q.key] = "";
-      if (answers.notes) delete answers.notes[q.key];
-      if (answers.confirmed) delete answers.confirmed[q.key];
-      persist();
-      const live = sequence(answers);
-      go(
-        live[live.findIndex((s) => s.q.key === q.key) + 1]?.q.key || reviewKey,
-      );
-    }),
-  );
-  content.append(
-    controls,
-    el("p", "You can leave this open and continue.", "hint"),
+    decisions,
+    button(index === path.length - 1 ? "Review handoff" : "Continue", () => {
+      if (!Object.hasOwn(answers, q.key)) multi?.commit();
+      advance();
+    }, "dock-next primary"),
   );
 }
+
 const channel =
   typeof BroadcastChannel === "function"
     ? new BroadcastChannel("byv.share.v1")
