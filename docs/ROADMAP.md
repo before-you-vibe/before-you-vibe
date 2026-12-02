@@ -4,7 +4,7 @@
 
 ## Available in the alpha
 
-Ten worked recipes, two illustrated worlds, the beginner account guide, an MCP handoff, and downloadable skills and checks. Try the [Learning Portal lab](https://beforeyouvibe.app/learning-lab). The five exercises use fictional people and display the result of each action.
+Eleven worked recipes, two illustrated worlds, the beginner account guide, an MCP handoff, and downloadable skills and checks. Try the [Learning Portal lab](https://beforeyouvibe.app/learning-lab). The five exercises use fictional people and display the result of each action.
 
 ## Community roadmap review
 
@@ -14,7 +14,7 @@ Editorial assessment, 1 December 2026. These are hypotheses to test with volunte
 | --- | --- | --- | --- |
 | Next | Verification quests | After finishing a recipe, try one failure case and learn how to check the result in your own app. | Ask five beginners to repeat a check unaided a day later. Record where they need help. |
 | Next | **Hall of Fame** | Return after shipping. Share one public app, its recipe and a check another builder can reproduce. Browse other makers' solutions by recipe. | Manually review the first five voluntary entries. Ask another builder to repeat one check. Record review time and broken links. |
-| Pilot | Optional AI tutor | Ask a follow-up in the current question, compare two choices and see which check changes. The maker confirms each decision. | Use ten fictional briefs to evaluate grounded advice, uncertainty, response time, peak load and cost. See the [capacity proposal](AI-PILOT.md). |
+| Pilot | Adaptive AI interview with Anthropic, OpenAI or MiniMax | When the configured API is available, offer contextual guidance. When it is disabled or unreachable, continue the same interview locally. The maker confirms each decision. | Use ten fictional briefs to evaluate grounded advice, uncertainty, response time, peak load and cost. See the [capacity proposal](AI-PILOT.md). |
 | Then | Recipe remixes | Fork a recipe for a narrower audience. Credit the original and show which decisions changed. | Accept a remix when a second person can reproduce its new verification step. |
 | Then | Community playtests | Makers swap fictional scenarios and report one confusing question or missing check. | Trial one moderated GitHub discussion. Track changes made from the feedback. |
 | Later | Community-made worlds | Artists can bring another audience to the same guide and share authorship. | Require accessibility, navigation parity and asset provenance before publishing a world. |

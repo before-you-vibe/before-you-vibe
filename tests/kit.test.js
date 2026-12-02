@@ -97,3 +97,11 @@ test("published fictional examples match live exports", async () => {
     );
   }
 });
+
+test("an explicit confirmation never treats uncertainty in a supported language as settled", () => {
+  for (const idea of ["I don’t know yet", "Non lo so.", "No lo sé", "Ainda não sei", "Je ne sais pas encore"]) {
+    const kit = buildKit({ idea, confirmed: { idea: JSON.stringify([idea, ""]) } });
+    assert.ok(kit.open.some((q) => q.key === "idea"));
+    assert.ok(!kit.confirmed.some((q) => q.key === "idea"));
+  }
+});

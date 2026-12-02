@@ -324,5 +324,17 @@
   "Practical field notes on choosing tools, building a first app and checking what your coding agent delivers.": "Notas prácticas para elegir herramientas, crear una primera aplicación y comprobar lo que entrega tu agente de programación.",
   "From the BYV blog": "Del blog de BYV",
   "View all articles": "Ver todos los artículos",
-  "Read article": "Leer el artículo"
+  "Read article": "Leer el artículo",
+  "Keep on this device": "Guardar en este dispositivo",
+  "Does your app need a database?": "¿Tu app necesita una base de datos?",
+  "This invoice dashboard runs in your browser. Switch months to check the totals using three fictional invoices from the Excel kit.": "Este panel de facturas funciona en tu navegador. Cambia de mes para comprobar los totales con tres facturas ficticias del kit de Excel.",
+  "What changes if my team needs access?": "¿Qué cambia si mi equipo necesita acceso?",
+  "When two people edit the same invoice, they need shared storage and sign-in. The team recipe checks that both see the same total after a correction.": "Cuando dos personas editan la misma factura, necesitan datos compartidos e iniciar sesión. La receta para equipos comprueba que ambas vean el mismo total después de una corrección.",
+  "Plan a shared dashboard": "Planificar un panel compartido",
+  "Try the Excel recipe": "Probar la receta de Excel",
+  "Invoice workbook": "Libro de facturas",
+  "Month": "Mes",
+  "No invoices this month.": "No hay facturas este mes.",
+  "Total": "Total",
+  "Invoice count": "Número de facturas"
 }

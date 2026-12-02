@@ -38,6 +38,10 @@
           >.</noscript
         >
         <label class="guide-depth">Explanation <select id="guide-depth" aria-controls="explanation"><option value="concise">Concise</option><option value="detailed">Detailed</option></select></label>
+        <div class="draft-bar">
+          <span id="draft-state" role="status"></span>
+          <label><input id="save" type="checkbox"> Keep on this device</label>
+        </div>
         <section id="screen" aria-labelledby="stage-title"></section>
         <p class="model-help">
           Want your own AI to help with these decisions?
@@ -47,13 +51,6 @@
         </p>
         <details class="draft-tools">
           <summary>Draft options</summary>
-          <label
-            ><input id="save" type="checkbox" /> Save my answers on this
-            device</label
-          >
-          <p>
-            Saving is optional. You can download an unfinished brief at any time.
-          </p>
           <button id="draft" class="small">Download draft</button>
           <button id="erase" class="small">Erase answers</button>
         </details>

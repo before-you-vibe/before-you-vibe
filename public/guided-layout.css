@@ -135,3 +135,14 @@
 @media (max-height: 450px) and (min-width: 581px) {
   .dock-inner { padding-block: .22rem; }
 }
+
+.draft-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  color: var(--muted);
+  font-size: .86rem;
+  margin-block-end: .6rem;
+}
+.draft-bar label { cursor: pointer; }

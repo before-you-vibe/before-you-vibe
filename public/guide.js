@@ -1,5 +1,5 @@
 import { editorAdvice, stackAdvice } from "./build-profile.js";
-import { changeDashboardMode } from "./dashboard.js";
+import { changeDashboardMode, dashboardModes } from "./dashboard.js";
 import { decision, signature } from "./decisions.js";
 import { explanations, recipeFor } from "./teaching.js";
 import { multiState } from "./multiple.js";
@@ -79,13 +79,35 @@ let answers = Object.hasOwn(samples, sample)
   : {};
 let cursor =
   Object.hasOwn(samples, sample) && !params.has("start") ? reviewKey : "idea";
-if (languageDraft) {
-  answers = cleanAnswers(languageDraft.answers);
-  cursor = restoreCursor(languageDraft, answers);
-  save.checked = languageDraft.save;
+const teamDemo = sample === "dashboard" && params.get("scope") === "team";
+if (teamDemo) {
+  answers = changeDashboardMode(answers, dashboardModes[1]);
+  cursor = "dashboardMode";
+}
+// Separate fresh plans, recipe rehearsals and direct review links in this tab.
+function tabKey() {
+  const url = new URL(location.href);
+  if (new URLSearchParams(url.hash.slice(1)).has("review")) return null;
+  const recipe = url.searchParams.get("sample");
+  return "byv.tab-plan.v1:" + JSON.stringify([
+    Object.hasOwn(samples, recipe) ? recipe : "blank",
+    url.searchParams.has("start") || !Object.hasOwn(samples, recipe),
+    recipe === "dashboard" && url.searchParams.get("scope") === "team",
+  ]);
+}
+let savedVersion = null;
+try { savedVersion = localStorage.getItem(key); } catch {}
+let restored = languageDraft;
+if (!restored && tabKey()) {
+  try { restored = JSON.parse(sessionStorage.getItem(tabKey())); } catch {}
+}
+if (restored?.answers) {
+  answers = cleanAnswers(restored.answers);
+  cursor = restoreCursor(restored, answers);
+  save.checked = Boolean(restored.save && savedVersion === JSON.stringify({ answers: restored.answers, cursor: restored.cursor }));
 } else if (!imported) {
   try {
-    const saved = JSON.parse(localStorage.getItem(key));
+    const saved = JSON.parse(savedVersion);
     if (saved?.answers) {
       answers = cleanAnswers(saved.answers);
       cursor = restoreCursor(saved, answers);
@@ -96,8 +118,8 @@ if (languageDraft) {
       t("Device storage is unavailable. You can still download your kit.");
   }
 }
-let initialValues = languageDraft
-  ? cleanAnswers(languageDraft.initialValues)
+let initialValues = restored?.initialValues
+  ? cleanAnswers(restored.initialValues)
   : structuredClone(answers);
 let original = buildKit(initialValues, locale);
 let ready = false;
@@ -137,36 +159,61 @@ document.addEventListener("click", (event) => {
   }
   location.assign(target.href);
 });
+const draftState = document.querySelector("#draft-state");
+let tabAvailable = false;
+function showDraftState() {
+  const message = save.checked ? "Saved on this device" : tabAvailable ? "Draft kept in this tab" : "Draft in memory only";
+  if (draftState.textContent !== t(message)) draftState.textContent = t(message);
+}
+function rememberTab() {
+  const id = tabKey();
+  tabAvailable = false;
+  if (id) {
+    try {
+      sessionStorage.setItem(id, JSON.stringify({ answers, cursor, initialValues, save: save.checked }));
+      tabAvailable = true;
+    } catch {}
+  }
+  showDraftState();
+}
 function persist(confirmReplace = false) {
-  if (!save.checked) return;
+  if (!save.checked) {
+    rememberTab();
+    return;
+  }
   try {
     if (
-      confirmReplace &&
-      localStorage.getItem(key) &&
+      (confirmReplace ? localStorage.getItem(key) !== null : localStorage.getItem(key) !== savedVersion) &&
       !confirm(t("Replace the saved draft on this device with this plan?"))
     ) {
       save.checked = false;
+      rememberTab();
       return;
     }
-    localStorage.setItem(key, JSON.stringify({ answers, cursor }));
+    const serialized = JSON.stringify({ answers, cursor });
+    localStorage.setItem(key, serialized);
+    savedVersion = serialized;
   } catch {
     save.checked = false;
     alert(
       t("This browser could not save the draft. Download your kit to keep a copy."),
     );
   }
+  rememberTab();
 }
 save.addEventListener("change", () => {
   if (save.checked) {
-    persist(imported);
+    persist(true);
   } else {
     try {
-      localStorage.removeItem(key);
+      if (localStorage.getItem(key) === savedVersion) localStorage.removeItem(key);
+      savedVersion = null;
     } catch {
       alert(
         t("Browser storage is unavailable. Check your browser settings to clear site data."),
       );
     }
+    rememberTab();
   }
 });
 document.querySelector("#erase").addEventListener("click", () => {
@@ -179,6 +226,7 @@ document.querySelector("#erase").addEventListener("click", () => {
       t("Browser storage is unavailable. Check your browser settings to clear site data."),
     );
   }
+  try { if (tabKey()) sessionStorage.removeItem(tabKey()); } catch {}
   save.checked = false;
   answers = {};
 
@@ -225,7 +273,8 @@ function download() {
 document.querySelector("#draft").addEventListener("click", download);
 function field(q, choices) {
   const group = el("fieldset", undefined, "answer-group");
-  group.append(el("legend", t("Choose an answer or write your own")));
+  const category = Boolean(q.options);
+  group.append(el("legend", t(category ? "Choose the closest option and add any details below" : "Choose an answer or write your own")));
   const initialAnswer = answers[q.key];
   const preset =
     q.key === "idea" &&
@@ -237,10 +286,8 @@ function field(q, choices) {
     : choices.includes(initialAnswer)
       ? initialAnswer
       : "";
-  const ownText = selected
-    ? answers.notes?.[q.key] || ""
-    : answers[q.key] || "";
-  const label = el("label", t("Your own answer or extra detail"));
+  const ownText = answers.notes?.[q.key] || (!selected ? initialAnswer || "" : "");
+  const label = el("label", t(category ? "Extra details (optional)" : "Your own answer or extra detail"));
   label.htmlFor = "own-answer";
   const editor = el("textarea");
   editor.id = label.htmlFor;
@@ -255,7 +302,7 @@ function field(q, choices) {
     const pick = radios.find((r) => r.checked)?.value || "";
     const entered = editor.value === displayedText ? ownText : editor.value;
     answers[q.key] =
-      preset && pick === preset.title ? initialAnswer : pick || entered;
+      preset && pick === preset.title ? initialAnswer : pick || (category ? "" : entered);
     if (q.key === "dashboardMode" && pick) answers = changeDashboardMode(before, pick);
     if (q.key === "idea" && pick && pick !== selected) {
       const target = Object.values(presets).find(entry => entry.title === pick);
@@ -270,11 +317,11 @@ function field(q, choices) {
       }
     }
     answers.notes ??= {};
-    if (pick && entered.trim()) answers.notes[q.key] = entered;
+    if ((pick || category) && entered.trim()) answers.notes[q.key] = entered;
     else delete answers.notes[q.key];
     persist();
   }
-  for (const text of [...choices, ""]) {
+  for (const text of category ? choices : [...choices, ""]) {
     const item = el("label", undefined, "answer-option"),
       input = el("input");
     input.type = "radio";
@@ -300,7 +347,7 @@ function field(q, choices) {
     }
   }
   editor.addEventListener("input", () => {
-    if (!radios.some((r) => r.checked)) radios.at(-1).checked = true;
+    if (!category && !radios.some((r) => r.checked)) radios.at(-1).checked = true;
     storeAnswer();
   });
   const custom = el("div", undefined, "custom-answer");
@@ -609,38 +656,27 @@ function render() {
     }),
   );
   const decisions = el("div", undefined, "dock-decisions");
-  decisions.append(
-    button(t("Confirm my choice"), () => {
-      if (!Object.hasOwn(answers, q.key)) multi?.commit();
-      if (decision(q, answers) === "Undecided") {
-        current.textContent = t("Choose an answer first");
-        const firstInput = content.querySelector(".answer-option input");
-        firstInput?.focus();
-        return;
-      }
-      (answers.confirmed ??= {})[q.key] = signature(answers, q.key);
-      persist();
-      current.textContent = t("Decision: {status}", { status: t("Confirmed") });
-    }),
-  );
   function advance() {
     const live = sequence(answers);
     const position = live.findIndex(step => step.q.key === cursor);
     go(live[position + 1]?.q.key || reviewKey);
   }
-  decisions.append(button(t("Leave undecided"), () => {
+  decisions.append(button(t("I don’t know yet"), () => {
     answers[q.key] = "";
-    if (answers.notes) delete answers.notes[q.key];
     if (answers.confirmed) delete answers.confirmed[q.key];
     advance();
   }, "dock-skip"));
-  controls.append(
-    decisions,
-    button(index === path.length - 1 ? t("Review handoff") : t("Continue"), () => {
-      if (!Object.hasOwn(answers, q.key)) multi?.commit();
-      advance();
-    }, "dock-next primary"),
-  );
+  const next = button(t("Confirm and continue"), () => {
+    if (!Object.hasOwn(answers, q.key)) multi?.commit();
+    if (decision(q, answers) === "Undecided") {
+      current.textContent = t(q.options ? "Choose a category or leave this open." : "Add an answer or leave this open.");
+      current.focus();
+      return;
+    }
+    (answers.confirmed ??= {})[q.key] = signature(answers, q.key);
+    advance();
+  }, "dock-next primary");
+  controls.append(decisions, next);
 }
 
 const channel =
@@ -682,6 +718,7 @@ async function start() {
     }
   }
   render();
+  rememberTab();
   ready = true;
 }
 start();

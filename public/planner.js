@@ -1,5 +1,5 @@
 import { changeDashboardMode, isDashboard } from "./dashboard.js";
-import { signature } from "./decisions.js";
+import { decision, signature } from "./decisions.js";
 import { multiple, multiGuidance } from "./multiple.js";
 import { active, stages, questions } from "./catalog.js";
 import { presets } from "./presets.js";
@@ -22,6 +22,14 @@ export function restoreCursor(saved, answers) {
   if (saved?.step === stages.length) return reviewKey;
   return steps.find((s) => s.room === saved?.step)?.q.key || steps[0].q.key;
 }
+function restoreConfirmations(result, source) {
+  for (const q of questions.flat()) {
+    if (source?.confirmed?.[q.key] === signature(result, q.key) && decision(q, result) === "Suggested") {
+      (result.confirmed ??= {})[q.key] = source.confirmed[q.key];
+    }
+  }
+  return result;
+}
 export function cleanAnswers(source = {}) {
   const result = {};
   for (const q of questions.flat()) {
@@ -34,11 +42,7 @@ export function cleanAnswers(source = {}) {
       (result.notes ??= {})[q.key] = source.notes[q.key].slice(0, 8000);
     }
   }
-  for (const q of questions.flat()) {
-    if (result[q.key] && source.confirmed?.[q.key] === signature(result, q.key))
-      (result.confirmed ??= {})[q.key] = source.confirmed[q.key];
-  }
-  return result;
+  return restoreConfirmations(result, source);
 }
 export function visibleAnswers(source) {
   const result = {};
@@ -51,11 +55,7 @@ export function visibleAnswers(source) {
     if (source.notes?.[q.key]?.trim())
       (result.notes ??= {})[q.key] = source.notes[q.key];
   }
-  for (const q of questions.flat()) {
-    if (result[q.key] && source.confirmed?.[q.key] === signature(result, q.key))
-      (result.confirmed ??= {})[q.key] = source.confirmed[q.key];
-  }
-  return result;
+  return restoreConfirmations(result, source);
 }
 export function guidance(q, answers, locale = "en") {
   if (q.key === "idea")

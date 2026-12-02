@@ -11,6 +11,11 @@ export const dashboardModes = [
 ];
 export const invoiceCSV =
   "invoice,contractor,date,amount_eur\nINV-101,Ada,2026-03-03,120\nINV-102,Ben,2026-03-14,80\nINV-103,Ada,2026-04-02,50\n";
+// These are the same fictional rows supplied in the CSV and Excel downloads.
+export const sampleInvoices = invoiceCSV.trimEnd().split("\n").slice(1).map((line) => {
+  const [id, contractor, date, amount] = line.split(",");
+  return { id, contractor, date, amount: Number(amount) };
+});
 export const dashboardBase = {
   idea: dashboardIdea,
   dashboardMode: dashboardModes[0],

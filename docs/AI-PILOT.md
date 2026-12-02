@@ -2,6 +2,16 @@
 
 Proposed pilot, 1 December 2026. The existing MCP connector works with the maker's own AI. This pilot would put an optional tutor inside the interview for visitors who arrive without an AI account. No provider has committed capacity.
 
+## Integration milestone · 2 December 2026
+
+The first provider trials will use Anthropic, OpenAI and MiniMax, one configured provider and model per trial. The public guide continues to work without credentials. This milestone describes the upcoming integration and how to decide whether to enable it.
+
+1. Add a provider-neutral tutor endpoint to the Cloudflare Worker. Keep the enabled flag, selected provider, model, timeout and usage cap in deployment configuration. Store each API key as a Worker secret. Start in a private test environment with fictional briefs.
+2. Load each question, choices, explanations and navigation from the local catalog immediately. If tutoring is enabled and healthy, identify the provider and offer AI-assisted guidance in the visitor’s language. Once the visitor opts in, send only the current question and the context they elect to share. A provider change needs a fresh opt-in.
+3. Have the tutor return a short explanation, a suggested choice or follow-up, and a check tied to the catalog. Validate the response against the current question and choices. Only the user can confirm a decision. The regular planner remains the owner of answers, draft recovery and exports.
+4. If disabled, unconfigured, over budget or temporarily unavailable, serve the standard guide. On a timeout, throttling, provider error or invalid response, immediately show the local explanation and keep the current question, language, answers and cursor. Bound the request timeout, avoid automatic billable retries, and use a short cooldown following repeated failures. Switching back to standard mode must always be available.
+5. Before enabling public traffic, run identical fictional cases with each provider across all five languages. Test recovery when a provider is disabled mid-session, loss of access to the inference API, timeout, quota exhaustion, malformed output and a late answer after navigation. Check that a delayed suggestion never changes a confirmed answer. Compare usability, latency and cost per completed interview.
+
 ## Ask for a service level
 
 Request 90 days of hosted inference for a public, multi-user educational application. Start with 100 guided sessions a day, eight AI exchanges per session, an estimated 1,200 input and 300 output tokens per exchange. This is 960,000 input and 240,000 output tokens per day, or 36 million combined per 30 days. Request 45 million per month to reserve 25% for context growth, retries and evaluation. Ask for 20 simultaneous streams, 60 requests/minute and 90,000 tokens/minute for short bursts. These are proposed targets. Measure actual prompt, output and reasoning tokens before promising visitor capacity.

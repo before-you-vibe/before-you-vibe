@@ -8,6 +8,7 @@ import { templates as templateNames } from "./content-files.js";
 import { appExamples, presets } from "../public/presets.js";
 import { codingIntro } from "../public/coding-plans.js";
 import { accountArtAlt } from "../public/account-art.js";
+import { sampleInvoices } from "../public/dashboard.js";
 import { worlds } from "../public/worlds.js";
 
 import { blogPage, editorialBoard } from "./blog.js";
@@ -73,6 +74,21 @@ function appCards(base, locale) {
     )
     .join("\n");
 }
+function invoiceDemo(locale) {
+  const date = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" });
+  const money = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+  const march = "2026-03";
+  const rows = sampleInvoices.filter((row) => row.date.startsWith(march));
+  return {
+    months: ["2026-02", march, "2026-04"].map((month) =>
+      `<option value="${month}"${month === march ? " selected" : ""}>${escape(date.format(new Date(month + "-01T00:00:00Z")))}</option>`).join(""),
+    rows: sampleInvoices.map((row) =>
+      `<tr data-month="${row.date.slice(0, 7)}" data-amount="${row.amount}"${row.date.startsWith(march) ? "" : " hidden"}><td>${escape(row.id)}</td><td>${escape(row.contractor)}</td><td>${escape(money.format(row.amount))}</td></tr>`).join(""),
+    count: String(rows.length),
+    total: escape(money.format(rows.reduce((total, row) => total + row.amount, 0))),
+  };
+}
+
 function worldCards(locale) {
   const t = (message) => escape(editorial(locale, message));
   return Object.entries(worlds)
@@ -129,11 +145,14 @@ export function renderPage(page, id, locale = "en") {
   locale = normalizeLocale(locale);
   if (page === "partners") return editorialMarkup(locale, templates.partners);
   if (page === "accounts") return renderAccounts(id ?? "bakery", locale);
-  if (page === "worlds")
+  if (page === "worlds") {
+    const demo = invoiceDemo(locale);
     return editorialMarkup(locale, templates.worlds)
       .replace("{{exploreNav}}", exploreNav(undefined, locale))
+      .replace(/{{demo_(months|rows|count|total)}}/g, (_, key) => demo[key])
       .replace("{{worldCards}}", worldCards(locale))
       .replace("{{editorialBoard}}", editorialBoard(locale));
+  }
   const world = worlds[id];
   const base = "/" + id;
   const fields = {
