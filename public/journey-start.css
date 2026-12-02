@@ -90,4 +90,5 @@
     aspect-ratio: auto; object-position: 50% 42%;
     border-radius: .6rem; border-width: 1px; box-shadow: none;
   }
+  [data-world=bakery] .start-art img { object-position: 50% 25%; }
 }
