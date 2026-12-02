@@ -18,6 +18,7 @@ import { verifyBuilderHandoff } from "./check-builder-handoff.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright-core");
 const sizes = [{ width: 390, height: 844 }, { width: 1440, height: 900 }];
+const domReady = { waitUntil: "domcontentloaded" };
 const stages = ["discover", "idea", "prototype"];
 const invoiceCheck = {
   action: "INV-102 · 80 → 90",
@@ -140,6 +141,7 @@ async function checkRoute(browser, origin, world, locale, viewport) {
   try {
     const page = await context.newPage();
     page.setDefaultTimeout(7500);
+    page.setDefaultNavigationTimeout(remote ? 30000 : 7500);
     // Exercise both clipboard outcomes without writing to the host's clipboard.
     await page.addInitScript(allowed => Object.defineProperty(navigator, "clipboard", { value: {
       async writeText(text) {
@@ -158,7 +160,7 @@ async function checkRoute(browser, origin, world, locale, viewport) {
       writes.push(route.request().method());
       return route.abort();
     });
-    await page.goto(origin + base);
+    await page.goto(origin + base, domReady);
     const launch = page.locator("main [data-start-journey]");
     assert.equal(await launch.getAttribute("href"), base + "/start");
     assert.ok(await page.locator("[data-resume-journey]").isHidden());
@@ -166,7 +168,7 @@ async function checkRoute(browser, origin, world, locale, viewport) {
     assert.ok(initial && initial.y >= 0 && initial.y < viewport.height, "The primary action should be visible on landing");
     await clickable(launch);
     await launch.click();
-    await page.waitForURL(start);
+    await page.waitForURL(start, domReady);
     assert.equal(await page.locator("html").getAttribute("lang"), locale);
     assert.equal(await page.locator("html").getAttribute("data-world"), world);
     const heading = await page.getByRole("heading", { level: 1 }).innerText();
@@ -192,7 +194,7 @@ async function checkRoute(browser, origin, world, locale, viewport) {
     assert.equal(page.url(), start);
     currentStep = "external assistant";
     await choice("assistant").click();
-    await page.waitForURL(origin + base + "/connect");
+    await page.waitForURL(origin + base + "/connect", domReady);
     assert.ok(await page.getByText("ChatGPT", { exact: true }).first().isVisible());
     await page.locator(".chat-starter summary").click();
     assert.equal(await page.locator("#assistant-prompt").inputValue(), startCopy[locale].prompt);
@@ -203,16 +205,17 @@ async function checkRoute(browser, origin, world, locale, viewport) {
       return window.testCopy ?? field.value.slice(field.selectionStart, field.selectionEnd);
     });
     assert.equal(copied, startCopy[locale].prompt);
-    await page.goBack();
+    await page.goBack(domReady);
     currentStep = "pilot";
     await choice("pilot").click();
-    await page.waitForURL(url => url.pathname === base + "/guide" && url.searchParams.get("pilot") === "1");
+    await page.waitForURL(url => url.pathname === base + "/guide" && url.searchParams.get("pilot") === "1", domReady);
     await page.locator(".tutor-panel input[type=password]").waitFor();
     assert.equal(await page.locator("[data-guide-stage]").count(), 0);
-    await page.goBack();
+    await page.goBack(domReady);
     currentStep = "guided stage selector";
     await choice("guide").click();
     const stageSelector = page.locator("main [data-guide-stage]");
+    await stageSelector.first().waitFor();
     const stageURL = page.url();
     assert.equal(new URL(stageURL).searchParams.get("path"), "guide");
     assert.equal(await stageSelector.count(), 3);
@@ -229,7 +232,7 @@ async function checkRoute(browser, origin, world, locale, viewport) {
     for (const stage of stages) {
       currentStep = stage;
       await page.locator('[data-guide-stage="' + stage + '"]').click();
-      await page.waitForURL(url => url.pathname === base + "/guide" && url.searchParams.get("stage") === stage);
+      await page.waitForURL(url => url.pathname === base + "/guide" && url.searchParams.get("stage") === stage, domReady);
       await page.locator("#own-answer").waitFor();
       assert.equal(await page.locator("html").getAttribute("lang"), locale);
       const title = await page.locator("#stage-title").innerText();
@@ -263,24 +266,24 @@ async function checkRoute(browser, origin, world, locale, viewport) {
         for (const note of [invoiceCheck.action, invoiceCheck.expected, invoiceCheck.observed, builderCopy(locale).repair]) assert.ok(report.includes(note));
         assert.ok(!report.includes(invoiceCheck.before), "Earlier checks require explicit inclusion");
       }
-      await page.goBack();
-      await page.waitForURL(stageURL);
+      await page.goBack(domReady);
+      await page.waitForURL(stageURL, domReady);
     }
     assert.equal(new Set(prompts).size, 3, "Each stage needs its own opening question");
-    await page.goBack();
-    await page.waitForURL(start);
+    await page.goBack(domReady);
+    await page.waitForURL(start, domReady);
     currentStep = "resume and switch language";
-    await page.goto(origin + base);
+    await page.goto(origin + base, domReady);
     const resume = page.locator("[data-resume-journey]");
     await resume.waitFor();
     await resume.click();
     await page.locator("#prototype-check").waitFor();
-    await page.reload();
+    await page.reload(domReady);
     const nextLocale = locale === "en" ? "it" : "en";
     const menu = page.locator(".language-menu");
     await menu.locator("summary").press("Enter");
     await menu.locator('[hreflang="' + nextLocale + '"]').press("Enter");
-    await page.waitForURL(url => url.pathname === localPath("/" + world + "/guide", nextLocale));
+    await page.waitForURL(url => url.pathname === localPath("/" + world + "/guide", nextLocale), domReady);
     assert.equal(await page.locator("#check-expected").inputValue(), invoiceCheck.expected);
     assert.equal(await page.locator("#check-observed").inputValue(), invoiceCheck.observed);
     assert.equal(await page.locator("#check-outcome").inputValue(), "failed");

@@ -11,7 +11,11 @@ The starting revision was `df16e6d` on `main`. The public catalog still served 1
 | The Excel lesson could still describe a solo dashboard after the owner chose team corrections. | Set INV-102 to EUR 90. The shared check expects two March invoices totaling EUR 210 in a second session. A stale EUR 200 and the later EUR 210 can both be recorded. Owner notes appear in the kit's first check. |
 | A temporary handoff error could leave the approval screen unusable. | Return a simulated HTTP 503. One explicit retry sends the same approved snapshot. The standard connection page loads the draft reader only when a share is opened. |
 
-The local release gate passed 78 tests. To repeat the browser checks from the repository, run `node scripts/verify-start-journey.mjs https://beforeyouvibe.app` with Chrome, `unzip` and `playwright-core` available. The script covers both worlds in five languages at 390 and 1440 CSS pixels. Its share-retry case supplies a simulated response. The public release notes record deployment results and archive verification. [1.0.2 release](https://github.com/before-you-vibe/before-you-vibe/releases/tag/v1.0.2)
+The local release gate and GitHub CI passed all 78 tests. Cloudflare assigned 100% of traffic to Worker `398bddc9-88f2-4b8d-bf48-a8fe0c798769` serving application commit `1068e30`. All nine changed JavaScript assets matched that revision at their normal URLs. [CI run](https://github.com/before-you-vibe/before-you-vibe/actions/runs/46918728848)
+
+Fifteen of the 60 kit ZIPs returned different bytes immediately after deployment. A second full pass on the same public URLs matched all 60 kit ZIPs, 60 check sheets and five lab ZIPs to the release generator. Each response had the expected language and download filename. The public home passed the February, March and April invoice counts and totals, the Explore menu check and both world entrances in all five languages at 320 and 1440 CSS pixels.
+
+To repeat the launcher and worksheet checks, run `node scripts/verify-start-journey.mjs https://beforeyouvibe.app` with Chrome, `unzip` and `playwright-core` available. The script covers both worlds in five languages at 390 and 1440 CSS pixels. Its share-retry case supplies a simulated response. The public release notes record the final browser results. [1.0.2 release](https://github.com/before-you-vibe/before-you-vibe/releases/tag/v1.0.2)
 
 ## 1.0.1 · From the kit to the first verified change
 
