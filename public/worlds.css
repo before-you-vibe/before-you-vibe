@@ -76,6 +76,28 @@ h1 {
   font-size: clamp(2.8rem, 5.7vw, 5.25rem);
   line-height: 1;
 }
+.introduction h1 span {
+  display: block;
+}
+.intro-action {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+.plan-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  border-radius: 2rem;
+  padding: .65rem 1.2rem;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 650;
+  text-decoration: none;
+}
+.plan-link:hover {
+  background: #354e44;
+}
 .introduction p {
   font-size: clamp(1.05rem, 1.5vw, 1.23rem);
   max-width: 41ch;
