@@ -31,6 +31,7 @@ for (const [provider, host, key] of [
   const handler = createTutor(keys, { reserve, send: async (url, options) => {
     calls++;
     assert.equal(url, host);
+    assert.equal(options.redirect, "manual");
     assert.equal(options.headers.authorization || options.headers["x-api-key"], key);
     const body = JSON.parse(options.body);
     const context = JSON.parse(body.input ?? body.messages[0].content);
@@ -193,6 +194,7 @@ test("MiniMax cannot return a partial reply or expose reasoning even when a visi
 test("authorized diagnostics contain only failure categories and numeric provider status, including during cooldown", async () => {
   const fakeSecret = "sensitive-freeform-fixture";
   for (const [category, content, status, numericCode] of [
+    ["provider-redirect", null, 302],
     ["provider-error", { base_resp: { status_code: 1008, status_msg: fakeSecret } }, 403, 1008],
     ["provider-error", { base_resp: { status_code: 2013, status_msg: fakeSecret } }, 200, 2013],
     ["response-format", null, 200],

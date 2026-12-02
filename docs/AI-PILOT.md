@@ -31,6 +31,8 @@ The server sends at most one request to `https://api.minimax.io/anthropic/v1/mes
 
 ## Check availability and failures
 
+The Worker uses manual HTTP redirects and rejects any 3xx from the provider. It sends the API key to the configured endpoint once. This also works with the compatibility date pinned in this repository. [Cloudflare fetch redirect handling](https://developers.cloudflare.com/workers/runtime-apis/fetch/)
+
 A GET to [the tutor endpoint](https://beforeyouvibe.app/api/tutor) reports `providers: ["minimax"]` and `requiresCode: true` for a configured hosted pilot. It makes no call to the model. An empty provider list means the pilot is closed or lacks credentials. The first consented request with the invitation code tests account entitlement and model availability.
 
 | Observation | Operator interpretation |

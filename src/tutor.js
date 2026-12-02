@@ -80,9 +80,11 @@ async function askProvider(env, request, send, signal) {
         messages: [{ role: "user", content: context }] };
   let response;
   try {
-    response = await send(config.url, { method: "POST", redirect: "error", signal,
+    response = await send(config.url, { method: "POST", redirect: "manual", signal,
       headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify(body) });
   } catch { throw new ProviderFailure("network"); }
+  if (response.status >= 300 && response.status < 400)
+    throw new ProviderFailure("provider-redirect", response.status);
   const result = await response.json().catch(() => null);
   const code = result?.base_resp?.status_code ?? result?.error?.code;
   if (!response.ok || result?.type === "error" || Number.isSafeInteger(code) && code !== 0)
