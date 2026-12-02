@@ -15,7 +15,9 @@ The local release gate and GitHub CI passed all 78 tests. Cloudflare assigned 10
 
 Fifteen of the 60 kit ZIPs returned different bytes immediately after deployment. A second full pass on the same public URLs matched all 60 kit ZIPs, 60 check sheets and five lab ZIPs to the release generator. Each response had the expected language and download filename. The public home passed the February, March and April invoice counts and totals, the Explore menu check and both world entrances in all five languages at 320 and 1440 CSS pixels.
 
-To repeat the launcher and worksheet checks, run `node scripts/verify-start-journey.mjs https://beforeyouvibe.app` with Chrome, `unzip` and `playwright-core` available. The script covers both worlds in five languages at 390 and 1440 CSS pixels. Its share-retry case supplies a simulated response. The public release notes record the final browser results. [1.0.2 release](https://github.com/before-you-vibe/before-you-vibe/releases/tag/v1.0.2)
+Chrome passed all 20 combinations of world, language and viewport (390 × 844 and 1440 × 900). The checks used the keyboard, downloaded the localized kit, recorded a failed check, exported the worksheet, reloaded it and changed language. Four combinations needed a repeat after an early DOM count or navigation timeout. The harness now waits for the visible choices and preserves Chrome's normal HTTP cache. The deeper Excel handoff passed in Bakery on mobile and Shelter on desktop.
+
+To repeat the launcher and worksheet checks, run `node scripts/verify-start-journey.mjs https://beforeyouvibe.app` with Chrome, `unzip` and `playwright-core` available. The share retry and the Italian pilot's provider failure were simulated. The production MCP service separately passed 25 calls covering all five languages. [1.0.2 release](https://github.com/before-you-vibe/before-you-vibe/releases/tag/v1.0.2)
 
 ## 1.0.1 · From the kit to the first verified change
 

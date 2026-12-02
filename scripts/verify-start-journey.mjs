@@ -152,14 +152,24 @@ async function checkRoute(browser, origin, world, locale, viewport) {
     const errors = [];
     const writes = [];
     page.on("pageerror", error => errors.push(error.message));
-    await context.route("**/api/tutor", route => {
-      if (route.request().method() === "GET") {
-        if (remote) return route.continue();
-        return route.fulfill({ json: { providers: ["minimax"], requiresCode: true } });
-      }
-      writes.push(route.request().method());
-      return route.abort();
-    });
+    // Browser-wide network interception disables Chrome's HTTP cache. Guard only
+    // the tutor's fetch so re-opening the guide uses normal production caching.
+    await page.exposeFunction("recordTutorWrite", method => writes.push(method));
+    await page.addInitScript(local => {
+      const original = window.fetch.bind(window);
+      window.fetch = async (input, init) => {
+        const url = new URL(input instanceof Request ? input.url : input, location.href);
+        if (url.origin === location.origin && url.pathname === "/api/tutor") {
+          const method = (init?.method || (input instanceof Request && input.method) || "GET").toUpperCase();
+          if (method !== "GET") {
+            await window.recordTutorWrite(method);
+            throw new Error("Unexpected tutor request during launcher rehearsal");
+          }
+          if (local) return Response.json({ providers: ["minimax"], requiresCode: true });
+        }
+        return original(input, init);
+      };
+    }, !remote);
     await page.goto(origin + base, domReady);
     const launch = page.locator("main [data-start-journey]");
     assert.equal(await launch.getAttribute("href"), base + "/start");
@@ -176,6 +186,7 @@ async function checkRoute(browser, origin, world, locale, viewport) {
     assert.equal(heading.trim(), startCopy[locale].question);
     const choice = name => page.locator('[data-start-choice="' + name + '"]');
     const choices = page.locator("main [data-start-choice]");
+    await choices.nth(3).waitFor();
     assert.equal(await choices.count(), 4);
     assert.equal(await page.locator("[data-guide-stage]:visible").count(), 0);
     await checkLayout(page, "[data-start-choice]", viewport);
@@ -215,7 +226,7 @@ async function checkRoute(browser, origin, world, locale, viewport) {
     currentStep = "guided stage selector";
     await choice("guide").click();
     const stageSelector = page.locator("main [data-guide-stage]");
-    await stageSelector.first().waitFor();
+    await stageSelector.nth(2).waitFor();
     const stageURL = page.url();
     assert.equal(new URL(stageURL).searchParams.get("path"), "guide");
     assert.equal(await stageSelector.count(), 3);
