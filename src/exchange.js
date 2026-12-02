@@ -1,3 +1,4 @@
+import { interviewSchema } from "./interview-schema.js";
 import { multiple } from "../public/multiple.js";
 import { randomBytes } from "node:crypto";
 import { questions } from "../public/catalog.js";
@@ -32,6 +33,7 @@ export const answerSchema = z.strictObject({
     )
     .optional(),
   notes: z.strictObject(fields).optional(),
+  interview: interviewSchema.optional(),
 });
 export const handoffLifetime = 10 * 60 * 1000;
 const maxEntries = 160;
@@ -90,7 +92,10 @@ export function createExchange(store = memoryStore()) {
       return { state: "approved", answers: item.answers, focused_question: item.cursor };
     },
     createReview(answers) {
-      return put({ kind: "review", answers: visibleAnswers(cleanAnswers({ ...answers, confirmed: {} })) });
+      // Adaptive drafts carry the owner's recorded confirmations, including decisions made in the guide before the interview.
+      // cleanAnswers checks each signature against its current answer and note.
+      const confirmed = answers.interview?.length ? answers.confirmed : {};
+      return put({ kind: "review", answers: visibleAnswers(cleanAnswers({ ...answers, confirmed })) });
     },
     readReview(id) {
       return lookup(store.read(id), "review").answers;

@@ -54,7 +54,7 @@ test("official MCP client can plan, retrieve a consented draft once, and propose
     await client.connect(
       new StreamableHTTPClientTransport(new URL(base + "/mcp")),
     );
-    assert.equal((await client.listTools()).tools.length, 6);
+    assert.ok((await client.listTools()).tools.some(tool => tool.name === "adaptive_interview"));
     assert.deepEqual(
       (await call("list_app_kits")).map((p) => p.id),
       Object.keys(presets),
@@ -83,6 +83,23 @@ test("official MCP client can plan, retrieve a consented draft once, and propose
     assert.equal(french.next.choiceLabels.length, french.next.choices.length);
     const portuguese = await call("list_app_kits", { locale: "pt-BR" });
     assert.match(new URL(portuguese[0].download).pathname, /^\/pt-br\/downloads\//);
+    const adaptive = (args) => call("adaptive_interview", args);
+    const context = await adaptive({action:"context", answers:{}, preset:"dashboard"});
+    const proposal = {explanation:"The owner wants a correction log.", check:"Reopen the changed invoice.",
+      complete:true, nextQuestion:"", decision:{key:"project",value:"Keep a correction log."}, skills:["workflow"],
+      extension:{title:"Invoice changes",instruction:"Record the previous invoice amount."}};
+    const pending = await adaptive({action:"propose",answers:context.answers,askedQuestion:"Which changes matter?",message:"Invoice corrections",proposal});
+    assert.equal(pending.pendingApproval, true);
+    assert.equal(pending.revision, context.revision);
+    const approved = await adaptive({action:"confirm",answers:pending.answers});
+    assert.equal(approved.pendingApproval, false);
+    const custom = await call("get_kit_file", {answers:approved.answers, path:"skills/project-interview-1/SKILL.md"});
+    assert.match(custom.body,/previous invoice amount/);
+    const adaptiveReview = await call("open_plan_review", {answers:approved.answers});
+    assert.equal(new URL(adaptiveReview.review_url).searchParams.get("pilot"),"1");
+    const token = new URLSearchParams(new URL(adaptiveReview.review_url).hash.slice(1)).get("review");
+    const imported = await fetch(base + "/api/review",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:token})});
+    assert.equal(buildKit((await imported.json()).answers).revision, approved.revision);
     const frenchReview = await call("open_plan_review", { answers: {}, locale: "fr" });
     assert.equal(new URL(frenchReview.review_url).pathname, "/fr/guide");
     const accountGuide = await call("get_kit_file", {

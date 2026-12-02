@@ -61,6 +61,8 @@ if (share) {
             [plannerAnswer(locale, q.key, answers[q.key]), answers.notes?.[q.key]].filter(Boolean).join("\n"),
         )
         .join("\n\n");
+    if (answers.interview?.length) preview.textContent += "\n\n" + plannerText(locale, "Interview history") + "\n" +
+      JSON.stringify(answers.interview, null, 2);
     approve.disabled = false;
     status.textContent = "";
   }

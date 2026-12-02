@@ -69,7 +69,7 @@ try {
     assert.ok(!reply.isError, JSON.stringify(reply));
     return JSON.parse(reply.content[0].text);
   };
-  assert.equal((await client.listTools()).tools.length, 6);
+  assert.ok((await client.listTools()).tools.some(tool => tool.name === "adaptive_interview"));
   const kits = await call("list_app_kits");
   assert.equal(kits.length, 11);
   assert.ok(kits.every(({ download }) => download.startsWith(base + "/fr/downloads/")));

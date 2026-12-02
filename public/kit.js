@@ -1,3 +1,4 @@
+import { approvedTurns } from "./interview-state.js";
 import { decision, isDevicePlan } from "./decisions.js";
 import {
   boundaries,
@@ -31,6 +32,11 @@ export function buildKit(input, locale = "en") {
   const answer = (key, text) => plannerAnswer(locale, key, text);
   const question = (key) => p(fields.find((q) => q.key === key).title);
   const fields = visible(input);
+  const approved = approvedTurns(input, fields).map(turn => turn.proposal);
+  const lastSummary = approved.findLastIndex(proposal => proposal.complete);
+  const recommended = approved.slice(Math.max(0, lastSummary)).flatMap(proposal => proposal.skills);
+  const supplemented = approved.map(proposal => proposal.extension?.targetSkill).filter(Boolean);
+  const chosenSkills = [...new Set([...recommended, ...supplemented])];
   const local = isDevicePlan(input);
   const ephemeral = browserOnly(input);
   const lesson = recipeFor(input);
@@ -405,6 +411,7 @@ export function buildKit(input, locale = "en") {
     .join("\n\n");
   const snapshot = JSON.stringify([
     VERSION,
+    ...(approved.length ? [approved] : []),
     fields.map((q) => state(q.key)),
     fields.map((q) =>
       detail(q.key) ? [q.key, a[q.key], detail(q.key)] : [q.key, a[q.key]],
@@ -432,7 +439,7 @@ export function buildKit(input, locale = "en") {
       "\n\n## " + t("Implementation order") + "\n\n" +
       t("Resolve inputs blocking the first workflow. Implement REQ-01 inside the approved access and data boundaries. Rehearse its checks, then expand to exceptions and release reviews.") + "\n",
   };
-  Object.assign(files, skillFiles(rows, false, a, locale));
+  Object.assign(files, skillFiles(rows, false, a, locale, chosenSkills));
   files["FIRST_CHECK.md"] = checkMarkdown(rehearsal, "V-40a", locale);
   if (isDashboard(a)) files["fixtures/invoices.csv"] = invoiceCSV;
   if (lesson) files["LEARN_THIS_RECIPE.md"] = localizedLesson(lesson, locale);
@@ -485,6 +492,32 @@ export function buildKit(input, locale = "en") {
     stamp +
     "\n\n" + t("Begin with FIRST_CHECK.md in your preview. Use the other checks with your agent. Keep the original expected results. For each run record Passed, Failed, Blocked or Not run, the implementation revision and redacted evidence. Recheck affected scenarios after changing the brief.") + "\n\n" +
     checks.join("\n");
+  if (approved.length) {
+    const section = "\n\n## " + p("Confirmed interview decisions") + "\n\n";
+    const notes = approved.map((proposal, i) => {
+      const id = "AI-" + (i + 1);
+      const d = proposal.decision;
+      const lines = [id, quote(d ? d.value : proposal.explanation)];
+      if (proposal.extension) {
+        const path = "skills/project-interview-" + (i + 1) + "/SKILL.md";
+        const ext = proposal.extension;
+        files[path] = "---\nname: project-interview-" + (i + 1) + "\ndescription: " + JSON.stringify(ext.title) +
+          "\n---\n\n# " + ext.title + "\n\n" + p("Project-only skill") + " · " + id + "\n\n" +
+          quote(ext.instruction) + "\n\n## " + t("Verify") + "\n\n" + quote(proposal.check) + "\n";
+        if (ext.targetSkill) {
+          const target = "skills/" + ext.targetSkill + "/SKILL.md";
+          files[target] += "\n\n[" + p("Project-only skill") + " · " + id + "](../project-interview-" + (i + 1) + "/SKILL.md)\n";
+        }
+        lines.push("[" + p("Project-only skill") + "](" + path + ")");
+        files["START_HERE.md"] += "\n- [" + id + "](" + path + ")";
+      }
+      files["VERIFICATION.md"] += "\n\n### " + id + "\n\n" + quote(proposal.check) + "\n\n" + t("Status") + ": " + t("Not run") + "\n";
+      return lines.join("\n\n");
+    });
+    files["PRODUCT_SPEC.md"] += section + notes.join("\n\n") + "\n";
+    if (chosenSkills.length) files["PRODUCT_SPEC.md"] += "\n" + p("Recommended skills") + ": " +
+      chosenSkills.map(id => "[" + id + "](skills/" + id + "/SKILL.md)").join(", ") + "\n";
+  }
   return {
     rehearsal,
     files,

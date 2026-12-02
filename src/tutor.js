@@ -1,3 +1,7 @@
+import { interviewContext, checkProposal, interviewRules } from "../public/interview.js";
+import { cleanAnswers, visibleAnswers } from "../public/planner.js";
+import { answerSchema } from "./exchange.js";
+import { proposalSchema } from "./interview-schema.js";
 import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { questions } from "../public/catalog.js";
@@ -16,6 +20,8 @@ const input = z.object({
   provider: z.enum(Object.keys(providers)), locale: z.enum(Object.keys(locales)),
   question: z.enum([...fields.keys()]), recipe: z.enum(Object.keys(presets)).optional(),
   message: z.string().trim().max(800),
+  interview: answerSchema.optional(),
+  selection: z.array(z.string().max(800)).max(40).optional(),
 }).strict();
 const advice = z.object({
   explanation: z.string().trim().min(1).max(900),
@@ -47,14 +53,16 @@ async function askProvider(env, request, send, signal) {
   const prefix = provider.toUpperCase();
   const model = env[prefix + "_MODEL"] || config.model;
   const key = env[prefix + "_API_KEY"];
-  const context = lesson(request);
+  const adaptive = request.interview && visibleAnswers(cleanAnswers(request.interview));
+  const context = adaptive ? JSON.stringify({ ...interviewContext(adaptive, request.question, request.locale, request.message), selection: request.selection || [] }) : lesson(request);
+  const system = adaptive ? interviewRules : instruction;
   const openai = provider === "openai";
   const headers = openai ? { authorization: "Bearer " + key } :
     { "x-api-key": key, "anthropic-version": "2023-06-01" };
   const body = openai
-    ? { model, store: false, max_output_tokens: 700, instructions: instruction, input: context,
+    ? { model, store: false, max_output_tokens: adaptive ? 1400 : 700, instructions: system, input: context,
         text: { format: { type: "json_object" } } }
-    : { model, max_tokens: provider === "minimax" ? 1500 : 700, system: instruction,
+    : { model, max_tokens: adaptive ? 2300 : provider === "minimax" ? 1500 : 700, system,
         messages: [{ role: "user", content: context }] };
   const response = await send(config.url, { method: "POST", redirect: "error", signal,
     headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -64,7 +72,8 @@ async function askProvider(env, request, send, signal) {
   const blocks = openai
     ? result.output.filter(b => b.type === "message").flatMap(b => b.content) : result.content;
   const text = blocks.filter(b => b.type === (openai ? "output_text" : "text")).map(b => b.text).join("").trim();
-  return advice.parse(JSON.parse(text.replace(/^\x60\x60\x60(?:json)?\s*([\s\S]*?)\s*\x60\x60\x60$/i, "$1")));
+  const json = JSON.parse(text.replace(/^\x60\x60\x60(?:json)?\s*([\s\S]*?)\s*\x60\x60\x60$/i, "$1"));
+  return adaptive ? checkProposal(adaptive, proposalSchema.parse(json)) : advice.parse(json);
 }
 
 export function createTutor(env, { local = false, reserve, send = fetch, timeout = 12000 }) {
@@ -96,7 +105,7 @@ export function createTutor(env, { local = false, reserve, send = fetch, timeout
       for await (const chunk of req) {
         const bytes = Buffer.from(chunk);
         size += bytes.length;
-        if (size > 6000) return finish(413, { error: "size" });
+        if (size > 512 * 1024) return finish(413, { error: "size" });
         chunks.push(bytes);
       }
       data = input.parse(JSON.parse(Buffer.concat(chunks).toString("utf8")));
@@ -110,7 +119,7 @@ export function createTutor(env, { local = false, reserve, send = fetch, timeout
       if (!reserve(new Date().toISOString().slice(0, 10), cap)) return finish(429, { error: "limit" });
     } catch { return finish(503, { error: "unavailable" }); }
     try {
-      const result = await askProvider(env, data, send, AbortSignal.timeout(timeout));
+      const result = await askProvider(env, data, send, AbortSignal.timeout(data.interview ? timeout * 2 : timeout));
       return finish(200, result);
     } catch {
       cooldown.set(data.provider, Date.now() + 30000);

@@ -187,3 +187,8 @@
   .guide-page .answer-group legend { font-size: .9rem; }
   .guide-page .question-content h1 { margin-block: .35rem; }
 }
+.tutor-panel .interview-mode { display: flex; align-items: center; gap: .55rem; }
+.tutor-panel .interview-mode input { width: auto; }
+.tutor-panel [hidden] { display: none; }
+.tutor-panel pre { max-height: 15rem; white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; }
+.tutor-panel button { margin: .25rem .4rem .25rem 0; }

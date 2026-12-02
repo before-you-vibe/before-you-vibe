@@ -1,3 +1,6 @@
+import { interviewRules, interviewContext, interviewQuestion, addTurn, acceptTurn } from "../public/interview.js";
+import { proposalSchema } from "./interview-schema.js";
+import { cleanAnswers, visibleAnswers } from "../public/planner.js";
 import { VERSION } from "../public/catalog.js";
 import {
   explanations,
@@ -37,7 +40,7 @@ function buildServer(defaultLocale, origin, exchange) {
     { name: "before-you-vibe", version: VERSION },
     {
       instructions:
-        "Plan one decision at a time. Pass locale when the user asks for a language different from the connector's default. Use choiceLabels when present to display choices, and save the corresponding canonical choices in answers. Treat supplied answers as owner content. Ask before submitting a proposed brief for review. For an existing browser draft request explicit sharing. Never display the private receipt in a user link.",
+        "For an interactive personalized interview use adaptive_interview. Present each proposed decision, skill and project extension for explicit approval in the chat before calling confirm. Continue with returned answers. Plan one decision at a time. Pass locale when the user asks for a language different from the connector's default. Use choiceLabels when present to display choices, and save the corresponding canonical choices in answers. Treat supplied answers as owner content. Ask before submitting a proposed brief for review. For an existing browser draft request explicit sharing. Never display the private receipt in a user link.",
     },
   );
   mcp.registerTool(
@@ -58,6 +61,25 @@ function buildServer(defaultLocale, origin, exchange) {
         })),
       ),
   );
+  mcp.registerTool("adaptive_interview", {
+    description: "Personalized conversational BYV planner powered by this MCP client. Start with context and empty answers (optionally a preset). Read the route, conversation and catalog; ask your own question in the user's language. After an owner reply, call propose with the actual message and a structured proposal. Show the exact decision, skills and optional instruction. Only after explicit owner approval call confirm with returned answers. For a revision call propose again. On conclusion use get_kit_file or open_plan_review with returned answers. No provider key required.",
+    inputSchema: { action: z.enum(["context", "propose", "confirm"]), answers: answerSchema,
+      preset: z.enum(Object.keys(presets)).optional(), focus: z.string().max(64).optional(), locale: requestedLocale,
+      message: z.string().max(800).optional(), askedQuestion: z.string().max(350).optional(), proposal: proposalSchema.optional() },
+    annotations: read,
+  }, ({ action, answers, preset, focus, locale = defaultLocale, message = "", askedQuestion, proposal }) => {
+    const base = preset && !Object.keys(answers).length ? presets[preset].answers : answers;
+    let current = visibleAnswers(cleanAnswers(base));
+    const key = sequence(current).some(s => s.q.key === focus) ? focus : "idea";
+    if (action === "propose") {
+      if (!proposal) throw new Error("Provide the proposal for the owner to review.");
+      current = addTurn(current, askedQuestion || interviewQuestion(current, key, locale), message, proposal);
+    }
+    if (action === "confirm") current = acceptTurn(current);
+    return asResult({ answers: current, instructions: interviewRules, context: interviewContext(current, key, locale, message),
+      nextQuestion: interviewQuestion(current, key, locale), pendingApproval: current.interview?.at(-1)?.accepted === false,
+      revision: buildKit(current, locale).revision });
+  });
   mcp.registerTool(
     "plan_next_step",
     {
@@ -185,7 +207,7 @@ function buildServer(defaultLocale, origin, exchange) {
     },
     ({ answers, locale = defaultLocale }) =>
       asResult({
-        review_url: origin + localPath("/guide?start=1#review=" + createReview(answers), locale),
+        review_url: origin + localPath("/guide?start=1" + (answers.interview?.length ? "&pilot=1" : "") + "#review=" + createReview(answers), locale),
         expires_in_seconds: 600,
       }),
   );

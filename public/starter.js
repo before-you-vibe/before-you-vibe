@@ -16,7 +16,7 @@ import { normalizeLocale } from "./i18n.js";
 import { skillCopy } from "./locales/kit-skills.js";
 import { scopedSkillCopy } from "./locales/kit-scoped-skills.js";
 
-export function skillFiles(rows, full = false, answers = {}, locale = "en") {
+export function skillFiles(rows, full = false, answers = {}, locale = "en", interviewSkills = []) {
   const t = (message) => kitText(locale, message);
   const language = normalizeLocale(locale);
   const column = ["it", "es", "pt-BR", "fr"].indexOf(language);
@@ -40,7 +40,7 @@ export function skillFiles(rows, full = false, answers = {}, locale = "en") {
     const [title, when, setup, implementation, verify] = copy ?? entry;
     const sources = entry.slice(5);
     const path =
-      (full || linked.length ? "skills/" : "reference/skills/") +
+      (full || linked.length || interviewSkills.includes(key) ? "skills/" : "reference/skills/") +
       key +
       "/SKILL.md";
     index.push(
@@ -51,7 +51,7 @@ export function skillFiles(rows, full = false, answers = {}, locale = "en") {
         ") — " +
         (linked.length
           ? linked.join(", ")
-          : full
+          : full || interviewSkills.includes(key)
             ? t("apply when relevant")
             : t("optional reference")),
     );

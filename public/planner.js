@@ -1,3 +1,4 @@
+import { copyInterview } from "./interview-state.js";
 import { changeDashboardMode, isDashboard } from "./dashboard.js";
 import { decision, signature } from "./decisions.js";
 import { multiple, multiGuidance } from "./multiple.js";
@@ -55,7 +56,7 @@ export function cleanAnswers(source = {}) {
       (result.notes ??= {})[q.key] = source.notes[q.key].slice(0, 8000);
     }
   }
-  return restoreConfirmations(result, source);
+  return copyInterview(source, restoreConfirmations(result, source));
 }
 export function visibleAnswers(source) {
   const result = {};
@@ -68,7 +69,7 @@ export function visibleAnswers(source) {
     if (source.notes?.[q.key]?.trim())
       (result.notes ??= {})[q.key] = source.notes[q.key];
   }
-  return restoreConfirmations(result, source);
+  return copyInterview(source, restoreConfirmations(result, source));
 }
 export function guidance(q, answers, locale = "en") {
   if (q.key === "idea")

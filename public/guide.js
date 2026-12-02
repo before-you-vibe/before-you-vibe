@@ -1,3 +1,4 @@
+import { addTurn, acceptTurn } from "./interview.js";
 import { firstCheck } from "./first-check.js";
 import { showTutor } from "./tutor.js";
 import { editorAdvice, stackAdvice } from "./build-profile.js";
@@ -94,7 +95,8 @@ if (teamDemo) {
 // Separate fresh plans, recipe rehearsals and direct review links in this tab.
 function tabKey() {
   const url = new URL(location.href);
-  if (new URLSearchParams(url.hash.slice(1)).has("review")) return null;
+  const review = new URLSearchParams(url.hash.slice(1)).get("review");
+  if (review) return url.searchParams.get("pilot") === "1" && /^[A-Za-z0-9_-]{43}$/.test(review) ? "byv.tab-interview.v1:" + review : null;
   const recipe = url.searchParams.get("sample");
   return "byv.tab-plan.v1:" + JSON.stringify([
     Object.hasOwn(samples, recipe) ? recipe : "blank",
@@ -102,6 +104,7 @@ function tabKey() {
     recipe === "dashboard" && url.searchParams.get("scope") === "team",
   ]);
 }
+let tutorMessage = "";
 let savedVersion = null;
 try { savedVersion = localStorage.getItem(key); } catch {}
 let restored = languageDraft;
@@ -109,13 +112,15 @@ if (!restored && tabKey()) {
   try { restored = JSON.parse(sessionStorage.getItem(tabKey())); } catch {}
 }
 if (restored?.answers) {
+  tutorMessage = restored.tutorMessage || "";
   answers = cleanAnswers(restored.answers);
   cursor = restoreCursor(restored, answers);
-  save.checked = Boolean(restored.save && savedVersion === JSON.stringify({ answers: restored.answers, cursor: restored.cursor }));
+  save.checked = Boolean(restored.save && savedVersion === JSON.stringify({ answers: restored.answers, cursor: restored.cursor, ...(restored.tutorMessage && {tutorMessage: restored.tutorMessage}) }));
 } else if (!imported) {
   try {
     const saved = JSON.parse(savedVersion);
     if (saved?.answers) {
+      tutorMessage = saved.tutorMessage || "";
       answers = cleanAnswers(saved.answers);
       cursor = restoreCursor(saved, answers);
       save.checked = true;
@@ -170,7 +175,7 @@ document.addEventListener("click", (event) => {
       createdAt: Date.now(),
       answers,
       cursor,
-      initialValues,
+      initialValues, tutorMessage,
       save: save.checked,
     }));
   } catch {
@@ -197,7 +202,7 @@ function rememberTab() {
   tabAvailable = false;
   if (id) {
     try {
-      sessionStorage.setItem(id, JSON.stringify({ answers, cursor, initialValues, save: save.checked }));
+      sessionStorage.setItem(id, JSON.stringify({ answers, cursor, initialValues, tutorMessage, save: save.checked }));
       tabAvailable = true;
     } catch {}
   }
@@ -217,7 +222,7 @@ function persist(confirmReplace = false) {
       rememberTab();
       return;
     }
-    const serialized = JSON.stringify({ answers, cursor });
+    const serialized = JSON.stringify({ answers, cursor, ...(tutorMessage && { tutorMessage }) });
     localStorage.setItem(key, serialized);
     savedVersion = serialized;
   } catch {
@@ -256,6 +261,7 @@ document.querySelector("#erase").addEventListener("click", () => {
   try { if (tabKey()) sessionStorage.removeItem(tabKey()); } catch {}
   save.checked = false;
   answers = {};
+  tutorMessage = "";
 
   initialValues = {};
   original = buildKit(answers, locale);
@@ -677,6 +683,21 @@ function render() {
   }, "dock-back secondary");
   back.disabled = !isReview && index === 0;
   controls.append(back);
+  if (params.get("pilot") === "1") {
+    const getRecipe = () => Object.keys(presets).find(key =>
+      [presets[key].title, presets[key].answers.idea].includes(answers.idea));
+    stopTutor = showTutor(content, { locale, question: isReview ? "idea" : path[index].q.key, isReview, getRecipe,
+      getAnswers: () => visibleAnswers(answers),
+      draft: {get: () => tutorMessage, set: text => { tutorMessage = text; persist(); }},
+      onTurn(asked, message, proposal) { answers = addTurn(answers, asked, message, proposal); persist(); },
+      onApprove() {
+        answers = acceptTurn(answers);
+        if (cursor !== reviewKey && !guideSteps().some(step => step.q.key === cursor)) cursor = reviewKey;
+        persist(); render();
+      },
+      onReview: () => go(reviewKey),
+    });
+  }
   if (isReview) {
     review(content);
     controls.append(button(t("Download kit (.zip)"), download, "dock-next primary"));
@@ -687,13 +708,7 @@ function render() {
   const multi = advice.mode === "multiple" ? multiField(q, advice) : null;
   content.append(el("p", t(advice.tip), "question-tip"));
   mobileHelp.insertBefore(el("p", t(advice.tip)), tipSummary.nextSibling);
-  if (params.get("pilot") === "1") {
-    const getRecipe = () => Object.keys(presets).find(key => {
-      const preset = presets[key];
-      return answers.idea === preset.title || answers.idea === preset.answers.idea;
-    });
-    stopTutor = showTutor(content, { locale, question: q.key, getRecipe });
-  }
+
   content.append(multi ? multi.group : field(q, advice.choices));
   if (["dashboardMode", "storage", "store", "runtime"].includes(q.key)) {
     const compare = el("a", t("Compare free developer tools"));
@@ -784,7 +799,7 @@ if (channel)
     }
   };
 async function start() {
-  if (externalKey && !languageDraft) {
+  if (externalKey && !restored?.answers) {
     try {
       const response = await fetch("/api/review", {
         method: "POST",

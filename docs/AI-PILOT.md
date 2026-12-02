@@ -28,7 +28,14 @@ Open the [Bakery pilot](https://beforeyouvibe.app/bakery/guide?start=1&pilot=1) 
 
 The daily cap defaults to 30 upstream attempts across all testers and providers. Set `BYV_AI_DAILY_LIMIT` to a whole number, or 0 to block all attempts. Failed attempts count. The hosted counter persists across restarts and resets on the next UTC day. The local counter resets on restart. Costs depend on the API account and model. Each request has a 12-second upstream timeout. A failure pauses that provider for 30 seconds in the running server instance. There are no automatic billable retries or switches to another provider.
 
-Each explicit request shares the current catalog question, its public guide context, the selected recipe name if recognized, the interface language and the optional message. Use fictional details for pilot testing. Draft notes and earlier answers stay with the planner. The access code is kept only in page memory. The public guide and the existing MCP handoff remain available independently.
+Single-question help sends the public question, recipe, language and optional message. In **Personalized interview**, the server receives the visible draft and its transcript. The provider receives the active route with up to 800 characters per answer and note, the current selection, the last eight exchanges, applicable approved decisions, the recipe lesson and the skill catalog. Preview this context before sending. The access code stays in page memory. A failed request leaves the current question and unsent message available. Adaptive requests allow 24 seconds upstream.
+
+### A personalized interview on the web or through MCP
+
+Open the [personalized interview](https://beforeyouvibe.app/bakery/guide?pilot=1&interview=1&start=1), or ask a connected assistant to start one. Describe your situation, answer a follow-up in your own words, or select **Ask for my skill pack** for a conclusion. The transcript travels with the draft. Each interview supports up to 32 successful turns. Review the exact proposal before confirming. Confirmed catalog answers update conditional requirements. Project-specific decisions, selected catalog skills, supplementary instructions and checks appear in your own export. The catalog in the repository stays versioned. Baseline checks remain in the kit. Proposed tests start as unrun.
+
+The MCP client supplies its own reasoning. Call `adaptive_interview` with `action=context` and empty answers, optionally with a preset. Use the returned route, teaching material and skill catalog to ask one question. Call `propose` with the owner's actual message and the structured proposal. Return the preview to the owner. After explicit approval call `confirm` with the returned answers. Carry those answers forward on each turn. To finish, use `get_kit_file` or, with permission, `open_plan_review`. Use `request_browser_draft` and the one-use receipt to resume in a client. The browser approval preview includes the transcript. No sponsor key or second inference call is required by MCP.
+
 
 ## Before opening public access
 
