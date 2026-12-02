@@ -146,3 +146,18 @@
   margin-block-end: .6rem;
 }
 .draft-bar label { cursor: pointer; }
+
+.tutor-panel {
+  margin-block: .75rem;
+  padding: .6rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+}
+.tutor-panel summary { cursor: pointer; font-weight: 650; }
+.tutor-panel label { display: grid; gap: .3rem; margin-block: .7rem; }
+.tutor-panel select, .tutor-panel input, .tutor-panel textarea {
+  width: 100%; max-width: 36rem; padding: .55rem; font: inherit;
+  background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: .3rem;
+}
+.tutor-panel p { overflow-wrap: anywhere; }
+.tutor-panel [role=status]:empty { display: none; }

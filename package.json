@@ -1,12 +1,13 @@
 {
   "name": "before-you-vibe",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22.13.0"
   },
   "scripts": {
+    "pilot": "node --env-file-if-exists=.dev.vars src/server.js --local-pilot",
     "start": "node src/server.js",
     "test": "node --test tests/*.test.js"
   },

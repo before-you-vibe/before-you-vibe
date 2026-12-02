@@ -1,16 +1,38 @@
-# A sponsored tutor for Before You Vibe
+# Try the BYV interview tutor
 
-Proposed pilot, 1 December 2026. The existing MCP connector works with the maker's own AI. This pilot would put an optional tutor inside the interview for visitors who arrive without an AI account. No provider has committed capacity.
+The private pilot adds an optional **AI pilot** panel to each planner question in Bakery and Shelter, in all five languages. Select a configured provider, optionally ask a question, then press **Ask**. The reply explains the decision and gives you a check to try. You can edit your answer or move on while waiting. A timeout, disabled API, exhausted quota or invalid reply leaves your question and draft in place. Returning to the regular guide requires no restart.
 
-## Integration milestone · 2 December 2026
+## On your Mac with one API key
 
-The first provider trials will use Anthropic, OpenAI and MiniMax, one configured provider and model per trial. The public guide continues to work without credentials. This milestone describes the upcoming integration and how to decide whether to enable it.
+1. From the repository root, run `npm ci` with Node 22.13 or later.
+2. Create `.dev.vars` beside `package.json`. Add one line for each API account you want to try. Replace the example value with your key. Choose any of `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `MINIMAX_API_KEY`.
 
-1. Add a provider-neutral tutor endpoint to the Cloudflare Worker. Keep the enabled flag, selected provider, model, timeout and usage cap in deployment configuration. Store each API key as a Worker secret. Start in a private test environment with fictional briefs.
-2. Load each question, choices, explanations and navigation from the local catalog immediately. If tutoring is enabled and healthy, identify the provider and offer AI-assisted guidance in the visitor’s language. Once the visitor opts in, send only the current question and the context they elect to share. A provider change needs a fresh opt-in.
-3. Have the tutor return a short explanation, a suggested choice or follow-up, and a check tied to the catalog. Validate the response against the current question and choices. Only the user can confirm a decision. The regular planner remains the owner of answers, draft recovery and exports.
-4. If disabled, unconfigured, over budget or temporarily unavailable, serve the standard guide. On a timeout, throttling, provider error or invalid response, immediately show the local explanation and keep the current question, language, answers and cursor. Bound the request timeout, avoid automatic billable retries, and use a short cooldown following repeated failures. Switching back to standard mode must always be available.
-5. Before enabling public traffic, run identical fictional cases with each provider across all five languages. Test recovery when a provider is disabled mid-session, loss of access to the inference API, timeout, quota exhaustion, malformed output and a late answer after navigation. Check that a delayed suggestion never changes a confirmed answer. Compare usability, latency and cost per completed interview.
+   ```dotenv
+   OPENAI_API_KEY=your-own-api-key
+   ```
+
+3. Run `npm run pilot` and open the [local Bakery pilot](http://127.0.0.1:8080/bakery/guide?start=1&pilot=1). Open **AI pilot**, choose the provider and ask for help. Only providers with a configured key appear. The local runner listens on loopback. Restart it after changing secrets.
+4. To rehearse an outage, save an answer, add `BYV_AI_ENABLED=false` to the file, restart the runner and reload the same tab. Your question and answer should still be there and the standard guide should let you continue.
+
+## On the hosted pilot
+
+In the BYV Worker’s **Settings → Variables and Secrets**, set a secret named `BYV_PILOT_CODE` to a random string of at least 16 characters. Add one or more provider keys as secrets under the same names as above. Alternatively, run `wrangler secret put BYV_PILOT_CODE` and, for example, `wrangler secret put OPENAI_API_KEY` from the repository. Enter values at the prompts. Share the pilot code privately with testers. The provider keys stay on the server.
+
+Open the [Bakery pilot](https://beforeyouvibe.app/bakery/guide?start=1&pilot=1) or [Shelter pilot](https://beforeyouvibe.app/shelter/guide?start=1&pilot=1). The tester chooses a provider and enters the pilot code in the panel. Neither browsing the guide nor listing providers invokes inference. A configured key becomes testable on the first explicit request. To stop all inference, set `BYV_AI_ENABLED=false`. To resume, set it to `true`. The standard planner works in both cases.
+
+| Provider | Default model | Optional model override | API contract |
+| --- | --- | --- | --- |
+| Anthropic | `claude-haiku-4-5-20251001` | `ANTHROPIC_MODEL` | [Messages](https://platform.claude.com/docs/en/api/messages/create) |
+| OpenAI | `gpt-4.1-mini` | `OPENAI_MODEL` | [Responses](https://developers.openai.com/api/reference/resources/responses/methods/create) |
+| MiniMax | `MiniMax-M3.1-Flash` | `MINIMAX_MODEL` | [International Messages endpoint](https://platform.minimax.io/docs/api-reference/text-anthropic-api) |
+
+The daily cap defaults to 30 upstream attempts across all testers and providers. Set `BYV_AI_DAILY_LIMIT` to a whole number, or 0 to block all attempts. Failed attempts count. The hosted counter persists across restarts and resets on the next UTC day. The local counter resets on restart. Costs depend on the API account and model. Each request has a 12-second upstream timeout. A failure pauses that provider for 30 seconds in the running server instance. There are no automatic billable retries or switches to another provider.
+
+Each explicit request shares the current catalog question, its public guide context, the selected recipe name if recognized, the interface language and the optional message. Use fictional details for pilot testing. Draft notes and earlier answers stay with the planner. The access code is kept only in page memory. The public guide and the existing MCP handoff remain available independently.
+
+## Before opening public access
+
+Run the same fictional briefs with each real provider in all five languages. Review teaching quality, invented advice, latency, usage and cost per useful answer. The automated provider fixtures check integration and failure handling. Live quality and account entitlements require real API keys. The following capacity proposal is for future sponsorship.
 
 ## Ask for a service level
 

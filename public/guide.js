@@ -1,3 +1,4 @@
+import { showTutor } from "./tutor.js";
 import { editorAdvice, stackAdvice } from "./build-profile.js";
 import { changeDashboardMode, dashboardModes } from "./dashboard.js";
 import { decision, signature } from "./decisions.js";
@@ -556,7 +557,9 @@ function updateExplanation() {
   }
   region.append(panel);
 }
+let stopTutor;
 function render() {
+  stopTutor?.();
   const path = sequence(answers),
     index = path.findIndex((s) => s.q.key === cursor);
   const isReview = cursor === reviewKey,
@@ -627,10 +630,15 @@ function render() {
   const q = path[index].q,
     advice = guidance(q, answers, locale);
   const multi = advice.mode === "multiple" ? multiField(q, advice) : null;
-  content.append(
-    el("p", t(advice.tip), "question-tip"),
-    multi ? multi.group : field(q, advice.choices),
-  );
+  content.append(el("p", t(advice.tip), "question-tip"));
+  if (params.get("pilot") === "1") {
+    const getRecipe = () => Object.keys(presets).find(key => {
+      const preset = presets[key];
+      return answers.idea === preset.title || answers.idea === preset.answers.idea;
+    });
+    stopTutor = showTutor(content, { locale, question: q.key, getRecipe });
+  }
+  content.append(multi ? multi.group : field(q, advice.choices));
   const current = el(
     "p",
     t("Decision: {status}", { status: t(decision(q, answers)) }),
