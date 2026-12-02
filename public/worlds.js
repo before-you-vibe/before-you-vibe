@@ -10,7 +10,7 @@ export const worlds = {
     intro:
       "Take the whole recipe book or work through your app one ingredient at a time.",
     hero: "morning-bakery.webp",
-    starterArt: "bake-5.webp",
+    starterArt: "bakery-cake-box.webp",
     catalogTitle: "Choose a recipe for your app.",
     roomArt: "bake",
     stylesheet: "bakery.css",
