@@ -24,12 +24,13 @@
       content="{{origin}}/assets/{{hero}}"
     />
     <link rel="stylesheet" href="/editorial.css" />
+    <link rel="stylesheet" href="/portal-start.css" />
   <script type="module" src="/explore.js"></script>
 </head>
   <body>
     <a href="#main" class="skip">Skip to content</a>
     <header class="bar wrap">
-      <a class="brand" href="{{base}}"
+      <a class="brand" href="{{base}}" aria-label="{{portalLabel}}"
         ><img src="/assets/byv-badge.webp" width="78" height="36" alt="" /><span
           >Before You Vibe</span
         ></a
@@ -38,41 +39,23 @@
     </header>
     <main id="main">
       <section class="wrap entry" aria-labelledby="entry-title">
-        <h1 id="entry-title">{{name}}</h1>
-        <p>
-          {{intro}}
-        </p>
-        {{pilotEntry}}
-        <div class="entry-options">
-          <a class="entry-card" href="/downloads/starter.zip" download>
-            <img src="/assets/{{starterArt}}" alt="" width="456" height="386" />
-            <div>
-              <h2>Give me everything</h2>
-              <p>
-                Get all 14 technical skills, working examples and checks in one
-                ZIP.
-              </p>
-              <strong>Download the full kit</strong>
-            </div>
-          </a>
-          <a class="entry-card" href="{{base}}/guide?start=1">
-            <img
-              src="/assets/{{hero}}"
-              alt=""
-              width="1536"
-              height="1024"
-            />
-            <div>
-              <h2>Step by step</h2>
-              <p>
-                Choose or write your answers. Leave with an editable brief,
-                relevant skills and checks.
-              </p>
-              <strong>Start the guide</strong>
-            </div>
-          </a>
+        <div class="world-intro">
+          <div class="world-intro-copy">
+            <h1 id="entry-title">{{name}}</h1>
+            <p>{{intro}}</p>
+            <a class="world-start" data-start-journey href="{{base}}/start">
+              <span>Start your journey</span><span aria-hidden="true">→</span>
+            </a>
+            <a class="world-resume" data-resume-journey href="{{base}}/guide?start=1" hidden>Resume your journey</a>
+          </div>
+          <img class="world-intro-art" src="/assets/{{hero}}" alt="" width="1536" height="1024" fetchpriority="high">
         </div>
-        <a class="textlink" href="#presets">App kits</a>
+        <div class="world-shortcuts">
+          <a href="#presets">App kits</a>
+          <a href="/downloads/starter.zip" download>Download the full kit</a>
+          <a href="{{base}}/guide?start=1#journeys">Recover my journey</a>
+        </div>
+        {{pilotEntry}}
       </section>
       <div class="wrap">{{editorialBoard}}</div>
       <p class="wrap"><a href="/learning-lab">Try the Learning Portal lab with fictional accounts</a></p>
@@ -180,5 +163,6 @@
       <a href="/partners">Partners &amp; sponsorships</a>
     </footer>
     <script type="module" src="/app-example.js"></script>
+    <script type="module" src="/portal-resume.js"></script>
   </body>
 </html>

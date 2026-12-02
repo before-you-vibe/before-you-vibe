@@ -47,6 +47,21 @@ test("both private recovery formats reproduce a confirmed interview and reject m
   assert.throws(() => checkedSnapshot({version:2}));
 });
 
+test("a portable prototype journey preserves the test sheet and reopens at the right step", async () => {
+  const snapshot = { version:1, world:"bakery", locale:"it", stage:"prototype", cursor:"success",
+    answers:{workflow:"Prenota una stanza", success:"Una conferma"}, check:{observed:"Due conferme",outcome:"failed"} };
+  const restored = checkedSnapshot(await readCode((await makeCode(snapshot)).code));
+  assert.equal(restored.stage, "prototype");
+  assert.equal(restored.cursor, "success");
+  assert.deepEqual(restored.answers, snapshot.answers);
+  assert.deepEqual(restored.check, snapshot.check);
+  const invalid = checkedSnapshot({...snapshot, cursor:"review", check:{outcome:"invented"}});
+  assert.equal(invalid.cursor, "workflow");
+  assert.deepEqual(invalid.check, {observed:"",outcome:"not-run"});
+  assert.equal(checkedSnapshot({...snapshot,pilot:true}).stage, undefined);
+  assert.equal(checkedSnapshot({...snapshot,sample:"portal"}).stage, undefined);
+});
+
 test("only opted-in fixed events persist as daily aggregates, with suppressed low counts", async () => {
   const db = new DatabaseSync(":memory:");
   let now = Date.UTC(2026,11,1);

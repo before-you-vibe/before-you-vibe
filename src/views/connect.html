@@ -38,22 +38,13 @@
       <section id="setup">
         <h1>Which AI app do you use?</h1>
         <p>
-          Connect once in a client that supports remote MCP. Your model can
-          interview you, read the relevant skills, and return a link to review
-          and download your kit.
+          {{promptHint}}
         </p>
-        <details name="client"><summary>Grok Build (formerly Cursor)</summary>
-        <p>
-          <a
-            class="primary"
-            href="{{cursorInstall}}"
-            >Add BYV to Grok Build (formerly Cursor)</a
-          >
-        </p>
-        <p>
-          Grok Build (formerly Cursor) opens its native installation screen so you can review the
-          server and confirm.
-        </p>
+        <details class="chat-starter">
+          <summary id="prompt-label">{{promptTitle}}</summary>
+          <textarea id="assistant-prompt" aria-labelledby="prompt-label" rows="5" readonly>{{prompt}}</textarea>
+          <button type="button" class="secondary" id="copy-assistant-prompt" data-copied="{{copied}}" data-select="{{select}}" hidden>{{copy}}</button>
+          <span role="status" id="prompt-status"></span>
         </details>
         <details name="client">
           <summary>ChatGPT</summary>
@@ -81,6 +72,11 @@
             href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
             >Anthropic’s connector instructions</a
           >
+        </details>
+        <details name="client">
+          <summary>Grok Build (formerly Cursor)</summary>
+          <p><a class="primary" href="{{cursorInstall}}">Add BYV to Grok Build (formerly Cursor)</a></p>
+          <p>Grok Build (formerly Cursor) opens its native installation screen so you can review the server and confirm.</p>
         </details>
         <details name="client">
           <summary>Codex CLI</summary>

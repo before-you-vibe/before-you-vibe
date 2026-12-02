@@ -23,7 +23,7 @@ test("all worlds serve the same catalog of complete, distinct app kits", () => {
       (m) => m[1],
     );
     assert.deepEqual(links, ["starter", ...Object.keys(presets)]);
-    assert.ok(html.includes('href="/' + id + '/guide?start=1"'));
+    assert.ok(html.includes('data-start-journey href="/' + id + '/start"'));
     assert.ok(renderPage("worlds").includes('href="/' + id + '"'));
   }
   const full = fullStarter(),

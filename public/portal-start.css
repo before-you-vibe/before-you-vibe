@@ -1,0 +1,85 @@
+/* The entry stays in the same spot while its illustration and finish follow the world. */
+.world-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+.entry .world-intro h1 {
+  margin: 0;
+  font-size: clamp(2.8rem, 6.2vw, 6.25rem);
+  line-height: 1.02;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.world-intro-copy > p {
+  max-width: 40ch;
+  color: var(--muted);
+  margin: 1rem 0 1.4rem;
+  font-size: clamp(1.02rem, 1.5vw, 1.23rem);
+}
+.world-start {
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.3rem;
+  min-height: 3.6rem;
+  padding: .55rem .65rem .55rem 1.4rem;
+  background: #ffd180;
+  color: #192f28;
+  border: 2px solid #11221c;
+  border-radius: .6rem;
+  box-shadow: 3px 4px 0 #af7b42;
+  text-decoration: none;
+  font-weight: 750;
+  font-size: clamp(1.09rem, 1.5vw, 1.35rem);
+  line-height: 1.25;
+}
+.world-start > [aria-hidden] {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: none;
+  font-size: 1.35rem;
+  border: 1px solid currentColor;
+  border-radius: .25rem;
+}
+.world-start:hover { text-decoration: none; }
+.world-start:hover > :first-child { text-decoration: underline; text-underline-offset: .18em; }
+.world-resume { display: flex; width: fit-content; min-height: 2.75rem; align-items: center; margin-top: .35rem; font-weight: 650; }
+.world-resume[hidden] { display: none; }
+.world-intro-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.55;
+  object-fit: cover;
+  object-position: 52% 30%;
+  border: 3px solid #18372b;
+  border-radius: 1.2rem 1.2rem 1.2rem .35rem;
+  box-shadow: 5px 5px 0 #bd9058;
+}
+.world-shortcuts { display: flex; gap: .25rem 1.25rem; align-items: center; flex-wrap: wrap; margin-top: 1.15rem; }
+.world-shortcuts a { display: inline-flex; align-items: center; min-height: 2.75rem; text-underline-offset: .22em; }
+[data-world="bakery"] .world-start {
+  background: #425338;
+  color: #fff9eb;
+  border-radius: 2.4rem;
+  border-color: #425338;
+  box-shadow: none;
+}
+[data-world="bakery"] .world-start > [aria-hidden] { border-radius: 50%; }
+[data-world="bakery"] .world-intro-art {
+  object-position: 50% 52%;
+  border: 1px solid #b3a78e;
+  border-radius: 26% 26% .45rem .45rem / 38% 38% .45rem .45rem;
+  box-shadow: 0 6px 18px #62472a12;
+}
+@media (max-width: 700px) {
+  .entry { padding-block: 1.6rem; }
+  .world-intro { grid-template-columns: minmax(0, 1fr); gap: 1.15rem; }
+  .world-intro-copy > p { margin: .65rem 0 1rem; }
+  .world-intro-art { height: clamp(7rem, 36vw, 13rem); }
+  .world-start { max-width: 100%; }
+}

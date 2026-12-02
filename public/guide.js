@@ -1,5 +1,7 @@
 import { guideCounter } from "./usage-client.js";
 import { mountJourneys } from "./journeys.js";
+import { guideStage, cleanCheck, stageOpening, prototypeSheet } from "./guided-stage.js";
+import { recordJourneyRoute, safeJourneySearch } from "./journey-resume.js";
 import { journeyText } from "./locales/journeys.js";
 import { addTurn, acceptTurn } from "./interview.js";
 import { firstCheck } from "./first-check.js";
@@ -85,11 +87,13 @@ if (worldSwitch) worldSwitch.search = location.search;
 let sample = params.get("sample");
 let externalKey = new URLSearchParams(location.hash.slice(1)).get("review");
 const imported = Object.hasOwn(samples, sample) || Boolean(externalKey);
+let stage = !imported && params.get("pilot") !== "1" ? guideStage(params.get("stage")) : null;
 let answers = Object.hasOwn(samples, sample)
   ? cleanAnswers(samples[sample])
   : {};
 let cursor =
   Object.hasOwn(samples, sample) && !params.has("start") ? reviewKey : "idea";
+if (stage === "prototype") cursor = "workflow";
 const teamDemo = sample === "dashboard" && params.get("scope") === "team";
 if (teamDemo) {
   answers = changeDashboardMode(answers, dashboardModes[1]);
@@ -105,6 +109,7 @@ function tabKey() {
     Object.hasOwn(samples, recipe) ? recipe : "blank",
     url.searchParams.has("start") || !Object.hasOwn(samples, recipe),
     recipe === "dashboard" && url.searchParams.get("scope") === "team",
+    ...(stage ? [stage] : []),
   ]);
 }
 let tutorMessage = "";
@@ -114,6 +119,24 @@ let restored = languageDraft;
 if (!restored && tabKey()) {
   try { restored = JSON.parse(sessionStorage.getItem(tabKey())); } catch {}
 }
+const resumeSaved = params.get("resume") === "saved";
+const idleTab = restored && !restored.started && !restored.progressed && !restored.tutorMessage &&
+  (!Object.keys(restored.answers || {}).length || Object.hasOwn(samples, sample) &&
+    JSON.stringify(restored.answers) === JSON.stringify(restored.initialValues));
+if (!languageDraft && (!restored || idleTab && (resumeSaved || !imported))) {
+  try {
+    const saved = JSON.parse(savedVersion);
+    const sameRoute = saved?.search ? saved.search === safeJourneySearch(location.search) : !imported && !stage;
+    if (sameRoute && saved?.answers && !externalKey) restored = {...saved, save:true};
+  } catch {}
+}
+if (resumeSaved) {
+  const url = new URL(location.href);
+  url.searchParams.delete("resume");
+  params.delete("resume");
+  history.replaceState(null, "", url);
+  if (worldSwitch) worldSwitch.search = url.search;
+}
 if (restored?.answers) {
   tutorMessage = restored.tutorMessage || "";
   answers = cleanAnswers(restored.answers);
@@ -122,28 +145,18 @@ if (restored?.answers) {
     try {
       const kept = JSON.parse(savedVersion);
       save.checked = kept.cursor === restored.cursor && (kept.tutorMessage || "") === tutorMessage &&
+        (kept.stage || null) === stage && JSON.stringify(kept.check) === JSON.stringify(restored.check) &&
         JSON.stringify(kept.answers) === JSON.stringify(restored.answers);
     } catch {}
   }
-} else if (!imported) {
-  try {
-    const saved = JSON.parse(savedVersion);
-    if (saved?.answers) {
-      tutorMessage = saved.tutorMessage || "";
-      answers = cleanAnswers(saved.answers);
-      cursor = restoreCursor(saved, answers);
-      restored = saved;
-      save.checked = true;
-    }
-  } catch {
-    status.textContent =
-      t("Device storage is unavailable. You can still download your kit.");
-  }
 }
+if (stage === "prototype" && cursor !== "success") cursor = "workflow";
+let check = cleanCheck(restored?.check);
 let progressed = restored?.progressed === true;
+let started = restored?.started === true || progressed;
 let countedStart = restored?.countedStart === true;
 let countedFinish = restored?.countedFinish === true;
-function progressFlags() { return { progressed, countedStart, countedFinish }; }
+function progressFlags() { return { started, progressed, countedStart, countedFinish }; }
 const count = guideCounter();
 function interact(event) {
   progressed = true;
@@ -152,7 +165,11 @@ function interact(event) {
 }
 let shortReview = Object.hasOwn(presets, sample) && params.has("start") && params.get("route") !== "all" && !externalKey;
 function guideSteps() {
-  return shortReview ? recipeReviewSteps(sample, answers) : sequence(answers);
+  if (shortReview) return recipeReviewSteps(sample, answers);
+  const steps = sequence(answers);
+  if (!stage || stage === "prototype") return steps;
+  const first = stage === "discover" ? ["idea","workflow","audience","success"] : ["idea","audience","workflow","success"];
+  return [...first.map(key => steps.find(step => step.q.key === key)), ...steps.filter(step => !first.includes(step.q.key))];
 }
 function fullInterview() {
   shortReview = false;
@@ -172,8 +189,9 @@ let original = buildKit(initialValues, locale);
 let ready = false;
 function journeySnapshot() {
   return {version:1, world:worldId, locale, answers, initialValues, cursor, sample, short:shortReview,
-    depth:depth.value, pilot:params.get("pilot") === "1", tutorMessage, ...progressFlags()};
+    depth:depth.value, pilot:params.get("pilot") === "1", tutorMessage, ...stageSnapshot(), ...progressFlags()};
 }
+function stageSnapshot() { return stage ? {stage, ...(stage === "prototype" && {check})} : {}; }
 function restoreJourney(s) {
   if (!ready || (Object.keys(answers).length && !confirm(journeyText(locale, "Replace the open journey with this copy?")))) return false;
   const target = new URL(localPath("/"+s.world+"/guide", s.locale), location.origin);
@@ -181,6 +199,7 @@ function restoreJourney(s) {
   if (s.sample) target.searchParams.set("sample",s.sample);
   if (!s.short) target.searchParams.set("route","all");
   if (s.pilot) target.searchParams.set("pilot","1");
+  if (s.stage) target.searchParams.set("stage",s.stage);
   target.searchParams.set("detail",s.depth);
   if (s.world !== worldId || s.locale !== locale) {
     try {
@@ -197,11 +216,13 @@ function restoreJourney(s) {
   target.searchParams.forEach((value,key) => params.set(key,value));
   if (worldSwitch) worldSwitch.search = target.search;
   externalKey = null;
+  stage = s.stage || null;
+  check = cleanCheck(s.check);
   sample = s.sample; answers = s.answers; initialValues = s.initialValues;
   shortReview = s.short && Object.hasOwn(presets,sample);
   if (shortReview && s.cursor !== reviewKey && !guideSteps().some(step => step.q.key === s.cursor)) fullInterview();
   depth.value = s.depth; save.checked = false; tutorMessage = s.tutorMessage;
-  progressed = s.progressed; countedStart = s.countedStart; countedFinish = s.countedFinish;
+  started = true; progressed = s.progressed; countedStart = s.countedStart; countedFinish = s.countedFinish;
   original = buildKit(initialValues,locale); go(s.cursor);
   return true;
 }
@@ -231,6 +252,7 @@ document.addEventListener("click", (event) => {
       answers,
       cursor,
       initialValues, tutorMessage,
+      ...stageSnapshot(),
       ...progressFlags(), save: save.checked,
     }));
   } catch {
@@ -257,13 +279,16 @@ function rememberTab() {
   tabAvailable = false;
   if (id) {
     try {
-      sessionStorage.setItem(id, JSON.stringify({ answers, cursor, initialValues, tutorMessage, ...progressFlags(), save: save.checked }));
+      const snapshot = { answers, cursor, initialValues, tutorMessage, ...stageSnapshot(), ...progressFlags(), save: save.checked };
+      sessionStorage.setItem(id, JSON.stringify(snapshot));
+      if (!externalKey && location.hash !== "#journeys") recordJourneyRoute(id, snapshot, location.search);
       tabAvailable = true;
     } catch {}
   }
   showDraftState();
 }
 function persist(confirmReplace = false) {
+  if (ready && (progressed || tutorMessage.trim() || Object.keys(visibleAnswers(answers)).length)) started = true;
   if (!save.checked) {
     rememberTab();
     return;
@@ -277,7 +302,8 @@ function persist(confirmReplace = false) {
       rememberTab();
       return;
     }
-    const serialized = JSON.stringify({ answers, cursor, ...progressFlags(), ...(tutorMessage && { tutorMessage }) });
+    const serialized = JSON.stringify({ answers, cursor, initialValues, ...stageSnapshot(), ...progressFlags(),
+      ...(!externalKey && {search:safeJourneySearch(location.search)}), ...(tutorMessage && { tutorMessage }) });
     localStorage.setItem(key, serialized);
     savedVersion = serialized;
   } catch {
@@ -316,10 +342,12 @@ document.querySelector("#erase").addEventListener("click", () => {
   try { if (tabKey()) sessionStorage.removeItem(tabKey()); } catch {}
   save.checked = false;
   answers = {};
-  progressed = countedStart = countedFinish = false;
+  started = progressed = countedStart = countedFinish = false;
   tutorMessage = "";
 
   sample = null;
+  stage = null;
+  check = cleanCheck();
   externalKey = null;
   for (const name of [...params.keys()]) params.delete(name);
   params.set("start","1");
@@ -677,16 +705,96 @@ function updateExplanation() {
   region.append(panel);
 }
 let stopTutor;
+function previousIdea() {
+  try {
+    const ordinary = JSON.parse(sessionStorage.getItem('byv.tab-plan.v1:["blank",true,false]'));
+    if (ordinary?.answers?.idea?.trim()) return ordinary.answers.idea;
+  } catch {}
+  try {
+    const saved = JSON.parse(savedVersion);
+    if (!saved?.stage && !new URLSearchParams(saved?.search).has("sample")) return saved?.answers?.idea?.trim() || "";
+  } catch {}
+  return "";
+}
+function stagedPage() {
+  const isSheet = stage === "prototype" && cursor === "success";
+  const answerKey = stage === "prototype" ? "workflow" : "idea";
+  const update = (key, value) => {
+    if (answers[key] === value) return;
+    answers[key] = value;
+    if (answers.confirmed) delete answers.confirmed[key];
+    if (stage === "prototype") check.outcome = "not-run";
+    persist();
+  };
+  const page = isSheet
+    ? prototypeSheet(locale, answers, check, value => update("success",value), persist)
+    : stageOpening(stage, locale, answers[answerKey], value => update(answerKey,value));
+  const content = el("div", undefined, "question-content guided-opening");
+  const heading = el("h1", page.title);
+  heading.id = "stage-title";
+  heading.tabIndex = -1;
+  content.append(heading, page.body);
+  if (stage === "idea" && !answers.idea) {
+    const idea = previousIdea();
+    if (idea) {
+      const reuse = button(t("Use the idea from my draft"), () => {
+        if (!page.input.value.trim()) {
+          page.input.value = idea;
+          page.input.dispatchEvent(new Event("input"));
+        }
+        page.input.focus();
+      }, "small");
+      page.input.addEventListener("input", () => { reuse.hidden = Boolean(page.input.value.trim()); });
+      page.body.append(reuse);
+    }
+  }
+  const layout = el("div", undefined, "question-layout");
+  const scene = el("aside", undefined, "guide-companion guided-opening-art");
+  const art = el("img");
+  art.src = "/assets/" + world.roomArt + "-0.webp";
+  art.alt = "";
+  art.width = 456;
+  art.height = 386;
+  scene.append(art);
+  layout.append(content, scene);
+  screen.append(layout);
+
+  let back;
+  if (isSheet) back = button(t("Back"), () => go("workflow"), "dock-back secondary");
+  else {
+    back = el("a", t("Back"), "dock-back secondary");
+    const returnTo = new URL(localPath("/" + worldId + "/start?path=guide", locale), location.origin);
+    if (params.get("detail") === "detailed") returnTo.searchParams.set("detail", "detailed");
+    back.href = returnTo.href;
+  }
+  if (isSheet) {
+    const download = button(t("Download my check"), page.download, "dock-next primary");
+    download.id = "download-check";
+    controls.append(back, download);
+    return;
+  }
+  const next = button(t("Continue"), () => {
+    if (!page.input.value.trim()) { page.input.value = ""; page.input.reportValidity(); return; }
+    if (decision({key:answerKey}, answers) !== "Undecided") (answers.confirmed ??= {})[answerKey] = signature(answers, answerKey);
+    interact("decision");
+    go(stage === "prototype" ? "success" : guideSteps()[1].q.key);
+  }, "dock-next primary");
+  controls.append(back, next);
+}
 function render() {
   stopTutor?.();
+  screen.replaceChildren();
+  controls.replaceChildren();
+  dock.hidden = false;
+  if (stage && (cursor === "idea" || stage === "prototype")) {
+    stagedPage();
+    return;
+  }
   const path = guideSteps(),
     index = path.findIndex((s) => s.q.key === cursor);
   const isReview = cursor === reviewKey,
     room = isReview ? stages.length : path[index].room;
   const [name, person, role] = world.rooms[room];
-  screen.replaceChildren();
-  controls.replaceChildren();
-  dock.hidden = false;
   const layout = el("div", undefined, "question-layout"),
     scene = el("aside", undefined, "scene"),
     art = el("img");
@@ -719,7 +827,8 @@ function render() {
   progress.setAttribute("aria-label", t("Planner progress"));
   const title = el(
     "h1",
-    isReview ? t("Review your plan and download the kit.") : t(path[index].q.title),
+    isReview ? t("Review your plan and download the kit.") : stage === "discover" && cursor === "workflow"
+      ? t("Which part of that task would you like an app to handle?") : t(path[index].q.title),
   );
   title.id = "stage-title";
   title.tabIndex = -1;

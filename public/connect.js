@@ -7,6 +7,22 @@ import { plannerText, plannerAnswer } from "./planner-copy.js";
 const locale = documentLocale();
 const t = (key) => connectorText(locale, key);
 const share = new URLSearchParams(location.hash.slice(1)).get("share");
+if (!share) {
+  const prompt = document.querySelector("#assistant-prompt");
+  const copy = document.querySelector("#copy-assistant-prompt");
+  const status = document.querySelector("#prompt-status");
+  copy.hidden = false;
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(prompt.value);
+      status.textContent = copy.dataset.copied;
+    } catch {
+      prompt.focus();
+      prompt.select();
+      status.textContent = copy.dataset.select;
+    }
+  });
+}
 if (share) {
   for (const link of document.querySelectorAll("[data-locale-switch]")) {
     const target = new URL(link.href);

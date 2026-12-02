@@ -1,5 +1,7 @@
 const columns = { en:0, it:1, es:2, "pt-BR":3, fr:4 };
 const messages = new Map([
+  ["Start your journey", "Inizia il percorso", "Empieza tu recorrido", "Comece seu percurso", "Commencer le parcours"],
+  ["Resume your journey", "Riprendi il tuo percorso", "Retoma tu recorrido", "Retome seu percurso", "Reprendre votre parcours"],
   ["Paste your private code or file key", "Incolla il codice privato o la chiave del file", "Pega el código privado o la clave del archivo", "Cole o código privado ou a chave do arquivo", "Collez le code privé ou la clé du fichier"],
   ["Restore with an encrypted file", "Usa un file cifrato", "Usar un archivo cifrado", "Usar um arquivo criptografado", "Utiliser un fichier chiffré"],
   ["Saved on this device", "Copie salvate sul dispositivo", "Copias guardadas en este dispositivo", "Cópias salvas neste dispositivo", "Copies enregistrées sur cet appareil"],

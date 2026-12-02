@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-world="{{world}}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{startTitle}}</title>
+    <link rel="icon" href="/assets/byv.svg">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/shelter.css">
+    {{style}}
+    <link rel="stylesheet" href="/editorial.css">
+    <link rel="stylesheet" href="/journey-start.css">
+    <script type="module" src="/explore.js"></script>
+    <script type="module" src="/journey-start.js"></script>
+  </head>
+  <body class="start-page">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="bar wrap">
+      <a class="brand" href="{{base}}" aria-label="{{portalLabel}}"><img src="/assets/byv-badge.webp" alt="" width="78" height="36"><span>Before You Vibe</span></a>
+      {{exploreNav}}
+    </header>
+    <main id="main" class="start-layout">
+      <div class="start-art"><img src="/assets/{{startArt}}" alt="" width="456" height="386"></div>
+      <div class="start-decision">
+        <a class="start-back" href="{{backURL}}"><span aria-hidden="true">←</span> {{backLabel}}</a>
+        <h1 id="start-question">{{question}}</h1>
+        <nav class="start-choices" aria-labelledby="start-question">{{choices}}</nav>
+        {{downloadHint}}
+      </div>
+    </main>
+  </body>
+</html>

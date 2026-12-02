@@ -65,6 +65,18 @@
 .question-content progress::-moz-progress-bar { background: var(--step-accent); }
 .question-content h1 { font-size: clamp(1.7rem, 3vw, 2.85rem); }
 .question-content h2 { font-size: clamp(1.4rem, 2.5vw, 2rem); }
+.guided-opening-art img { width: 100%; height: auto; border-radius: .75rem; }
+.guided-opening { align-self: center; }
+.guided-opening textarea { box-sizing: border-box; }
+#prototype-check label { display: block; margin-block: .8rem .2rem; }
+#prototype-check select { width: 100%; min-height: 2.75rem; font: inherit; }
+.check-task { font-weight: 650; white-space: pre-wrap; }
+.dock-inner a.dock-back { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.guide-page:has(.guided-opening) > .guide-scroll .guide-depth { display: none; }
+@media (max-width:720px) {
+  .guide-page .guided-opening-art { display: none; }
+  .guided-opening { width: 100%; }
+}
 .question-tip { margin-block: .5rem .85rem; }
 .answer-group { margin-block: .6rem; }
 .answer-option { min-height: 2.75rem; padding-block: .45rem; }

@@ -13,8 +13,37 @@ import { blogPaths, blogPage } from "../src/blog.js";
 import { renderPage } from "../src/world-pages.js";
 import { siteHandler, siteLab } from "../src/site-handler.js";
 import { nodeResponse } from "../src/worker-response.js";
+import { startCopy } from "../src/locales/start.js";
 
 const translatedLocales = Object.keys(locales).filter((locale) => locale !== "en");
+
+test("both world launchers deliver their localized choices before scripts run, with stages only on the guided route", async () => {
+  const handler = siteHandler({});
+  for (const locale of Object.keys(locales)) {
+    for (const world of ["bakery", "shelter"]) {
+      const base = localPath("/" + world, locale);
+      const page = async suffix => {
+        const response = await nodeResponse(new Request("https://example.test" + base + "/start" + suffix), handler);
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.get("Content-Language"), locale);
+        return response.text();
+      };
+      const menu = await page("");
+      assert.ok(menu.includes(startCopy[locale].question));
+      assert.equal(menu.match(/data-start-choice=/g)?.length, 4);
+      assert.ok(!menu.includes("data-guide-stage="));
+      assert.ok(menu.includes('href="' + localPath("/downloads/starter.zip", locale) + '" download'));
+      assert.ok(menu.includes('href="' + base + '/connect"'));
+      assert.ok(menu.includes('href="' + base + '/guide?start=1&amp;pilot=1"'));
+      const guided = await page("?path=guide&detail=detailed");
+      assert.ok(guided.includes(startCopy[locale].stage));
+      assert.ok(!guided.includes("data-start-choice="));
+      for (const stage of ["discover", "idea", "prototype"]) {
+        assert.ok(guided.includes('href="' + base + '/guide?start=1&amp;stage=' + stage + '&amp;detail=detailed"'));
+      }
+    }
+  }
+});
 
 test("each pilot invitation opens the matching world and discloses the sponsor in the page language", async () => {
   const handler = siteHandler({});
@@ -88,7 +117,7 @@ test("all three entrances feature the leading blog article after the main choice
   assert.ok(blogPage(latestURL));
   for (const world of [undefined, "bakery", "shelter"]) {
     const html = renderPage(world ? "portal" : "worlds", world);
-    const choices = html.indexOf(world ? 'class="entry-options"' : 'class="world-grid"');
+    const choices = html.indexOf(world ? "data-start-journey" : 'class="world-grid"');
     const board = html.indexOf('class="editorial-board"');
     assert.ok(choices >= 0 && board > choices);
     assert.ok(html.slice(board).includes(`class="board-story" href="${latestURL}"`));

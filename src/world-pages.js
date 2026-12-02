@@ -21,6 +21,7 @@ import { plannerText } from "../public/planner-copy.js";
 import { accountCopy } from "../public/locales/accounts.js";
 import { editorial, editorialMarkup } from "./locales/editorial.js";
 import { siteOrigin } from "./localized-page.js";
+import { startCopy } from "./locales/start.js";
 
 const templates = Object.fromEntries(
   templateNames.map((name) => [name, content["views/" + name + ".html"]]),
@@ -37,11 +38,45 @@ function connectionFields(locale) {
   if (locale !== "en") endpoint.searchParams.set("lang", locale);
   const config = Buffer.from(JSON.stringify({ url: endpoint.href })).toString("base64");
   return {
+    ...Object.fromEntries(["promptTitle", "promptHint", "prompt", "copy", "copied", "select"]
+      .map(key => [key, escape(startCopy[locale][key])])),
     mcpEndpoint: escape(endpoint.href),
     cursorInstall: escape(
       "cursor://anysphere.cursor-deeplink/mcp/install?name=before-you-vibe&config=" +
         encodeURIComponent(config),
     ),
+  };
+}
+
+function startFields(id, locale, params) {
+  const base = "/" + id;
+  const text = startCopy[locale];
+  const guided = params.get("path") === "guide";
+  const detailed = params.get("detail") === "detailed";
+  const detail = detailed ? "&detail=detailed" : "";
+  const worldName = editorial(locale, worlds[id].name);
+  const question = guided ? text.stage : text.question;
+  const paths = guided ? ["discover", "idea", "prototype"].map(stage =>
+    [stage, base + "/guide?start=1&stage=" + stage + detail]) : [
+    ["guide", base + "/start?path=guide" + detail],
+    ["pilot", base + "/guide?start=1&pilot=1" + detail],
+    ["assistant", base + "/connect"],
+    ["kit", "/downloads/starter.zip"],
+  ];
+  const choices = paths.map(([key, href]) => {
+    const [label, hint] = text[key];
+    const attribute = guided ? "data-guide-stage" : "data-start-choice";
+    return `<a class="start-choice" ${attribute}="${key}" href="${escape(href)}"${key === "kit" ? " download" : ""}>
+      <span><strong>${escape(label)}</strong><span class="choice-hint">${escape(hint)}</span></span>
+      <span class="choice-arrow" aria-hidden="true">${key === "kit" ? "↓" : "→"}</span></a>`;
+  }).join("");
+  return {
+    startTitle: escape(question + " · " + worldName + " · Before You Vibe"),
+    question: escape(question), choices,
+    backURL: escape((guided ? base + "/start" : base) + (detailed ? "?detail=detailed" : "")),
+    backLabel: escape(guided ? text.question : worldName),
+    startArt: worlds[id].roomArt + (guided ? "-1.webp" : "-0.webp"),
+    downloadHint: guided ? "" : `<p id="download-next-step" role="status" data-hint="${escape(text.unpack)}"></p><noscript><p>${escape(text.unpack)}</p></noscript>`,
   };
 }
 
@@ -135,7 +170,7 @@ function pilotEntry(locale, world = "bakery") {
   return `<div class="pilot-entry"><a href="/${world}/guide?start=1&amp;pilot=1">${t("Open the AI interview with your invitation")}</a> <span>${t("MiniMax is our first sponsor.")}</span> <a href="/trust#participate">${t("Request an invitation")}</a></div>`;
 }
 
-export function renderPage(page, id, locale = "en") {
+export function renderPage(page, id, locale = "en", params = new URLSearchParams()) {
   locale = normalizeLocale(locale);
   if (page === "trust") return editorialMarkup(locale, templates.trust)
     .replace("{{count}}", String(Object.keys(presets).length)).replace("{{exploreNav}}", exploreNav(undefined, locale));
@@ -167,6 +202,7 @@ export function renderPage(page, id, locale = "en") {
     world: id,
     cards: page === "portal" ? appCards(base, locale) : "",
     ...(page === "connect" ? connectionFields(locale) : {}),
+    ...(page === "start" ? startFields(id, locale, params) : {}),
     ...(page === "portal" ? { editorialBoard: editorialBoard(locale), pilotEntry: pilotEntry(locale, id) } : {}),
     style: world.stylesheet
       ? `<link rel="stylesheet" href="/${escape(world.stylesheet)}" />`
@@ -191,7 +227,7 @@ export function serveWorld(req, res, path, search, locale = "en", finalize = (bo
   else if (
     Object.hasOwn(worlds, id) &&
     parts.length <= 2 &&
-    ["portal", "guide", "connect"].includes(view)
+    ["portal", "start", "guide", "connect"].includes(view)
   )
     page = view;
   else {
@@ -221,12 +257,13 @@ export function serveWorld(req, res, path, search, locale = "en", finalize = (bo
   const explicitEdition = Object.hasOwn(worlds, edition);
   const accountWorld = (explicitEdition && edition) ||
     (Object.hasOwn(worlds, lastWorld) && lastWorld) || "bakery";
-  let body = blog ?? renderPage(page, page === "accounts" ? accountWorld : id, locale);
+  let body = blog ?? renderPage(page, page === "accounts" ? accountWorld : id, locale, params);
   if (
     page === "portal" &&
     params.get("detail") === "detailed"
   )
-    body = body.replaceAll("/guide?", "/guide?detail=detailed&amp;");
+    body = body.replaceAll("/guide?", "/guide?detail=detailed&amp;")
+      .replaceAll('href="/' + id + '/start"', 'href="/' + id + '/start?detail=detailed"');
   body = finalize(body);
   if (page === "portal")
     res.setHeader(
