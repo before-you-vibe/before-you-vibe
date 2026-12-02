@@ -63,7 +63,7 @@ for (const provider of ["openai","anthropic","minimax"]) test(provider+" receive
     const req=JSON.parse(options.body);
     actual=JSON.parse(req.input??req.messages[0].content);
     const text=JSON.stringify(extra);
-    if (provider==="minimax") assert.deepEqual(req.output_config,{effort:"medium"});
+    if (provider==="minimax") assert.deepEqual(req.output_config,{effort:"low"});
     return Response.json(provider==="openai"?{status:"completed",output:[{type:"message",content:[{type:"output_text",text}]}]}:{stop_reason:"end_turn",content:[{type:"text",text}]});
   }});
   const r=await nodeResponse(new Request("https://example.test/api/tutor",{method:"POST",headers:{origin:"https://example.test","content-type":"application/json","x-byv-pilot":code},body:JSON.stringify({

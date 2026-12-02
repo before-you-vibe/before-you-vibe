@@ -25,7 +25,7 @@ const miniReply = () => Response.json({ stop_reason: "end_turn", content: [{ typ
 for (const [provider, host, key] of [
   ["openai", "https://api.openai.com/v1/responses", "Bearer test-open"],
   ["anthropic", "https://api.anthropic.com/v1/messages", "test-claude"],
-  ["minimax", "https://api.minimax.io/anthropic/v1/messages", "test-mini"],
+  ["minimax", "https://api.minimax.io/anthropic/v1/messages", "Bearer test-mini"],
 ]) test(provider + " uses the selected contract and returns only visible advice", async () => {
   let calls = 0;
   const handler = createTutor(keys, { reserve, send: async (url, options) => {
@@ -43,11 +43,11 @@ for (const [provider, host, key] of [
       assert.equal(body.store, false);
       return Response.json({ status: "completed", output: [{ type: "message", content: [{ type: "output_text", text }] }] });
     }
-    assert.equal(options.headers["anthropic-version"], "2023-06-01");
     if (provider === "minimax") {
       assert.equal(body.model, "MiniMax-M3.1-Flash");
       assert.deepEqual(body.output_config, { effort: "low" });
-    }
+      assert.equal(options.headers["x-api-key"], undefined);
+    } else assert.equal(options.headers["anthropic-version"], "2023-06-01");
     return Response.json({ stop_reason: "end_turn", content: [{ type: "thinking", thinking: "hidden" }, { type: "text", text }] });
   } });
   const response = await call(handler, { ...question, recipe: "dashboard", provider });
@@ -186,5 +186,35 @@ test("MiniMax cannot return a partial reply or expose reasoning even when a visi
   }) });
   const error = await call(handler, miniQuestion);
   assert.equal(error.status, 503);
+  assert.equal(error.headers.get("X-BYV-Tutor-Failure"), "token-limit");
   assert.deepEqual(await error.json(), { error: "unavailable" });
+});
+
+test("authorized diagnostics contain only failure categories and numeric provider status, including during cooldown", async () => {
+  const fakeSecret = "sensitive-freeform-fixture";
+  for (const [category, content, status, numericCode] of [
+    ["provider-error", { base_resp: { status_code: 1008, status_msg: fakeSecret } }, 403, 1008],
+    ["provider-error", { base_resp: { status_code: 2013, status_msg: fakeSecret } }, 200, 2013],
+    ["response-format", null, 200],
+    ["incomplete", { stop_reason: fakeSecret }, 200],
+    ["empty-text", { stop_reason: "end_turn", content: [{ type: "thinking", thinking: fakeSecret }] }, 200],
+    ["reply-json", { stop_reason: "end_turn", content: [{ type: "text", text: fakeSecret }] }, 200],
+    ["reply-schema", { stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify({ check: fakeSecret }) }] }, 200],
+  ]) {
+    let sends = 0;
+    const handler = createTutor(keys, { sponsored: true, reserve, send() { sends++; return Response.json(content, { status }); } });
+    const bad = await call(handler, miniQuestion);
+    assert.equal(bad.headers.get("X-BYV-Tutor-Failure"), category);
+    assert.equal(bad.headers.get("X-BYV-Upstream-Status"), String(status));
+    assert.equal(bad.headers.get("X-BYV-Upstream-Code"), numericCode ? String(numericCode) : null);
+    assert.ok(!JSON.stringify([...bad.headers]).includes(fakeSecret));
+    assert.deepEqual(await bad.json(), { error: "unavailable" });
+    const cooling = await call(handler, miniQuestion);
+    assert.equal(cooling.headers.get("X-BYV-Tutor-Failure"), "cooldown");
+    assert.equal(cooling.headers.get("X-BYV-Tutor-Cause"), category);
+    assert.ok(Number(cooling.headers.get("Retry-After")) > 0);
+    const noCode = await call(handler, miniQuestion, { "x-byv-pilot": "" });
+    assert.equal(noCode.headers.get("X-BYV-Tutor-Cause"), null);
+    assert.equal(sends, 1);
+  }
 });

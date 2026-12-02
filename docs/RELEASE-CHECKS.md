@@ -1,10 +1,12 @@
 # Release evidence
 
-## Version 1.0.0 · pre-deployment checks, 2 December 2026
+## Version 1.0.0 · 2 December 2026
 
 The release gate passed all 67 project tests with zero skips and Wrangler built the production bundle. On the Italian home page the menu opened 27 pixels inside the left edge at 390 CSS pixels. Chrome activated the first and last menu links across nine surfaces and five widths. Five laboratory downloads returned ZIPs. The code field for private recovery received focus at 116 pixels from the top on a 320 × 568 viewport. The Italian idea field appeared at 345 pixels.
 
 Chrome opened the sponsored interview from five entrances in five languages at both 320 and 390 pixels. The frontend tests exercised per-send consent, review of the actual payload, a quota response and a return to the regular planner with simulated provider replies. The English, Italian, Spanish, French and Brazilian Portuguese check sheets use the same expected results as their corresponding kits. See the [participant protocol](PILOT.md) for the human tests and the [pilot runbook](AI-PILOT.md) for operating limits.
+
+On the production domain, all 60 ZIP downloads and 60 standalone check sheets matched their locally generated SHA-256 hashes. A second reader verified the public ZIPs, ten embedded spreadsheets, 2,870 internal Markdown links and all 840 exported skill files (14 per ZIP). The production smoke test exercised 55 localized pages, the five laboratory exercises, the MCP handoff and one-use receipt.
 
 ## Early public alpha · 1 December 2026
 
