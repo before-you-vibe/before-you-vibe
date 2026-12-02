@@ -14,7 +14,8 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { z } from "zod";
 import { presets } from "../public/presets.js";
 import { editorAdvice, stackAdvice } from "../public/build-profile.js";
-import { changeDashboardMode, isDashboard } from "../public/dashboard.js";
+import { changeDashboardMode, dashboardModes, isDashboard } from "../public/dashboard.js";
+import { signature } from "../public/decisions.js";
 import { buildKit } from "../public/kit.js";
 import { guidance, sequence } from "../public/planner.js";
 import { localPath, locales, normalizeLocale } from "../public/i18n.js";
@@ -92,22 +93,29 @@ function buildServer(defaultLocale, origin, exchange, record) {
     "plan_next_step",
     {
       description:
-        "Return the next relevant question, choices, and reason from the BYV planner. Provide accumulated answers; optionally base them on a named preset. Use the returned effective answers to preserve context. For mode multiple, offer all compatible choices and the recommended subset with its reason. Confirm the owner’s selection before adding it to answers. Pass a list or one choice per line. Supply a question key to revisit a decision.",
+        "Return the next relevant question, choices, and reason from the BYV planner. Provide accumulated answers; optionally base them on a named preset. Use the returned effective answers to preserve context. When changing an Excel dashboard scope, pass previousDashboardMode from the previous answers and put the owner's new selection in answers.dashboardMode. For mode multiple, offer all compatible choices and the recommended subset with its reason. Confirm the owner’s selection before adding it to answers. Pass a list or one choice per line. Supply a question key to revisit a decision.",
       inputSchema: {
         answers: answerSchema,
         detail: z.enum(["concise", "detailed"]).optional(),
         preset: z.enum(Object.keys(presets)).optional(),
+        previousDashboardMode: z.enum(dashboardModes).optional().describe("Previous scope when the owner changes answers.dashboardMode."),
         question: z.string().max(40).optional(),
         locale: requestedLocale,
       },
       annotations: read,
     },
-    ({ answers, preset, question, detail, locale = defaultLocale }) => {
+    ({ answers, preset, previousDashboardMode, question, detail, locale = defaultLocale }) => {
       const base = preset ? presets[preset].answers : {};
-      const merged = { ...base, ...answers };
-      const effective = preset && isDashboard(merged) && answers.dashboardMode
-        ? changeDashboardMode({ ...merged, dashboardMode: base.dashboardMode }, answers.dashboardMode)
-        : merged;
+      let effective = { ...base, ...answers };
+      if (isDashboard(effective) && answers.dashboardMode) {
+        const approvedMode = dashboardModes.find(mode =>
+          answers.confirmed?.dashboardMode === signature({ ...answers, dashboardMode: mode }, "dashboardMode"));
+        const prior = previousDashboardMode || approvedMode || base.dashboardMode;
+        if (prior && (preset || prior !== answers.dashboardMode)) {
+          const defaults = isDashboard(base) ? changeDashboardMode(base, prior) : base;
+          effective = changeDashboardMode({ ...defaults, ...answers, dashboardMode: prior }, answers.dashboardMode);
+        }
+      }
       const path = sequence(effective),
         kit = buildKit(effective, locale);
       const field = question

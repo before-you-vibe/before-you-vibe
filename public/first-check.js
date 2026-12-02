@@ -1,6 +1,7 @@
 import { practiceCopy } from "./locales/first-check.js";
+import { builderCopy } from "./locales/builder-handoff.js";
 import { localPath, normalizeLocale } from "./i18n.js";
-import { kitText, kitMessage } from "./kit-copy.js";
+import { kitText } from "./kit-copy.js";
 import { plannerAnswer, plannerText } from "./planner-copy.js";
 import { presets } from "./presets.js";
 import { recipeLessons } from "./teaching.js";
@@ -130,6 +131,12 @@ function observationFields(locale) {
   ].map(label => "- " + label + ":").join("\n") + "\n";
 }
 
+export function correctionMarkdown(locale, rerun = "") {
+  const copy = builderCopy(locale);
+  return "## " + copy.repairTitle + "\n\n" + copy.share + "\n\n> " + copy.repair +
+    "\n\n## " + copy.rerun + "\n\n" + rerun + "\n";
+}
+
 export function downloadableCheck(id, locale, origin) {
   const t = (english) => kitText(locale, english);
   const recipe = Object.hasOwn(presets, id) ? presets[id] : null;
@@ -140,7 +147,7 @@ export function downloadableCheck(id, locale, origin) {
     "## " + label + "\n\n" + (values[i] || "…"));
   const fixture = id === "dashboard" ? "\n\n[" + t("Download the fictional invoices (ZIP)") + "](" + origin + localPath("/downloads/dashboard.zip", locale) + ")" : "";
   return "# " + title + " · V-40a\n\n" + t("Use a test copy with fictional data. Write down the expected result before you start. Record what actually happened. Save the completed sheet on your device or give a copy to someone repeating the check.") +
-    "\n\n" + steps.join("\n\n") + fixture + "\n\n" + observationFields(locale);
+    "\n\n" + steps.join("\n\n") + fixture + "\n\n" + observationFields(locale) + "\n" + correctionMarkdown(locale);
 }
 
 export function checkMarkdown([setup, action, expected], id, locale = "en", notice = "") {
@@ -152,7 +159,8 @@ export function checkMarkdown([setup, action, expected], id, locale = "en", noti
     "\n\n1. " + t("Set up") + ": " + setup +
     "\n2. " + t("In the preview") + ": " + action +
     "\n3. " + t("Compare what you see") + ": " + expected +
-    "\n4. " + kitMessage(locale, "Open VERIFICATION.md at {id}. Write down what appeared and mark Passed or Failed. If you cannot start, mark Blocked and name the missing screen or fixture. Give the observation to your agent and repeat with fresh data after the fix.", { id }) +
-    "\n\n" + observationFields(locale) + "\n" + t("This checks one workflow. Review the remaining implementation and release checks with your agent.") + "\n"
+    "\n4. " + builderCopy(locale).record.replace("{id}", id) +
+    "\n\n" + observationFields(locale) + "\n" + correctionMarkdown(locale) + "\n" +
+    t("This checks one workflow. Review the remaining implementation and release checks with your agent.") + "\n"
   );
 }

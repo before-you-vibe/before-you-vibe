@@ -10,10 +10,11 @@ import { dataStoreGuide, dataStoreLink } from "./data-store.js";
 import { internationalValuesGuide, internationalValuesLink } from "./international-values.js";
 
 import { scopedSkill, editorAdvice, stackAdvice, portable, device } from "./build-profile.js";
-import { checkMarkdown, firstCheck } from "./first-check.js";
+import { checkMarkdown, correctionMarkdown, firstCheck } from "./first-check.js";
 import { invoiceCSV } from "./dashboard.js";
 import { presets } from "./presets.js";
 import { kitText, localizedLesson, localHandoff } from "./kit-copy.js";
+import { builderCopy } from "./locales/builder-handoff.js";
 import { plannerText } from "./planner-copy.js";
 import { normalizeLocale } from "./i18n.js";
 import { skillCopy } from "./locales/kit-skills.js";
@@ -104,7 +105,8 @@ export function skillFiles(rows, full = false, answers = {}, locale = "en", inte
     " · " +
     (full ? t("Complete reference edition") : t("Guided edition")) +
     "\n\n## " + t("Open your project") + "\n\n" +
-    t("Keep the extracted kit together in its own folder. Open the application project in your agent, point it to this kit’s START_HERE.md, and resolve kit paths from that file.") + "\n\n" +
+    builderCopy(locale).steps.map((step, i) => (i + 1) + ". " + step).join("\n") +
+    "\n\n> " + localHandoff(locale) + "\n\n" +
     "[" + t("I already have an app. What can I test?") + "](FIRST_CHECK.md)\n\n" +
     (full ? "" : editorAdvice(answers, locale) + "\n\n") +
     "## " + t("Build the first workflow") + "\n\n" +
@@ -141,7 +143,7 @@ export function fullStarter(locale = "en") {
     Object.entries(recipeLessons)
       .map(([id, lesson]) => "- [" + plannerText(locale, lesson[0]) + "](lessons/" + id + ".md)")
       .join("\n") +
-    "\n";
+    "\n\n" + correctionMarkdown(locale);
   files["TECHNOLOGIES.md"] =
     technologyNotes
       .map(([name, text]) => "## " + plannerText(locale, name) + "\n\n" + plannerText(locale, text))

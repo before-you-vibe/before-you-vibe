@@ -14,6 +14,7 @@ import { kitArchive } from "../public/kit-archive.js";
 import { siteHandler } from "../src/site-handler.js";
 import { nodeResponse } from "../src/worker-response.js";
 import { kitText } from "../public/kit-copy.js";
+import { builderCopy } from "../public/locales/builder-handoff.js";
 
 test("all worlds serve the same catalog of complete, distinct app kits", () => {
   assert.ok(Object.keys(presets).length >= 10);
@@ -67,6 +68,11 @@ test("every decision and skill can be followed offline in the starter and all re
   for (const locale of Object.keys(locales)) {
     const starter = fullStarter(locale);
     for (const files of [starter, ...Object.values(presets).map(({ answers }) => buildKit(answers, locale).files)]) {
+      const copy = builderCopy(locale);
+      assert.ok(files["START_HERE.md"].includes(copy.steps[1]));
+      assert.ok(files["START_HERE.md"].includes(copy.prompt));
+      assert.ok(files["FIRST_CHECK.md"].includes(copy.repair));
+      assert.ok(files["FIRST_CHECK.md"].includes(copy.rerun));
       const decisions = files["BUILD_DECISIONS.md"];
       assert.equal(decisions.match(/^## \d+\. /gm)?.length, 10);
       assert.ok(files["START_HERE.md"].includes("](BUILD_DECISIONS.md)"));
@@ -136,6 +142,7 @@ test("the stand-alone check sheets match the exported rehearsals and open withou
       assert.equal(response.headers.get("content-language"), locale);
       assert.match(response.headers.get("content-disposition"), /attachment/);
       assert.ok(body.includes(kitText(locale, "What I saw or where I got stuck")));
+      assert.ok(body.includes(builderCopy(locale).repair));
       if (id === "custom") assert.equal(body.split("\n…").length - 1, 3);
       else for (const step of buildKit(presets[id].answers, locale).rehearsal) assert.ok(body.includes(step));
       if (id === "dashboard") assert.ok(body.includes(localPath("/downloads/dashboard.zip", locale)));

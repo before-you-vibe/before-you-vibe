@@ -1,5 +1,24 @@
 # Release evidence
 
+## 1.0.1 · From the kit to the first verified change
+
+The starting main revision was `f95a2a89d5fcc5f2a2bd274d2b9dc82e65a4fe63`. It included the four-path launcher from `23ecb72`. The public home and Italian Bakery launcher responded, and Cloudflare reported Worker version `88ba4557-24d8-42e7-846b-848f5e39a4ba` at 100%. The skill-pack workspace had no unpublished changes to carry forward.
+
+| Obstacle at the starting revision | Change | Reproduced result |
+| --- | --- | --- |
+| Confirming the solo workflow and then asking for team corrections could produce a shared app whose first check still expected EUR 200. | Replace the old scenario’s unchanged examples when its scope changes. Keep distinct owner input and request fresh approval for changed suggestions. | The fixed guide, pilot UI and MCP produced a second-session check for two March invoices and EUR 210. Switching back to solo restored the local EUR 200 check. [Nine-case comparison](ROUTE-TRIALS.md) |
+| After a guided ZIP download, the agent instructions stayed inside a closed disclosure. The person had to work out which folder to open and which file to attach. | Show the application folder, the extracted kit subfolder and the ready-to-send instruction at download and in START_HERE.md. | Chrome downloaded the team kit and focused the handoff. Its clipboard and manual-selection paths returned the same prompt. An independent Codex CLI session followed the French prompt in an existing Ruby project and kept the owner’s files and data intact. [Agent trials](AGENT-TRIALS.md) |
+| The standalone check sheet ended at the first observation. The kit said to repeat with fresh data. The prototype worksheet only had room for one observed result. | Add a correction request and a separate rerun observation. Reuse the original fictional inputs, action and expectation. The person decides whether to share the file. | Mobile and desktop Chrome exported the original EUR 200 discrepancy and a separate EUR 210 rerun. Both survived refresh and a language switch. The worksheet journey issued zero write requests. |
+
+**Repeat the browser checks.** With Chrome, `unzip` and the existing `playwright-core` on the Node module path, run the following from the repository. Omit the URL to use a temporary local server. The pilot script supplies its own fictional replies and exercises a failed request, an unsent retry across refresh, renewed consent and return to the guide.
+
+```sh
+node scripts/verify-start-journey.mjs --handoff https://beforeyouvibe.app
+node scripts/verify-pilot-conversation.mjs https://beforeyouvibe.app
+```
+
+**Human evidence.** Recruitment, independent beginner success and two-week reuse are pending. The facilitator has a resettable stale dashboard and a private observation template. [Eight-person session](PILOT.md)
+
 ## Version 1.0.0 · 2 December 2026
 
 The release gate passed all 67 project tests with zero skips and Wrangler built the production bundle. On the Italian home page the menu opened 27 pixels inside the left edge at 390 CSS pixels. Chrome activated the first and last menu links across nine surfaces and five widths. Five laboratory downloads returned ZIPs. The code field for private recovery received focus at 116 pixels from the top on a 320 × 568 viewport. The Italian idea field appeared at 345 pixels.

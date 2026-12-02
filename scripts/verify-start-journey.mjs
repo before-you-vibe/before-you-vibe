@@ -12,11 +12,14 @@ import { localPath, locales } from "../public/i18n.js";
 import { plannerText } from "../public/planner-copy.js";
 import { startCopy } from "../src/locales/start.js";
 import { siteHandler } from "../src/site-handler.js";
+import { verifyBuilderHandoff } from "./check-builder-handoff.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright-core");
 const sizes = [{ width: 390, height: 844 }, { width: 1440, height: 900 }];
 const stages = ["discover", "idea", "prototype"];
 const capture = process.env.BYV_START_SCREENSHOTS;
+const handoffOnly = process.argv.includes("--handoff");
+const remote = process.argv.slice(2).find(arg => arg !== "--handoff");
 const languages = process.env.BYV_START_LOCALE ? [process.env.BYV_START_LOCALE] : Object.keys(locales);
 for (const language of languages) assert.ok(Object.hasOwn(locales, language), "Unsupported test language: " + language);
 const headings = new Map();
@@ -106,7 +109,7 @@ async function checkRoute(browser, origin, world, locale, viewport) {
     page.on("pageerror", error => errors.push(error.message));
     await context.route("**/api/tutor", route => {
       if (route.request().method() === "GET") {
-        if (process.argv[2]) return route.continue();
+        if (remote) return route.continue();
         return route.fulfill({ json: { providers: ["minimax"], requiresCode: true } });
       }
       writes.push(route.request().method());
@@ -239,7 +242,7 @@ let browser, server;
 try {
   if (capture) await mkdir(capture, { recursive: true });
   let origin;
-  if (process.argv[2]) origin = new URL(process.argv[2]).origin;
+  if (remote) origin = new URL(remote).origin;
   else {
     const readAsset = path => readFile(new URL("../public" + path, import.meta.url));
     server = createServer(siteHandler({ readAsset }));
@@ -249,12 +252,16 @@ try {
   }
   browser = await chromium.launch({ channel: "chrome" });
   for (const viewport of sizes) {
+    await verifyBuilderHandoff(browser, origin, viewport);
+    if (handoffOnly) continue;
     for (const locale of languages) {
       for (const world of ["bakery", "shelter"]) await checkRoute(browser, origin, world, locale, viewport);
     }
   }
-  assert.equal(new Set(headings.values()).size, languages.length, "Each language needs a localized launch heading");
-  assert.equal(fileNames.size, languages.length);
+  if (!handoffOnly) {
+    assert.equal(new Set(headings.values()).size, languages.length, "Each language needs a localized launch heading");
+    assert.equal(fileNames.size, languages.length);
+  }
 } finally {
   await browser?.close();
   if (server?.listening) await new Promise(resolve => server.close(resolve));

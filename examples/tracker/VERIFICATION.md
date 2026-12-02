@@ -1,6 +1,6 @@
 # Verification log
 
-Catalog 1.0.0 · Brief revision cbf6d034
+Catalog 1.0.1 · Brief revision dd26b677
 
 Begin with FIRST_CHECK.md in your preview. Use the other checks with your agent. Keep the original expected results. For each run record Passed, Failed, Blocked or Not run, the implementation revision and redacted evidence. Recheck affected scenarios after changing the brief.
 

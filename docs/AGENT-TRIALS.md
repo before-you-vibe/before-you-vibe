@@ -1,5 +1,11 @@
 # Agent implementation trials
 
+## 1.0.1 · An existing Ruby application
+
+Two fresh Codex CLI sessions used the French full starter, Ruby 2.6.10 and the app’s existing PStore database. The first received the public 1.0.0 kit beside the application. The second received the 1.0.1 handoff exactly as printed, with the kit under `app/byv-kit/`. Both started in the application folder. The owner supplied the same fictional workshop records and asked for a read-only filter for open repairs. Before either change, `ruby jobs.rb ouverts Lyon` exited with status 2.
+
+After each agent finished, a separate replay ran the command twice. Both Lyon runs returned only R-01 and R-03. Lille returned only its own R-01. Nantes returned an empty result. Adding R-99 to a disposable copy made it appear only in that copy. The previous command still returned all four original rows. The original README, license and database retained their SHA-256 hashes, and V-40a contained the new observation. These are coding-agent and command-line results. A real participant has yet to repeat them.
+
 ## Catalog 0.8.0 · An existing invoice tool, French starter
 
 A fresh Codex agent received the complete French ZIP and a small existing Python and SQLite command-line app. Two offices used the same invoice number. The brief required French and English output, the existing database and an unchanged legacy command. The agent extracted the kit into a sibling directory and worked through the app's normal command line using fictional data.

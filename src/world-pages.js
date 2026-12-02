@@ -202,6 +202,7 @@ export function renderPage(page, id, locale = "en", params = new URLSearchParams
     world: id,
     cards: page === "portal" ? appCards(base, locale) : "",
     ...(page === "connect" ? connectionFields(locale) : {}),
+    ...(page === "guide" ? Object.fromEntries(["copy", "copied", "select"].map(key => [key, escape(startCopy[locale][key])])) : {}),
     ...(page === "start" ? startFields(id, locale, params) : {}),
     ...(page === "portal" ? { editorialBoard: editorialBoard(locale), pilotEntry: pilotEntry(locale, id) } : {}),
     style: world.stylesheet

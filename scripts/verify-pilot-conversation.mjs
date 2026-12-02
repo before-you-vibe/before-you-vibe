@@ -103,6 +103,15 @@ async function conversation(browser, origin, startInPlanner) {
     assert.deepEqual(await question.textContent(), first.nextQuestion);
     assert.ok(!(await consent.isChecked()));
     assert.ok(await btn("Send reply").isDisabled());
+    if (startInPlanner) {
+      await page.reload();
+      await reply.waitFor();
+      assert.equal(await reply.inputValue(), answer, "An unsent retry survives refresh");
+      assert.equal(await code.inputValue(), "");
+      assert.ok(!(await consent.isChecked()));
+      assert.equal(posts.length, 2, "Reload cannot retry a failed provider call");
+      await code.fill("local-fixture");
+    }
     await consent.check();
     await btn("Send reply").click();
     await question.filter({ hasText: second.nextQuestion }).waitFor();

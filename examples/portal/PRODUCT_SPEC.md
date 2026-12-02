@@ -1,10 +1,10 @@
 # Product specification
 
-Catalog 1.0.0 · Brief revision eed08110
+Catalog 1.0.1 · Brief revision 48aeb0d5
 
 ## Start here
 
-Read PRODUCT_SPEC.md and BUILD_DECISIONS.md. Inspect the existing project. Identify the first workflow, its access boundary and any decision blocking it. Use the linked skills to build one unblocked path with fictional data. Run FIRST_CHECK.md, record the observed result by ID in VERIFICATION.md and ask me before changing the expected behavior.
+Work in the open application folder. Read PRODUCT_SPEC.md and BUILD_DECISIONS.md beside this START_HERE.md. Keep the app’s README, license, stack and database. Use the linked skills and respect who may see and change the data. Build one agreed task with fictional data. Ask me about any decision blocking it. Open a test preview or run the app’s usual command and show me how to repeat FIRST_CHECK.md myself. Keep the expected result and record observations separately in VERIFICATION.md.
 
 ## Owner context
 

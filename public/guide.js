@@ -28,6 +28,8 @@ import { documentLocale, localPath } from "./i18n.js";
 import { plannerAnswer, plannerText } from "./planner-copy.js";
 import { buildKit, localHandoff } from "./kit.js";
 import { kitArchive } from "./kit-archive.js";
+import { builderCopy } from "./locales/builder-handoff.js";
+import { copyMessage } from "./copy-message.js";
 
 const locale = documentLocale();
 const t = (text, values) => plannerText(locale, text, values);
@@ -398,6 +400,11 @@ function download(reviewed = false) {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
   status.textContent =
     t("Kit downloaded. Extract it into its own folder and open START_HERE.md.");
+  const handoff = document.querySelector("#kit-handoff");
+  if (reviewed === true && handoff) {
+    handoff.open = true;
+    handoff.querySelector("summary").focus();
+  }
 }
 document.querySelector("#draft").addEventListener("click", download);
 function field(q, choices) {
@@ -624,7 +631,20 @@ function review(content) {
   connect.rel = "noopener";
   routes.append(button(t("Download kit (.zip)"), () => download(true), "primary"), connect);
   const local = el("details");
-  local.append(el("summary", t("Use the downloaded kit")), el("p", t("Extract the kit into a new folder inside your project. Open the project in your agent, attach the kit’s PRODUCT_SPEC.md and send this instruction.")), el("pre", localHandoff(locale)));
+  local.id = "kit-handoff";
+  local.className = "chat-starter";
+  const instructions = el("ol");
+  for (const step of builderCopy(locale).steps) instructions.append(el("li", step));
+  const field = el("textarea");
+  field.readOnly = true;
+  field.rows = 5;
+  field.value = localHandoff(locale);
+  field.setAttribute("aria-label", t("Use it with your coding agent"));
+  const copyStatus = el("p");
+  copyStatus.setAttribute("role", "status");
+  const labels = document.body.dataset;
+  local.append(el("summary", t("Use the downloaded kit")), instructions, field,
+    button(labels.copy, () => copyMessage(field, copyStatus, labels.copied, labels.select)), copyStatus);
   content.append(routes, local);
   evidence.append(el("p", editorAdvice(answers, locale)), el("p", stackAdvice(answers, locale)));
   const log = el("details");

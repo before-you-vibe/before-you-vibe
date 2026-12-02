@@ -3,6 +3,7 @@ import { questions } from "./catalog.js";
 import { connectorText } from "./locales/connector.js";
 import { documentLocale } from "./i18n.js";
 import { plannerText, plannerAnswer } from "./planner-copy.js";
+import { copyMessage } from "./copy-message.js";
 
 const locale = documentLocale();
 const t = (key) => connectorText(locale, key);
@@ -12,16 +13,7 @@ if (!share) {
   const copy = document.querySelector("#copy-assistant-prompt");
   const status = document.querySelector("#prompt-status");
   copy.hidden = false;
-  copy.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(prompt.value);
-      status.textContent = copy.dataset.copied;
-    } catch {
-      prompt.focus();
-      prompt.select();
-      status.textContent = copy.dataset.select;
-    }
-  });
+  copy.addEventListener("click", () => copyMessage(prompt, status, copy.dataset.copied, copy.dataset.select));
 }
 if (share) {
   for (const link of document.querySelectorAll("[data-locale-switch]")) {

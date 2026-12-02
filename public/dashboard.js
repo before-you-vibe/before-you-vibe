@@ -1,3 +1,5 @@
+import { signature } from "./decisions.js";
+
 // Preset suggestions stay editable when a reader changes the scope.
 export const dashboardTitle = "Excel invoice dashboard";
 export const dashboardIdea =
@@ -77,14 +79,17 @@ export function changeDashboardMode(answers, mode) {
   );
   const next = dashboardDefaults(mode);
   const result = { ...answers, dashboardMode: mode };
+  if (answers.confirmed) {
+    result.confirmed = { ...answers.confirmed };
+    if (result.confirmed.dashboardMode !== signature(result, "dashboardMode"))
+      delete result.confirmed.dashboardMode;
+  }
   for (const key of new Set([...Object.keys(previous), ...Object.keys(next)])) {
-    if (
-      ["idea", "dashboardMode"].includes(key) ||
-      answers.confirmed?.[key] ||
-      answers.notes?.[key]
-    )
-      continue;
+    if (["idea", "dashboardMode"].includes(key) || answers.notes?.[key]) continue;
     if (answers[key] !== undefined && answers[key] !== previous[key]) continue;
+    if (answers[key] === next[key]) continue;
+    // Confirming the old example does not approve a different scope's example.
+    if (result.confirmed) delete result.confirmed[key];
     if (next[key] === undefined) delete result[key];
     else result[key] = next[key];
   }
