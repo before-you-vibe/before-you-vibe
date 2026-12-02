@@ -1,51 +1,88 @@
-.pitch, .pilot, .closing, .columns {
-  display: grid;
-  gap: clamp(1.5rem, 4vw, 4rem);
+main { width: min(66rem, 100%); }
+.hero { text-align: center; padding-top: clamp(2.5rem, 6vw, 5rem); }
+.hero h1 {
+  max-width: 20ch;
+  margin: 0 auto;
+  padding-inline: .2em;
+  font-size: clamp(2.7rem, 6vw, 5rem);
+  color: #173e34;
 }
-.pitch {
-  grid-template-columns: 1.1fr 1fr;
-  align-items: center;
-  padding-block: clamp(2.5rem, 6vw, 5rem);
+.eyebrow {
+  margin: 0 0 1rem;
+  color: #754323;
+  font-size: .9rem;
+  font-weight: 750;
+  letter-spacing: .09em;
+  text-transform: uppercase;
 }
-.pitch h1 { max-width: 15ch; }
-.pitch p, .pilot p, .closing p { max-width: 61ch; }
-.pitch h1 + p { margin-top: 1.4rem; }
+.lead, .chapter, .pilot { width: min(43rem, 88%); margin-inline: auto; }
+.lead { max-width: 57ch; margin-block: 1.25rem; font-size: clamp(1.08rem, 2vw, 1.25rem); }
 .button {
   display: inline-block;
-  background: #194239;
-  color: #fff6df;
-  border-radius: .45rem;
-  padding: .75rem 1.15rem;
-  font-weight: 700;
+  padding: .75rem 1.3rem;
+  border-radius: .5rem;
+  color: #fff7e5;
+  background: #194237;
   text-decoration: none;
+  font-weight: 700;
 }
-figure {
-  margin: 0;
-  padding: clamp(1rem, 2.6vw, 2rem);
-  background: #193c35;
+.button:hover { background: #275342; }
+.world-art {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 94%;
+  margin: clamp(1.7rem, 4vw, 3rem) auto 0;
+  aspect-ratio: 3.25;
+  border: 2px solid #3f4137;
   border-radius: 1rem;
-  color: #fff5dc;
+  background: #fff1d8;
+  box-shadow: 0 .3rem 0 #d7c39d;
 }
-figure img { display: block; width: 100%; height: auto; border-radius: .35rem; }
-figcaption { padding-top: 1.25rem; }
-figcaption strong { display: block; font: 500 clamp(1.45rem, 2.3vw, 2.1rem)/1.12 Georgia, serif; }
-figcaption a, .closing a { font-weight: 670; text-underline-offset: .22em; }
-figure a:focus-visible { outline-color: #ffe2a2; }
-.offers, .closing { border-top: 1px solid var(--line); padding-block: clamp(2.25rem, 5vw, 4rem); }
-.columns { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1.8rem; }
-.columns h3 { font-size: 1.2rem; }
+.world-art img { position: absolute; top: 0; width: 55%; height: 100%; object-fit: cover; }
+.shelter-art { left: 0; object-position: 50% 47%; }
+.bakery-art { right: 0; clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); }
+.world-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff1d8;
+  clip-path: polygon(52.4% 0, 53% 0, 45.3% 100%, 44.7% 100%);
+}
+.chapter { padding-block: clamp(2rem, 4.5vw, 3.5rem); }
+.chapter + .chapter { border-top: 1px solid var(--line); }
+.chapter h2, .pilot h2 { color: #173e34; margin-bottom: 1rem; }
+.chapter p:last-child, .opportunities, .opportunities dd:last-child { margin-bottom: 0; }
+.chapter p, .opportunities dd, .pilot p { font-size: 1.0625rem; line-height: 1.6; }
+.opportunities dt {
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #193c32;
+}
+.opportunities img {
+  width: 3.25rem;
+  height: 3.25rem;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #dac7a3;
+}
+.opportunities dd { margin: .55rem 0 1.5rem; }
 .pilot {
-  grid-template-columns: .85fr 1.3fr;
-  background: #f1e3c9;
-  padding: clamp(1.4rem, 4vw, 3rem);
+  color: #fff5dc;
+  background: #183e34;
+  padding: clamp(1.45rem, 4vw, 2.75rem);
+  margin-block: .5rem 3.5rem;
   border-radius: .8rem;
-  margin-bottom: clamp(2.25rem, 5vw, 4rem);
 }
-.pilot p:first-child { margin-top: 0; }
-.closing { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.closing h2 { margin-bottom: .85rem; }
-@media (max-width: 720px) {
-  .pitch, .pilot, .closing, .columns { grid-template-columns: 1fr; }
-  .pitch h1 { max-width: 18ch; }
-  .columns { gap: 1rem; }
+.pilot h2 { color: inherit; }
+.pilot .button { color: #263528; background: #ffe1a1; }
+.pilot .button:focus-visible { outline-color: #fff; }
+.pilot .signature { font-size: .9rem; margin: 1.1rem 0 0; color: #ede3cb; }
+@media (max-width: 600px) {
+  .world-art { aspect-ratio: 2; }
+  .opportunities dt { line-height: 1.25; }
 }
