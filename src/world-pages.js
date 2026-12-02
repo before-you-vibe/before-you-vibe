@@ -10,6 +10,8 @@ import { codingIntro } from "../public/coding-plans.js";
 import { accountArtAlt } from "../public/account-art.js";
 import { worlds } from "../public/worlds.js";
 
+import { blogPage } from "./blog.js";
+
 const templates = {};
 for (const name of ["worlds", "portal", "guide", "connect", "accounts", "partners"]) {
   templates[name] = await readFile(
@@ -110,9 +112,11 @@ export function serveWorld(req, res, path, search) {
   const parts = path.replace(/\/$/, "").split("/").slice(1);
   const [id, view = "portal"] = parts;
   const lastWorld = /(?:^|;\s*)byv-world=([a-z0-9-]+)(?:;|$)/.exec(req.headers.cookie || "")?.[1];
+  const blog = blogPage(path);
   let page;
   if (path === "/" || path === "/index.html") page = "worlds";
   else if (path === "/partners" || path === "/partners/") page = "partners";
+  else if (blog) page = "blog";
   else if (path === "/accounts") page = "accounts";
   else if (
     Object.hasOwn(worlds, id) &&
@@ -153,7 +157,7 @@ export function serveWorld(req, res, path, search) {
   });
   const edition = new URLSearchParams(search).get("world");
   const accountWorld = Object.hasOwn(worlds, edition) ? edition : Object.hasOwn(worlds, lastWorld) ? lastWorld : "bakery";
-  let body = renderPage(page, page === "accounts" ? accountWorld : id);
+  let body = blog ?? renderPage(page, page === "accounts" ? accountWorld : id);
   if (
     page === "portal" &&
     new URLSearchParams(search).get("detail") === "detailed"

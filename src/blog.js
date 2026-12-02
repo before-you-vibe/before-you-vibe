@@ -1,0 +1,55 @@
+import { readFile } from "node:fs/promises";
+
+const posts = [
+  {
+    slug: "free-coding-stack-december-2026",
+    title: "What can you build on a free coding stack?",
+    description: "A beginner’s guide to free coding assistants, databases and hosting, with the limits that matter when a personal project becomes a shared app.",
+    date: "2026-12-02",
+    author: "Roberto Buonanno",
+    image: "/assets/dispatch.webp",
+  },
+];
+
+const pages = new Map();
+const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
+
+function byline(post) {
+  return `<p class="byline"><time datetime="${post.date}">${dateFormat.format(new Date(post.date))}</time> · ${post.author}</p>`;
+}
+
+function layout(title, description, body) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>${title} · Before You Vibe</title>
+  <meta name="description" content="${description}">
+  <link rel="icon" href="/assets/byv.svg"><link rel="stylesheet" href="/worlds.css"><link rel="stylesheet" href="/blog.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast"><a class="wordmark" href="/"><img src="/assets/byv-badge.webp" width="78" height="36" alt="">Before You Vibe</a>
+    <nav aria-label="Main"><a href="/blog">Blog</a><a href="/accounts">Free account guide</a></nav></header>
+  <main id="main">${body}</main>
+  <footer><a href="/">Choose your world</a> · <a href="/blog">BYV Blog</a> · <a href="https://github.com/before-you-vibe/before-you-vibe">Source on GitHub</a></footer>
+</body></html>`;
+}
+
+const cards = [];
+for (const post of posts) {
+  const url = "/blog/" + post.slug;
+  const content = await readFile(new URL("./blog/" + post.slug + ".html", import.meta.url), "utf8");
+  cards.push(`<article class="story-card"><img src="${post.image}" alt="" width="1200" height="800">
+    <div>${byline(post)}<h2><a href="${url}">${post.title}</a></h2><p>${post.description}</p></div></article>`);
+  pages.set(url, layout(post.title, post.description, `<article class="story">
+    <header class="story-head"><a class="section-link" href="/blog">BYV Blog</a>
+    <h1>${post.title}</h1><p class="deck">${post.description}</p>${byline(post)}</header>${content}</article>`));
+}
+const description = "Practical field notes on choosing tools, building a first app and checking what your coding agent delivers.";
+pages.set("/blog", layout("BYV Blog", description, `<header class="index-head"><h1>BYV Blog</h1>
+  <p class="deck">${description}</p></header>${cards.join("\n")}`));
+
+export function blogPage(path) {
+  return pages.get(path.replace(/\/$/, ""));
+}

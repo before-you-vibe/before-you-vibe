@@ -1,0 +1,29 @@
+.index-head, .story-head {padding-block:clamp(2.5rem,7vw,5.5rem) 2rem}
+.index-head {max-width:51rem}
+.deck {max-width:58ch; font-size:clamp(1.1rem,2vw,1.35rem); color:#445149; margin:1.2rem 0}
+.story-card {background:#183e34; color:#fff3d9; border-radius:1rem; overflow:hidden; display:grid; grid-template-columns:1.05fr 1fr; margin:0 0 4rem}
+.story-card img {width:100%; height:100%; aspect-ratio:1.65; object-fit:cover}
+.story-card div {align-self:center; padding:clamp(1.3rem,4vw,3rem)}
+.story-card h2 {font-size:clamp(2rem,4.5vw,3.8rem); margin:.65rem 0 1rem}
+.story-card h2 a {text-decoration-thickness:.05em; text-underline-offset:.12em}
+.story-card a:focus-visible {outline-color:#ffdd99}
+.story {max-width:48rem; margin:0 auto 4rem}
+.story-head {border-bottom:1px solid var(--line); margin-bottom:2rem}
+.story h1 {max-width:19ch; margin-top:.8rem}
+.section-link, .byline {font-weight:650; font-size:.95rem}
+.byline {margin:0}
+.story-head .byline, .section-link {color:#465747}
+.story p:not(.deck):not(.byline), .story dd {line-height:1.7; font-size:1.08rem}
+.story h2 {margin:2.8rem 0 1rem; color:#193c32}
+.story h3 {font-size:1.3rem; margin:1.6rem 0 .4rem; line-height:1.3}
+.story nav {display:block; background:#ece9dc; border-left:4px solid #9b5432; padding:1rem 1.3rem; border-radius:.2rem}
+.story nav ul {display:flex; flex-wrap:wrap; gap:.4rem 1.3rem; list-style:none; padding:0; margin:.4rem 0 0}
+.story a {text-underline-offset:.16em}
+.story dl {margin:1rem 0}
+.story dt {font-weight:750; margin-top:1rem; font-size:1.08rem}
+.story dd {margin:.2rem 0 1rem}
+.story section {scroll-margin-top:1.2rem}
+@media (max-width:640px) {
+  .story-card {grid-template-columns:1fr}
+  .story-card img {height:auto; aspect-ratio:2}
+}
