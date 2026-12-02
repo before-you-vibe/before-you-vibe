@@ -1,3 +1,6 @@
+import { guideCounter } from "./usage-client.js";
+import { mountJourneys } from "./journeys.js";
+import { journeyText } from "./locales/journeys.js";
 import { addTurn, acceptTurn } from "./interview.js";
 import { firstCheck } from "./first-check.js";
 import { showTutor } from "./tutor.js";
@@ -79,8 +82,8 @@ depth.onchange = () => {
 };
 const worldSwitch = document.querySelector("[data-world-switch]");
 if (worldSwitch) worldSwitch.search = location.search;
-const sample = params.get("sample");
-const externalKey = new URLSearchParams(location.hash.slice(1)).get("review");
+let sample = params.get("sample");
+let externalKey = new URLSearchParams(location.hash.slice(1)).get("review");
 const imported = Object.hasOwn(samples, sample) || Boolean(externalKey);
 let answers = Object.hasOwn(samples, sample)
   ? cleanAnswers(samples[sample])
@@ -115,7 +118,13 @@ if (restored?.answers) {
   tutorMessage = restored.tutorMessage || "";
   answers = cleanAnswers(restored.answers);
   cursor = restoreCursor(restored, answers);
-  save.checked = Boolean(restored.save && savedVersion === JSON.stringify({ answers: restored.answers, cursor: restored.cursor, ...(restored.tutorMessage && {tutorMessage: restored.tutorMessage}) }));
+  if (restored.save && savedVersion) {
+    try {
+      const kept = JSON.parse(savedVersion);
+      save.checked = kept.cursor === restored.cursor && (kept.tutorMessage || "") === tutorMessage &&
+        JSON.stringify(kept.answers) === JSON.stringify(restored.answers);
+    } catch {}
+  }
 } else if (!imported) {
   try {
     const saved = JSON.parse(savedVersion);
@@ -123,12 +132,23 @@ if (restored?.answers) {
       tutorMessage = saved.tutorMessage || "";
       answers = cleanAnswers(saved.answers);
       cursor = restoreCursor(saved, answers);
+      restored = saved;
       save.checked = true;
     }
   } catch {
     status.textContent =
       t("Device storage is unavailable. You can still download your kit.");
   }
+}
+let progressed = restored?.progressed === true;
+let countedStart = restored?.countedStart === true;
+let countedFinish = restored?.countedFinish === true;
+function progressFlags() { return { progressed, countedStart, countedFinish }; }
+const count = guideCounter();
+function interact(event) {
+  progressed = true;
+  if (!countedStart) countedStart = count("start");
+  count(event);
 }
 let shortReview = Object.hasOwn(presets, sample) && params.has("start") && params.get("route") !== "all" && !externalKey;
 function guideSteps() {
@@ -150,6 +170,41 @@ let initialValues = restored?.initialValues
   : structuredClone(answers);
 let original = buildKit(initialValues, locale);
 let ready = false;
+function journeySnapshot() {
+  return {version:1, world:worldId, locale, answers, initialValues, cursor, sample, short:shortReview,
+    depth:depth.value, pilot:params.get("pilot") === "1", tutorMessage, ...progressFlags()};
+}
+function restoreJourney(s) {
+  if (!ready || (Object.keys(answers).length && !confirm(journeyText(locale, "Replace the open journey with this copy?")))) return false;
+  const target = new URL(localPath("/"+s.world+"/guide", s.locale), location.origin);
+  target.searchParams.set("start","1");
+  if (s.sample) target.searchParams.set("sample",s.sample);
+  if (!s.short) target.searchParams.set("route","all");
+  if (s.pilot) target.searchParams.set("pilot","1");
+  target.searchParams.set("detail",s.depth);
+  if (s.world !== worldId || s.locale !== locale) {
+    try {
+      sessionStorage.setItem(languageDraftKey, JSON.stringify({...s, target:target.href, createdAt:Date.now(), save:false}));
+      location.assign(target.href);
+      return true;
+    } catch {
+      // Without tab storage, open the snapshot in the current language and world.
+      target.pathname = localPath("/"+worldId+"/guide",locale);
+    }
+  }
+  history.replaceState(null,"",target);
+  for (const name of [...params.keys()]) params.delete(name);
+  target.searchParams.forEach((value,key) => params.set(key,value));
+  if (worldSwitch) worldSwitch.search = target.search;
+  externalKey = null;
+  sample = s.sample; answers = s.answers; initialValues = s.initialValues;
+  shortReview = s.short && Object.hasOwn(presets,sample);
+  if (shortReview && s.cursor !== reviewKey && !guideSteps().some(step => step.q.key === s.cursor)) fullInterview();
+  depth.value = s.depth; save.checked = false; tutorMessage = s.tutorMessage;
+  progressed = s.progressed; countedStart = s.countedStart; countedFinish = s.countedFinish;
+  original = buildKit(initialValues,locale); go(s.cursor);
+  return true;
+}
 
 document.addEventListener("click", (event) => {
   const link = event.target.closest("[data-locale-switch], [data-world-switch]");
@@ -176,7 +231,7 @@ document.addEventListener("click", (event) => {
       answers,
       cursor,
       initialValues, tutorMessage,
-      save: save.checked,
+      ...progressFlags(), save: save.checked,
     }));
   } catch {
     if (link.hasAttribute("data-world-switch")) {
@@ -202,7 +257,7 @@ function rememberTab() {
   tabAvailable = false;
   if (id) {
     try {
-      sessionStorage.setItem(id, JSON.stringify({ answers, cursor, initialValues, tutorMessage, save: save.checked }));
+      sessionStorage.setItem(id, JSON.stringify({ answers, cursor, initialValues, tutorMessage, ...progressFlags(), save: save.checked }));
       tabAvailable = true;
     } catch {}
   }
@@ -222,7 +277,7 @@ function persist(confirmReplace = false) {
       rememberTab();
       return;
     }
-    const serialized = JSON.stringify({ answers, cursor, ...(tutorMessage && { tutorMessage }) });
+    const serialized = JSON.stringify({ answers, cursor, ...progressFlags(), ...(tutorMessage && { tutorMessage }) });
     localStorage.setItem(key, serialized);
     savedVersion = serialized;
   } catch {
@@ -261,8 +316,13 @@ document.querySelector("#erase").addEventListener("click", () => {
   try { if (tabKey()) sessionStorage.removeItem(tabKey()); } catch {}
   save.checked = false;
   answers = {};
+  progressed = countedStart = countedFinish = false;
   tutorMessage = "";
 
+  sample = null;
+  externalKey = null;
+  for (const name of [...params.keys()]) params.delete(name);
+  params.set("start","1");
   initialValues = {};
   original = buildKit(answers, locale);
   history.replaceState(null, "", localPath("/" + worldId + "/guide?start=1", locale));
@@ -296,7 +356,7 @@ function go(next) {
   if (heading.getBoundingClientRect().bottom > scroller.clientHeight)
     heading.scrollIntoView({ block: "start" });
 }
-function download() {
+function download(reviewed = false) {
   const kit = buildKit(answers, locale),
     url = URL.createObjectURL(kitArchive(kit.files, locale)),
     link = el("a");
@@ -305,6 +365,8 @@ function download() {
   document.body.append(link);
   link.click();
   link.remove();
+  count("export");
+  if (reviewed === true && progressed && !countedFinish) { countedFinish = count("finish"); persist(); }
   setTimeout(() => URL.revokeObjectURL(url), 30000);
   status.textContent =
     t("Kit downloaded. Unzip it in your project folder and use the starting instruction.");
@@ -517,7 +579,7 @@ function review(content) {
   connect.href = localPath("/" + worldId + "/connect", locale);
   connect.target = "_blank";
   connect.rel = "noopener";
-  routes.append(button(t("Download kit (.zip)"), download, "primary"), connect);
+  routes.append(button(t("Download kit (.zip)"), () => download(true), "primary"), connect);
   const local = el("details");
   local.append(el("summary", t("Use the downloaded kit")), el("p", t("Unzip the kit in your project. Open that folder in your agent and send this instruction.")), el("pre", localHandoff(locale)));
   content.append(routes, local);
@@ -689,9 +751,9 @@ function render() {
     stopTutor = showTutor(content, { locale, question: isReview ? "idea" : path[index].q.key, isReview, getRecipe,
       getAnswers: () => visibleAnswers(answers),
       draft: {get: () => tutorMessage, set: text => { tutorMessage = text; persist(); }},
-      onTurn(asked, message, proposal) { answers = addTurn(answers, asked, message, proposal); persist(); },
+      onTurn(asked, message, proposal) { answers = addTurn(answers, asked, message, proposal); interact("turn"); persist(); },
       onApprove() {
-        answers = acceptTurn(answers);
+        answers = acceptTurn(answers); interact("decision");
         if (cursor !== reviewKey && !guideSteps().some(step => step.q.key === cursor)) cursor = reviewKey;
         persist(); render();
       },
@@ -700,7 +762,7 @@ function render() {
   }
   if (isReview) {
     review(content);
-    controls.append(button(t("Download kit (.zip)"), download, "dock-next primary"));
+    controls.append(button(t("Download kit (.zip)"), () => download(true), "dock-next primary"));
     return;
   }
   const q = path[index].q,
@@ -758,6 +820,7 @@ function render() {
   );
   const decisions = el("div", undefined, "dock-decisions");
   function advance() {
+    interact("decision");
     const live = guideSteps();
     const position = live.findIndex(step => step.q.key === cursor);
     go(live[position + 1]?.q.key || reviewKey);
@@ -814,12 +877,13 @@ async function start() {
     } catch {
       screen.textContent =
         t("This review link has expired. Ask your connected AI to open a fresh plan review.");
-      document.querySelector(".draft-tools").hidden = true;
+      document.querySelectorAll(".draft-tools").forEach(panel => { panel.hidden = true; });
       return;
     }
   }
   render();
   rememberTab();
   ready = true;
+  mountJourneys(journeySnapshot, restoreJourney);
 }
 start();

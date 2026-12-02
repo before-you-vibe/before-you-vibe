@@ -1,3 +1,5 @@
+import { DatabaseSync } from "node:sqlite";
+import { usageStore, usageHandler } from "./usage.js";
 import { createTutor } from "./tutor.js";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -19,11 +21,15 @@ const tutor = createTutor(process.env, { local: loopbackPilot, reserve(day, cap)
   usage.attempts++;
   return true;
 } });
+const statsDb = new DatabaseSync(process.env.BYV_COUNTERS_DB || ":memory:");
+const counts = usageStore((sql, ...params) => statsDb.prepare(sql).all(...params));
+const stats = usageHandler(counts);
 const handler = siteHandler({
   lab: siteLab(localClassrooms()),
-  connector,
+  connector: (req, res, path) => connector(req, res, path, event => counts.record("mcp", event)),
   readAsset: (path) => readFile(resolve(staticRoot, path.slice(1))),
 });
 const server = createServer((req, res) =>
+  req.url.split("?")[0] === "/api/usage" ? stats(req, res) :
   req.url.split("?")[0] === "/api/tutor" ? tutor(req, res) : handler(req, res));
 server.listen(Number(process.env.PORT || 8080), loopbackPilot ? "127.0.0.1" : "0.0.0.0");

@@ -4,6 +4,7 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-11-08",
   "workers_dev": false,
+  "observability": { "enabled": false },
   "preview_urls": false,
   "routes": [
     { "pattern": "beforeyouvibe.app/*", "zone_name": "beforeyouvibe.app" },

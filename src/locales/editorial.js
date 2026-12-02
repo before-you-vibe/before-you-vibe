@@ -1,3 +1,4 @@
+import { journeyText, hasJourneyText } from "../../public/locales/journeys.js";
 import it from "./editorial.it.json" with { type: "json" };
 import es from "./editorial.es.json" with { type: "json" };
 import ptBR from "./editorial.pt-BR.json" with { type: "json" };
@@ -7,11 +8,11 @@ const tables = new Map([["it", it], ["es", es], ["pt-BR", ptBR], ["fr", fr]]);
 
 export function hasEditorialTranslation(locale, message) {
   const table = tables.get(locale);
-  return Boolean(table && Object.hasOwn(table, message));
+  return Boolean(table && (Object.hasOwn(table, message) || hasJourneyText(message)));
 }
 
 export function editorial(locale, message) {
-  return hasEditorialTranslation(locale, message) ? tables.get(locale)[message] : message;
+  return tables.get(locale)?.[message] ?? journeyText(locale, message);
 }
 
 const tokens = /<!--[\s\S]*?-->|<(?:[^>"']|"[^"]*"|'[^']*')*>|[^<]+/g;

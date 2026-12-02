@@ -34,7 +34,7 @@ const ephemeral = {
   openWorldHint: false,
   idempotentHint: false,
 };
-function buildServer(defaultLocale, origin, exchange) {
+function buildServer(defaultLocale, origin, exchange, record) {
   const { requestShare, takeShare, createReview } = exchange;
   const mcp = new McpServer(
     { name: "before-you-vibe", version: VERSION },
@@ -63,11 +63,11 @@ function buildServer(defaultLocale, origin, exchange) {
   );
   mcp.registerTool("adaptive_interview", {
     description: "Personalized conversational BYV planner powered by this MCP client. Start with context and empty answers (optionally a preset). Read the route, conversation and catalog; ask your own question in the user's language. After an owner reply, call propose with the actual message and a structured proposal. Show the exact decision, skills and optional instruction. Only after explicit owner approval call confirm with returned answers. For a revision call propose again. On conclusion use get_kit_file or open_plan_review with returned answers. No provider key required.",
-    inputSchema: { action: z.enum(["context", "propose", "confirm"]), answers: answerSchema,
+    inputSchema: { countUsage: z.boolean().optional().describe("Default false. Set true only if the owner explicitly opts into aggregate interaction counts. Never infer consent."), action: z.enum(["context", "propose", "confirm"]), answers: answerSchema,
       preset: z.enum(Object.keys(presets)).optional(), focus: z.string().max(64).optional(), locale: requestedLocale,
       message: z.string().max(800).optional(), askedQuestion: z.string().max(350).optional(), proposal: proposalSchema.optional() },
-    annotations: read,
-  }, ({ action, answers, preset, focus, locale = defaultLocale, message = "", askedQuestion, proposal }) => {
+    annotations: { ...read, readOnlyHint: false },
+  }, async ({ countUsage, action, answers, preset, focus, locale = defaultLocale, message = "", askedQuestion, proposal }) => {
     const base = preset && !Object.keys(answers).length ? presets[preset].answers : answers;
     let current = visibleAnswers(cleanAnswers(base));
     const key = sequence(current).some(s => s.q.key === focus) ? focus : "idea";
@@ -75,7 +75,13 @@ function buildServer(defaultLocale, origin, exchange) {
       if (!proposal) throw new Error("Provide the proposal for the owner to review.");
       current = addTurn(current, askedQuestion || interviewQuestion(current, key, locale), message, proposal);
     }
+    const pending = current.interview?.at(-1);
     if (action === "confirm") current = acceptTurn(current);
+    if (countUsage && record) {
+      const event = action === "propose" ? "turn" : action === "confirm" && pending && !pending.accepted
+        ? (pending.proposal.complete ? "finish" : "decision") : null;
+      if (event) { try { await record(event); } catch {} }
+    }
     return asResult({ answers: current, instructions: interviewRules, context: interviewContext(current, key, locale, message),
       nextQuestion: interviewQuestion(current, key, locale), pendingApproval: current.interview?.at(-1)?.accepted === false,
       revision: buildKit(current, locale).revision });
@@ -223,7 +229,7 @@ async function readJson(req) {
   }
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
-export async function connector(req, res, path) {
+export async function connector(req, res, path, record) {
   res.setHeader("Cache-Control", "no-store");
   const origin = siteOrigin;
   const browserOrigin = req.headers.origin;
@@ -250,7 +256,7 @@ export async function connector(req, res, path) {
   }
   if (path === "/mcp") {
     const url = new URL(req.url, origin);
-    const mcp = buildServer(normalizeLocale(url.searchParams.get("lang")), origin, inMemoryExchange),
+    const mcp = buildServer(normalizeLocale(url.searchParams.get("lang")), origin, inMemoryExchange, record),
       transport = new StreamableHTTPServerTransport({
         sessionIdGenerator: undefined,
         enableJsonResponse: true,
@@ -284,7 +290,7 @@ function browserAction(path, body, exchange) {
   }
 }
 
-export async function workerConnector(request, exchange) {
+export async function workerConnector(request, exchange, record) {
   const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" };
   const empty = (status, extra) => new Response(null, { status, headers: { ...headers, ...extra } });
   const browserOrigin = request.headers.get("origin");
@@ -302,7 +308,7 @@ export async function workerConnector(request, exchange) {
     const result = browserAction(url.pathname, body, exchange);
     return Response.json(result.body, { status: result.status, headers });
   }
-  const mcp = buildServer(normalizeLocale(url.searchParams.get("lang")), siteOrigin, exchange);
+  const mcp = buildServer(normalizeLocale(url.searchParams.get("lang")), siteOrigin, exchange, record);
   const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
   try {
     await mcp.connect(transport);

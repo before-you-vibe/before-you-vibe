@@ -59,7 +59,7 @@ export function learningLab({ rooms, asset }) {
         "Access denied",
         `<p>${t(reason)}</p><a href="${root}">${t("Return to the classroom")}</a>`,
       );
-    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Cache-Control", "no-store, no-transform");
     res.setHeader("Referrer-Policy", "same-origin");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader(

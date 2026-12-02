@@ -21,6 +21,7 @@ export default {
       return Response.redirect(target, 308);
     }
 
+    if (incoming.pathname === "/api/usage") return env.SITE_STATE.getByName("guide-counts").fetch(request);
     if (incoming.pathname === "/api/tutor") return env.SITE_STATE.getByName("pilot-tutor").fetch(request);
     const endpoint = ["/mcp", "/api/share", "/api/review"].includes(incoming.pathname);
     if (endpoint || /^\/learning-lab(?:\/|$)/.test(path)) {

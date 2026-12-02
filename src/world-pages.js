@@ -200,7 +200,7 @@ export function serveWorld(req, res, path, search, locale = "en", finalize = (bo
     res
       .writeHead(302, {
         Location: localPath(target, locale),
-        "Cache-Control": "no-store",
+        "Cache-Control": "no-store, no-transform",
         Vary: "Cookie",
       })
       .end();
@@ -226,7 +226,7 @@ export function serveWorld(req, res, path, search, locale = "en", finalize = (bo
   res.writeHead(200, {
     "Content-Type": "text/html; charset=utf-8",
     "Content-Language": locale,
-    "Cache-Control": "no-store",
+    "Cache-Control": "no-store, no-transform",
     ...(page === "accounts" && !explicitEdition ? { Vary: "Cookie" } : {}),
   });
   res.end(req.method === "HEAD" ? undefined : body);

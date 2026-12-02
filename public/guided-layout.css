@@ -192,3 +192,10 @@
 .tutor-panel [hidden] { display: none; }
 .tutor-panel pre { max-height: 15rem; white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; }
 .tutor-panel button { margin: .25rem .4rem .25rem 0; }
+
+.journey-tools { margin: .4rem 0 .8rem; }
+.journey-tools[open] { max-width: 48rem; padding-bottom: .7rem; }
+.journey-tools label, .journey-tools textarea, .journey-tools input[type=file] { display: block; margin: .5rem 0; }
+.journey-tools textarea { width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+.journey-tools ul:empty { display:none; }
+.journey-tools li button { margin-inline-start: .35rem; }

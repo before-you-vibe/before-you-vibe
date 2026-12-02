@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { usageStore, usageHandler } from "./usage.js";
 import { createTutor } from "./tutor.js";
 import { createExchange } from "./exchange.js";
 import { workerConnector } from "./connector.js";
@@ -57,6 +58,12 @@ export class SiteState extends DurableObject {
     this.handleLab = siteHandler({ lab: siteLab(this.rooms) });
   }
 
+  counters() {
+    return this.counts ??= usageStore((query, ...args) => [...this.ctx.storage.sql.exec(query, ...args)]);
+  }
+
+  async recordMcp(event) { this.counters().record("mcp", event); }
+
   async scheduleCleanup() {
     // No request can use an expired row. The alarm also removes it when idle.
     const { expiry } = this.ctx.storage.sql.exec(
@@ -76,9 +83,10 @@ export class SiteState extends DurableObject {
 
   async fetch(request) {
     const path = new URL(request.url).pathname;
+    if (path === "/api/usage") return nodeResponse(request, usageHandler(this.counters()));
     if (path === "/api/tutor") return nodeResponse(request, this.tutor);
     const response = path === "/mcp" || path.startsWith("/api/")
-      ? await workerConnector(request, this.exchange)
+      ? await workerConnector(request, this.exchange, event => this.env.SITE_STATE.getByName("guide-counts").recordMcp(event))
       : await nodeResponse(request, this.handleLab);
     if (request.method === "POST") await this.scheduleCleanup();
     return response;

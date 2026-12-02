@@ -41,6 +41,21 @@
           <span id="draft-state" role="status"></span>
           <label><input id="save" type="checkbox"> Keep on this device</label>
         </div>
+        <details class="draft-tools journey-tools" id="journeys">
+          <summary>My journeys</summary>
+          <p>Save a copy here or take it to another device. Each copy includes your answers, notes and AI interview.</p>
+          <button type="button" class="small" id="save-journey">Save a copy on this device</button>
+          <ul id="journey-list"></ul>
+          <button type="button" class="small" id="make-backup">Create a private recovery code</button>
+          <p>On another device, open My journeys and enter your code. BYV cannot retrieve a lost code. For long journeys, you can download an encrypted file and keep its key separately.</p>
+          <div id="backup-result" hidden><button type="button" class="small" id="copy-code">Copy code or key</button> <button type="button" class="small" id="backup-file">Download encrypted file and show key</button></div>
+          <label for="private-code">Private code or file key</label>
+          <textarea id="private-code" rows="2" autocomplete="off" spellcheck="false" autocapitalize="off" translate="no"></textarea>
+          <label for="journey-file">Encrypted file (only with a file key)</label>
+          <input type="file" id="journey-file" accept=".byv">
+          <button type="button" class="small" id="recover-journey">Restore this journey</button>
+          <p role="status" id="journey-status"></p>
+        </details>
         <section id="screen" aria-labelledby="stage-title"></section>
         <p class="model-help">
           Want your own AI to help with these decisions?
@@ -50,6 +65,8 @@
         </p>
         <details class="draft-tools">
           <summary>Draft options</summary>
+          <label><input type="checkbox" id="count-usage" autocomplete="off"> Contribute anonymous guide counts in this tab</label>
+          <a href="/trust#usage">How guide statistics work</a>
           <button id="draft" class="small">Download draft</button>
           <button id="erase" class="small">Erase answers</button>
         </details>
