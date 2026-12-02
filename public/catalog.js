@@ -4,7 +4,9 @@ import {
   sharedStore,
   isDevicePlan,
 } from "./decisions.js";
-export const VERSION = "0.5.0";
+import { browserOnly, agentChoices, editorChoices } from "./build-profile.js";
+import { dashboardModes, isDashboard } from "./dashboard.js";
+export const VERSION = "0.6.0";
 export const stages = [
   "The idea",
   "People & access",
@@ -29,9 +31,28 @@ export const questions = [
       "Describe it in one sentence, or paste your existing brief. Use fictional details.",
     ),
     field(
+      "dashboardMode",
+      "Who needs this invoice dashboard?",
+      "Choose a version. BYV updates untouched suggestions when the audience changes.",
+      dashboardModes,
+      isDashboard,
+    ),
+    field(
       "audience",
       "Who takes part in the first workflow?",
       "Include the people who perform or support the task.",
+    ),
+    field(
+      "agentPlan",
+      "Which coding assistant do you already have?",
+      "Reuse access you already have. You can start without buying another plan.",
+      agentChoices,
+    ),
+    field(
+      "editor",
+      "Where would you like to work?",
+      "Choose where you want to open your folder and review a change.",
+      editorChoices,
     ),
     field(
       "workflow",
@@ -83,11 +104,24 @@ export const questions = [
       shared,
     ),
     field(
+      "store",
+      "Does your app keep records between visits?",
+      "For example, a reading log keeps a list of books.",
+      ["Yes", "No"],
+    ),
+    field(
+      "runtime",
+      "Where will the app process the input?",
+      "A private file can stay in this browser for this session.",
+      ["In this browser only", "On a server"],
+      (a) => a.store === "No" && a.access === "Just the owner",
+    ),
+    field(
       "signin",
       "How will people identify themselves?",
       "Describe sign-in and recovery. A public reader might need neither.",
       null,
-      (a) => !isDevicePlan(a),
+      (a) => !isDevicePlan(a) && !browserOnly(a),
     ),
   ],
   [
@@ -100,12 +134,6 @@ export const questions = [
       "expectedRecovery",
       "What outcome should resolve that particular case?",
       "Describe the outcome the owner can verify.",
-    ),
-    field(
-      "store",
-      "Does your app keep records between visits?",
-      "For example, a reading log keeps a list of books.",
-      ["Yes", "No"],
     ),
     field(
       "data",
@@ -199,6 +227,8 @@ export const active = (a, i) =>
 export const visible = (a) => stages.flatMap((_, i) => active(a, i));
 export const samples = {
   portal: {
+    editor: editorChoices[0],
+    agentPlan: agentChoices[0],
     exception: "A company removes a consultant with an open document.",
     expectedRecovery:
       "Deny the next request for that company and preserve other active memberships.",
@@ -229,6 +259,8 @@ export const samples = {
     relational: "Yes",
   },
   tracker: {
+    editor: editorChoices[0],
+    agentPlan: agentChoices[0],
     exception: "The reader submits the same entry twice.",
     expectedRecovery: "Store one entry and show the saved title.",
     idea: "A private reading log.",

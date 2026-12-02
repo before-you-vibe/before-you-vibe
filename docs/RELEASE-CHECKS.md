@@ -41,3 +41,9 @@ Chrome exercised both world entrances, their shared catalog, the support desk in
 ## Multi-select interview and beginner guides · catalog 0.4.0
 
 The ten automated tests passed, including a real SDK exchange carrying an array of choices, preserved legacy text and an explicitly cleared selection. Chrome exercised the learning preset in both worlds at desktop and mobile widths. The check selected all participants, cleared them, returned to the question, restored recommendations, added custom text, reloaded a saved draft and extracted the final ZIP. Each download contained the chosen audiences, the custom note, 13 skills, the free-account guide and the privacy worksheet. These checks used fictional data. Account creation, billing, and operating a learner-facing deployment were outside the rehearsal.
+
+## Excel invoice dashboard and eleven beginner rehearsals · catalog 0.6.0
+
+The dashboard includes a three-row Excel workbook and a CSV of the same invoices. The browser-only plan keeps sign-in and database procedures in the reference library. The shared-team rehearsal changes one invoice and checks the updated total in a second session. The contractor rehearsal opens two separate exports and checks their invoice IDs. Each of the eleven recipe kits includes an owner-facing FIRST_CHECK.md linked to its verification log.
+
+In Chrome, both worlds completed the interview and downloaded the revised ZIP with an existing ChatGPT account and a Laravel/PHP/MySQL stack. The bakery was checked at 390 pixels with the team scope, the shelter at 1280 pixels with contractor exports. The automated checks cover the active skills and first rehearsal for every preset. These observations validate the planner and its handoff. The adopting project still has to build the feature and record its own results.

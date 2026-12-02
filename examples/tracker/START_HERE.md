@@ -1,20 +1,18 @@
 # Before You Vibe starter kit
 
-Catalog 0.5.0 · Guided edition
+Catalog 0.6.0 · Guided edition
 
-## First time setting up accounts?
+## Open your project
 
-Read [Free account setup](FREE_ACCOUNTS.md) for account creation, included usage and billing boundaries.
+Start with one free or already-included coding tool. Use FREE_ACCOUNTS.md to compare the available allowance before subscribing. Choose a visual editor where you can open a folder and inspect changed files, such as VS Code with an available coding extension. Open the project folder, read START_HERE.md with the agent and ask it to show the first change before running it.
 
-## Give this to your agent
+## Build the first workflow
 
-Open the extracted folder in your coding agent. Ask the agent to follow this instruction:
+Use a shared relational store when users need the same records. For a fresh hobby prototype consider Neon Postgres. Confirm the choice, access rules and budget before provisioning.
 
-> Read START_HERE.md, PRODUCT_SPEC.md and VERIFICATION.md. Identify the first user action and the affected tables. Use the relevant skills for that action. Summarize the stack and unresolved choices before implementation. Build one slice and record the observed results.
+Read PRODUCT_SPEC.md and its linked skills. Prepare a disposable preview for FIRST_CHECK.md and use fictional data. Record observations in VERIFICATION.md.
 
-## Reference stack
-
-For a fresh small web app, consider Next.js with TypeScript, Neon Postgres, Drizzle migrations, Better Auth, next-intl and Railway. Keep an existing stack when specified. A personal app can skip workspace management. Use Stripe Checkout only when taking payments.
+[Account setup and allowances](FREE_ACCOUNTS.md)
 
 ## Technical library
 
@@ -32,10 +30,6 @@ For a fresh small web app, consider Next.js with TypeScript, Neon Postgres, Driz
 - [Backups, retries & restore](skills/recovery/SKILL.md) — REQ-12
 - [Personal data, export & deletion](skills/privacy/SKILL.md) — REQ-11, REQ-24
 - [Hosted checkout & order reconciliation](reference/skills/payments/SKILL.md) — optional reference
-
-## Optional shared PostgreSQL exercise
-
-Use a fresh disposable PostgreSQL database. Read the rls skill, run reference/schema.sql and then reference/verify-isolation.sql with psql and ON_ERROR_STOP. Adapt reference/read-document.mjs at the trusted server boundary. Check the deployed readiness path in Railway settings. reference/railway.toml documents the legacy mapping. Resolve all paths from the extracted kit root.
 
 ## After your first verified build
 

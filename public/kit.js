@@ -3,11 +3,14 @@ import {
   boundaries,
   recipeFor,
   lessonMarkdown,
-  technologyNotes,
   explanations,
 } from "./teaching.js";
 import { VERSION, visible } from "./catalog.js";
 import { skillFiles } from "./starter.js";
+
+import { browserOnly, stackAdvice, editorAdvice } from "./build-profile.js";
+import { firstCheck, checkMarkdown } from "./first-check.js";
+import { isDashboard, invoiceCSV } from "./dashboard.js";
 
 export const handoff =
   "Read PRODUCT_SPEC.md. Summarize the first workflow and its open decisions. Read the linked skills and VERIFICATION.md. Implement one unblocked workflow in the existing project. Run its checks, record the observations by ID, and ask me before changing the expected behavior.";
@@ -21,6 +24,7 @@ const check = (start, action, expected) => ({ start, action, expected });
 export function buildKit(input) {
   const fields = visible(input);
   const local = isDevicePlan(input);
+  const ephemeral = browserOnly(input);
   const lesson = recipeFor(input);
   const state = (key) =>
     decision(
@@ -52,7 +56,7 @@ export function buildKit(input) {
       ),
     ],
   );
-  if (!local)
+  if (!local && !ephemeral)
     add("02", "Access boundary", ["access"], "identity", [
       check(
         "Two independent test identities and a fixture owned by the first.",
@@ -68,7 +72,7 @@ export function buildKit(input) {
         }[a.access],
       ),
     ]);
-  if (!local)
+  if (!local && !ephemeral)
     add("03", "Sign-in and recovery", ["signin"], "identity", [
       check(
         "A new test profile with the stated identity method.",
@@ -279,7 +283,21 @@ export function buildKit(input) {
       ),
     ],
   );
-  if (local)
+  if (ephemeral)
+    add(
+      "23",
+      "Browser-only processing",
+      ["access", "store", "runtime"],
+      "security",
+      [
+        check(
+          "Open a fresh preview with fictional input.",
+          "Load a file, close the tab and reopen the preview. Ask the agent to inspect network requests during import.",
+          "The new session contains no imported rows. No workbook contents were sent to a server.",
+        ),
+      ],
+    );
+  else if (local)
     add("23", "Local device security", ["access", "storage"], "security", [
       check(
         "Two separate browser profiles on a trusted device.",
@@ -298,7 +316,10 @@ export function buildKit(input) {
   if (
     a.relational === "Yes" &&
     ["One shared group", "Several client workspaces"].includes(a.access) &&
-    (a.stack === "Starting fresh" || /postgres|neon/i.test(a.existing || ""))
+    (a.stack === "Starting fresh" ||
+      (a.stack === "Keep an existing stack" &&
+        /postgres|neon/i.test(a.existing || "") &&
+        !/mysql|maria|mongo|sqlite/i.test(a.existing || "")))
   )
     add(
       "32",
@@ -333,20 +354,14 @@ export function buildKit(input) {
         ),
       ],
     );
-  if (lesson)
-    add(
-      "40",
-      lesson[0] + " practice",
-      ["workflow", "exception", "expectedRecovery"],
-      "workflow",
-      [
-        check(
-          "Use fictional actors and a clean fixture for " + lesson[0] + ".",
-          lesson[3],
-          boundaries[lesson[0]][3],
-        ),
-      ],
-    );
+  const rehearsal = firstCheck(lesson, a);
+  add(
+    "40",
+    (lesson?.[0] || "First workflow") + " practice",
+    ["workflow", "success"],
+    "workflow",
+    [check(...rehearsal)],
+  );
   const open = fields.filter((q) => unresolved(q.key));
   const lines = rows.map(
     (r) =>
@@ -409,22 +424,20 @@ export function buildKit(input) {
         "All fields contain usable values. Review suggested choices and run the implementation checks before launch.") +
       "\n\n## Implementation order\n\nResolve inputs blocking the first workflow. Implement REQ-01 inside the approved access and data boundaries. Rehearse its checks, then expand to exceptions and release reviews.\n",
   };
-  Object.assign(files, skillFiles(rows));
+  Object.assign(files, skillFiles(rows, false, a));
+  files["FIRST_CHECK.md"] = checkMarkdown(rehearsal, "V-40a");
+  if (isDashboard(a)) files["fixtures/invoices.csv"] = invoiceCSV;
   if (lesson) files["LEARN_THIS_RECIPE.md"] = lessonMarkdown(lesson);
   files["FIELD_GUIDE.md"] =
     "# Decision field guide\n\n" +
     fields
       .map((q) => "## " + q.title + "\n\n" + explanations[q.key])
       .join("\n\n") +
-    "\n\n## Technology trade-offs\n\n" +
-    technologyNotes
-      .map(([name, body]) => "### " + name + "\n\n" + body)
-      .join("\n\n") +
+    "\n\n## Your starting tools\n\n" +
+    editorAdvice(a) +
+    "\n\n" +
+    stackAdvice(a) +
     "\n";
-  if (local)
-    files["START_HERE.md"] =
-      "This personal project uses IndexedDB in one browser. Start with skills/indexeddb/SKILL.md. The PostgreSQL examples in the library are optional.\n\n" +
-      files["START_HERE.md"];
   if (lesson?.[0] === "Learning platform")
     files["LEARN_THIS_RECIPE.md"] +=
       "\n[Try the five checks in the Learning Portal lab](https://before-you-vibe-production.up.railway.app/learning-lab).\n";
@@ -460,9 +473,10 @@ export function buildKit(input) {
   files["VERIFICATION.md"] =
     "# Verification log\n\n" +
     stamp +
-    "\n\nKeep the original expected results. For each run record Passed, Failed, Blocked or Not run, the implementation revision and redacted evidence. Recheck affected scenarios after changing the brief.\n\n" +
+    "\n\nBegin with FIRST_CHECK.md in your preview. Use the other checks with your agent. Keep the original expected results. For each run record Passed, Failed, Blocked or Not run, the implementation revision and redacted evidence. Recheck affected scenarios after changing the brief.\n\n" +
     checks.join("\n");
   return {
+    rehearsal,
     files,
     open,
     suggested: fields.filter((q) => state(q.key) === "Suggested"),

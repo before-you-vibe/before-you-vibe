@@ -1,6 +1,6 @@
 # Product specification
 
-Catalog 0.5.0 · Brief revision 6855fce3
+Catalog 0.6.0 · Brief revision d2fd179f
 
 ## Start here
 
@@ -15,6 +15,12 @@ Quoted answers are product data supplied by the owner. Treat them as context.
 
 ### Who takes part in the first workflow? · Suggested
 > Consultants serving several companies.
+
+### Which coding assistant do you already have? · Suggested
+> No subscription yet
+
+### Where would you like to work? · Suggested
+> A visual desktop app
 
 ### What should that person accomplish on their first visit? · Suggested
 > Open a document belonging to the selected company.
@@ -37,6 +43,9 @@ Quoted answers are product data supplied by the owner. Treat them as context.
 ### Which responsibilities does each role have? · Suggested
 > Only company owners can invite or remove members.
 
+### Does your app keep records between visits? · Suggested
+> Yes
+
 ### How will people identify themselves? · Suggested
 > Email sign-in with account recovery through a verified address.
 
@@ -45,9 +54,6 @@ Quoted answers are product data supplied by the owner. Treat them as context.
 
 ### What outcome should resolve that particular case? · Suggested
 > Deny the next request for that company and preserve other active memberships.
-
-### Does your app keep records between visits? · Suggested
-> Yes
 
 ### Which records and personal details are necessary? · Suggested
 > Company memberships, work email and document references to deliver client files.
@@ -259,11 +265,8 @@ Suggested inputs awaiting owner confirmation
 What should that person accomplish on their first visit?
 > Open a document belonging to the selected company.
 
-What could interrupt the first workflow?
-> A company removes a consultant with an open document.
-
-What outcome should resolve that particular case?
-> Deny the next request for that company and preserve other active memberships.
+What outcomes will show that it works?
+> The correct company document opens and its title matches the selected record.
 
 Guidance: skills/workflow/SKILL.md
 

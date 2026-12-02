@@ -2,12 +2,14 @@ import { VERSION } from "../public/catalog.js";
 import {
   explanations,
   recipeFor,
-  technologyNotes,
+
 } from "../public/teaching.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
 import { presets } from "../public/presets.js";
+import { editorAdvice, stackAdvice } from "../public/build-profile.js";
+import { changeDashboardMode, isDashboard } from "../public/dashboard.js";
 import { buildKit } from "../public/kit.js";
 import { guidance, sequence } from "../public/planner.js";
 import {
@@ -74,10 +76,11 @@ function buildServer() {
       annotations: read,
     },
     ({ answers, preset, question, detail }) => {
-      const effective = {
-        ...(preset ? presets[preset].answers : {}),
-        ...answers,
-      };
+      const base = preset ? presets[preset].answers : {};
+      const merged = { ...base, ...answers };
+      const effective = preset && isDashboard(merged) && answers.dashboardMode
+        ? changeDashboardMode({ ...merged, dashboardMode: base.dashboardMode }, answers.dashboardMode)
+        : merged;
       const path = sequence(effective),
         kit = buildKit(effective);
       const field = question
@@ -96,6 +99,7 @@ function buildServer() {
               ...guidance(field, effective),
             }
           : null,
+        editorAdvice: editorAdvice(effective),
         open: kit.open.map((q) => q.key),
         suggested: kit.suggested.map((q) => q.key),
         confirmed: kit.confirmed.map((q) => q.key),
@@ -103,7 +107,7 @@ function buildServer() {
           ? {
               lesson: field && explanations[field.key],
               recipe: recipeFor(effective),
-              technologies: technologyNotes,
+              technologies: stackAdvice(effective),
             }
           : {}),
         revision: kit.revision,

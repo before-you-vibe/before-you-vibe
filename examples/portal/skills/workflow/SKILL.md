@@ -15,7 +15,7 @@ Write one example with a named actor, input, visible outcome and one exception. 
 
 ## Implement
 
-Map the example to one page, one server operation and the smallest durable record. Keep the acceptance criterion beside the work item. On retry, reuse an operation key where repeating the action would create a second record. For a learning portal, ask a learner to finish a fictional lesson and reopen it. Give enrollment and course editing their own actors. Keep unresolved owner choices in the brief.
+Map the example to one page. Add a server operation or durable record only when the agreed workflow requires it. Keep the acceptance criterion beside the work item. On retry, reuse an operation key where repeating the action would create a second record. For a learning portal, ask a learner to finish a fictional lesson and reopen it. Give enrollment and course editing their own actors. Keep unresolved owner choices in the brief.
 
 ## Verify
 

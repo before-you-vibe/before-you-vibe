@@ -40,7 +40,7 @@ export const multiple = {
     "Alert the owner before the limit",
     "Agree a backup schedule",
   ],
-  existing: ["Next.js", "Django", "PostgreSQL", "Railway"],
+  existing: ["Laravel", "PHP", "MySQL", "Next.js", "Django", "PostgreSQL", "Railway"],
 };
 
 const courseDefaults = {
@@ -144,6 +144,7 @@ export function multiGuidance(key, preset) {
   const baseline =
     (courses && courseDefaults[key]) ||
     named ||
+    (preset?.title === "Excel invoice dashboard" && template && !["markets", "existing"].includes(key) ? template.split("\n") : null) ||
     knownLanguages ||
     defaults[key];
   const legacy = {};

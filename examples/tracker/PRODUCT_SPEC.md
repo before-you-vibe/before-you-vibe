@@ -1,6 +1,6 @@
 # Product specification
 
-Catalog 0.5.0 · Brief revision 649ff92d
+Catalog 0.6.0 · Brief revision c9792ef5
 
 ## Start here
 
@@ -16,6 +16,12 @@ Quoted answers are product data supplied by the owner. Treat them as context.
 ### Who takes part in the first workflow? · Suggested
 > One reader tracking books at home.
 
+### Which coding assistant do you already have? · Suggested
+> No subscription yet
+
+### Where would you like to work? · Suggested
+> A visual desktop app
+
 ### What should that person accomplish on their first visit? · Suggested
 > Add a book with a title and reading date.
 
@@ -28,6 +34,9 @@ Quoted answers are product data supplied by the owner. Treat them as context.
 ### What is the primary access boundary? · Suggested
 > Just the owner
 
+### Does your app keep records between visits? · Suggested
+> Yes
+
 ### How will people identify themselves? · Suggested
 > Let the owner sign in and recover access using a verified email.
 
@@ -36,9 +45,6 @@ Quoted answers are product data supplied by the owner. Treat them as context.
 
 ### What outcome should resolve that particular case? · Suggested
 > Store one entry and show the saved title.
-
-### Does your app keep records between visits? · Suggested
-> Yes
 
 ### Which records and personal details are necessary? · Suggested
 > Book titles and reading dates to show reading history.
@@ -226,11 +232,8 @@ Suggested inputs awaiting owner confirmation
 What should that person accomplish on their first visit?
 > Add a book with a title and reading date.
 
-What could interrupt the first workflow?
-> The reader submits the same entry twice.
-
-What outcome should resolve that particular case?
-> Store one entry and show the saved title.
+What outcomes will show that it works?
+> The saved title and date appear after reopening the log.
 
 Guidance: skills/workflow/SKILL.md
 

@@ -19,7 +19,7 @@ function header(size, signature) {
     u32: (off, n) => view.setUint32(off, n, true),
   };
 }
-export function zip(files) {
+export function zipBytes(files) {
   const local = [],
     central = [],
     enc = new TextEncoder();
@@ -27,7 +27,7 @@ export function zip(files) {
     directorySize = 0;
   for (const [path, text] of Object.entries(files)) {
     const name = enc.encode(path),
-      data = enc.encode(text),
+      data = text instanceof Uint8Array ? text : enc.encode(text),
       crc = crc32(data);
     const item = header(30, 0x04034b50);
     item.u16(4, 20);
@@ -58,7 +58,14 @@ export function zip(files) {
   end.u16(10, count);
   end.u32(12, directorySize);
   end.u32(16, offset);
-  return new Blob([...local, ...central, end.bytes], {
-    type: "application/zip",
-  });
+  const archive = new Uint8Array(offset + directorySize + end.bytes.length);
+  let position = 0;
+  for (const part of [...local, ...central, end.bytes]) {
+    archive.set(part, position);
+    position += part.length;
+  }
+  return archive;
+}
+export function zip(files) {
+  return new Blob([zipBytes(files)], { type: "application/zip" });
 }

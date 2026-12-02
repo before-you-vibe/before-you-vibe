@@ -1,5 +1,7 @@
+import { editorAdvice, stackAdvice } from "./build-profile.js";
+import { changeDashboardMode } from "./dashboard.js";
 import { decision, signature } from "./decisions.js";
-import { explanations, recipeFor, technologyNotes } from "./teaching.js";
+import { explanations, recipeFor } from "./teaching.js";
 import { multiState } from "./multiple.js";
 import { stages, active } from "./catalog.js";
 import "./app-example.js";
@@ -16,7 +18,7 @@ import { worlds } from "./worlds.js";
 const worldId = document.documentElement.dataset.world;
 const world = worlds[worldId];
 import { buildKit, handoff } from "./kit.js";
-import { zip } from "./zip.js";
+import { kitArchive } from "./kit-archive.js";
 
 const el = (tag, text, cls) => {
   const node = document.createElement(tag);
@@ -134,7 +136,7 @@ function go(next) {
 }
 function download() {
   const kit = buildKit(answers),
-    url = URL.createObjectURL(zip(kit.files)),
+    url = URL.createObjectURL(kitArchive(kit.files)),
     link = el("a");
   link.href = url;
   link.download = "byv-guided-" + kit.revision + ".zip";
@@ -172,10 +174,24 @@ function field(q, choices) {
   editor.value = ownText;
   const radios = [];
   function storeAnswer() {
+    const before = { ...answers };
     if (answers.confirmed) delete answers.confirmed[q.key];
     const pick = radios.find((r) => r.checked)?.value || "";
     answers[q.key] =
       preset && pick === preset.title ? initialAnswer : pick || editor.value;
+    if (q.key === "dashboardMode" && pick) answers = changeDashboardMode(before, pick);
+    if (q.key === "idea" && pick && pick !== selected) {
+      const target = Object.values(presets).find(entry => entry.title === pick);
+      const old = Object.values(presets).find(entry => [entry.title, entry.answers.idea].includes(before.idea));
+      if (target) {
+        for (const k of new Set([...Object.keys(old?.answers || {}), ...Object.keys(target.answers)])) {
+          if (k === "idea" || before.notes?.[k] || before.confirmed?.[k]) continue;
+          if (before[k] !== undefined && before[k] !== old?.answers[k]) continue;
+          if (target.answers[k] === undefined) delete answers[k];
+          else answers[k] = target.answers[k];
+        }
+      }
+    }
     answers.notes ??= {};
     if (pick && editor.value.trim()) answers.notes[q.key] = editor.value;
     else delete answers.notes[q.key];
@@ -326,6 +342,10 @@ function review() {
         "hint",
       ),
     );
+  screen.append(el("h2", "Your first build"), el("p", editorAdvice(answers)), el("p", stackAdvice(answers)), el("h3", "Try this in the preview"));
+  const steps = el("ol");
+  for (const step of kit.rehearsal) steps.append(el("li", step));
+  screen.append(steps);
   const log = el("details");
   log.append(el("summary", "Decision log · edit an answer"));
   stages.forEach((title, i) => {
@@ -408,8 +428,7 @@ function updateExplanation() {
       );
     const technology = el("details");
     technology.append(el("summary", "Technology choices and trade-offs"));
-    for (const [name, body] of technologyNotes)
-      technology.append(el("h3", name), el("p", body));
+    technology.append(el("p", stackAdvice(answers)));
     panel.append(technology);
   }
   region.append(panel);
@@ -482,6 +501,12 @@ function render() {
   );
   current.setAttribute("role", "status");
   content.append(current);
+  if (["editor", "agentPlan"].includes(q.key)) {
+    const route = el("p", editorAdvice(answers), "learning-note");
+    route.setAttribute("aria-live", "polite");
+    content.append(route);
+    for (const event of ["input", "change"]) content.addEventListener(event, () => { route.textContent = editorAdvice(answers); });
+  }
   content.addEventListener("input", () =>
     queueMicrotask(() => {
       current.textContent = "Decision: " + decision(q, answers);

@@ -8,6 +8,14 @@ Describe the smallest useful product. A preset gives you a worked starting point
 
 Include each participant in the first task. Extra roles bring extra access checks. Write what a learner, instructor or guest is allowed to see before designing a screen.
 
+## Which coding assistant do you already have?
+
+Start with access you already have. Open one project, try one task and check your included usage before comparing subscriptions.
+
+## Where would you like to work?
+
+Choose the place where you can see the files, inspect a change and open a preview. A visual app works without learning terminal commands.
+
 ## What should that person accomplish on their first visit?
 
 Choose one action with a visible finish. A small first release is easier to verify. Put useful secondary features in the deferred list so your agent can finish this path first.
@@ -24,6 +32,10 @@ Deferred features reduce the first release’s cost and data footprint. Keep the
 
 An account identifies a person. Authorization decides which record they may use. A personal device is a different boundary from a company workspace. Test with two unrelated identities when sharing is involved.
 
+## Does your app keep records between visits?
+
+A static page can deliver a lesson without storing visits. Keeping progress makes return visits useful, and introduces ownership, deletion and recovery work.
+
 ## How will people identify themselves?
 
 Email links reduce passwords but require dependable delivery and expiry. Passwords need reset and session handling. Test whether a consumed recovery link can be used a second time.
@@ -35,10 +47,6 @@ Pick the first realistic interruption: a duplicate submission, lost connection o
 ## What outcome should resolve that particular case?
 
 Define the user's next safe action. Blind retries can create duplicates. Reusing one operation ID and returning the saved result makes retries predictable.
-
-## Does your app keep records between visits?
-
-A static page can deliver a lesson without storing visits. Keeping progress makes return visits useful, and introduces ownership, deletion and recovery work.
 
 ## Which records and personal details are necessary?
 
@@ -84,36 +92,8 @@ Keeping familiar tools reduces migration cost. Starting fresh gives more freedom
 
 Related tables and constraints help keep shared orders, memberships and balances consistent. A collection of independent records can instead use a key-value or document store.
 
-## Technology trade-offs
+## Your starting tools
 
-### Next.js and TypeScript
+Start with one free or already-included coding tool. Use FREE_ACCOUNTS.md to compare the available allowance before subscribing. Choose a visual editor where you can open a folder and inspect changed files, such as VS Code with an available coding extension. Open the project folder, read START_HERE.md with the agent and ask it to show the first change before running it.
 
-Typed server and browser code can share models. TypeScript catches development mistakes; validate real requests at runtime and keep secrets in server-only modules.
-
-### PostgreSQL, Neon and Drizzle
-
-PostgreSQL constraints and transactions protect shared records. Neon hosts it and Drizzle helps version schema changes. Check plan limits, review migrations and rehearse rollback with old data.
-
-### IndexedDB
-
-Browser transactions and indexes are useful offline. Data is tied to the site and browser profile. Handle quota errors, version the schema and verify a backup on another profile.
-
-### SQLite
-
-A local SQL file gives transactions and simple deployment for a single-server demonstration. Durable hosting needs a persistent disk and independent backups. Multiple server replicas require a deliberate storage design.
-
-### Better Auth and email
-
-An identity library handles sessions, but product permissions still belong to your server. Email recovery introduces a delivery dependency. Test expiry and reuse with a test mailbox.
-
-### Railway and GitHub
-
-A hosted deploy and versioned source make rollback easier. Runtime secrets, database migrations, spending limits and recovery remain separate responsibilities.
-
-### Private object storage and Stripe
-
-Private buckets support large files and hosted checkout keeps card entry with the provider. Recheck download authorization and reconcile asynchronous payment events on the server.
-
-### next-intl
-
-Message keys and locale formatting simplify translation. Every supported locale adds content review, layout and keyboard tests.
+Use a shared relational store when users need the same records. For a fresh hobby prototype consider Neon Postgres. Confirm the choice, access rules and budget before provisioning.

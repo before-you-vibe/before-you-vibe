@@ -2,6 +2,9 @@ import { deviceStore } from "./decisions.js";
 import { courseStartingAnswers } from "./multiple.js";
 import { samples } from "./catalog.js";
 
+import { dashboardBase, dashboardTitle } from "./dashboard.js";
+import { agentChoices, editorChoices } from "./build-profile.js";
+
 const definitions = [
   [
     "crm",
@@ -101,6 +104,7 @@ const definitions = [
   ],
 ];
 export const presets = {
+  dashboard: { title: dashboardTitle, summary: dashboardBase.idea, answers: { ...dashboardBase, agentPlan: agentChoices[0], editor: editorChoices[0] } },
   portal: {
     title: "Client portal",
     summary: "Share private documents across client workspaces.",
@@ -136,6 +140,7 @@ for (const [
 ] of definitions) {
   const publicApp = ["booking", "shop", "courses", "community"].includes(key);
   const answers = {
+    editor: editorChoices[0], agentPlan: agentChoices[0],
     idea: summary,
     audience,
     workflow,
@@ -195,6 +200,7 @@ for (const [
 }
 // Familiar products illustrate each workflow while the kit stays vendor-independent.
 export const appExamples = {
+  dashboard: "Like an Excel PivotTable or a Power BI report, this dashboard filters invoices by month and shows the total behind each number.",
   portal: "In a client portal like SuiteDash or Moxo, a customer signs in to see the files and messages their service provider has shared with them.",
   tracker: "Readers use Goodreads and The StoryGraph to keep a list of books, mark what they have finished and look back at their reading history.",
   crm: "A sales team uses Salesforce or HubSpot to remember who it spoke to, when to follow up and which deals it has won.",

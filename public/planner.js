@@ -1,3 +1,4 @@
+import { changeDashboardMode, isDashboard } from "./dashboard.js";
 import { signature } from "./decisions.js";
 import { multiple, multiGuidance } from "./multiple.js";
 import { active, stages, questions } from "./catalog.js";
@@ -63,9 +64,19 @@ export function guidance(q, answers) {
       tip: "Pick the closest starting point. You can change every decision that follows.",
     };
   const options = q.options || suggestions[q.key] || [];
-  const pattern = Object.values(presets).find((p) =>
+  let pattern = Object.values(presets).find((p) =>
     [p.title, p.answers.idea].includes(answers.idea),
   );
+  if (pattern && isDashboard(answers))
+    pattern = {
+      ...pattern,
+      answers: {
+        ...changeDashboardMode(
+          pattern.answers,
+          answers.dashboardMode || pattern.answers.dashboardMode,
+        ),
+      },
+    };
   if (Object.hasOwn(multiple, q.key)) return multiGuidance(q.key, pattern);
   let first = "",
     tip = q.hint;

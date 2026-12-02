@@ -1,8 +1,8 @@
 # Verification log
 
-Catalog 0.5.0 · Brief revision 649ff92d
+Catalog 0.6.0 · Brief revision c9792ef5
 
-Keep the original expected results. For each run record Passed, Failed, Blocked or Not run, the implementation revision and redacted evidence. Recheck affected scenarios after changing the brief.
+Begin with FIRST_CHECK.md in your preview. Use the other checks with your agent. Keep the original expected results. For each run record Passed, Failed, Blocked or Not run, the implementation revision and redacted evidence. Recheck affected scenarios after changing the brief.
 
 ### V-01a · REQ-01
 
@@ -211,13 +211,13 @@ Actual result / evidence:
 ### V-40a · REQ-40
 
 Setup
-> Use fictional actors and a clean fixture for Personal reading log.
+> Start with an empty reading log and the fictional title North Pier.
 
 Action
-> Add one fictional title, reload, export, then import twice in a clean profile. Exactly one entry with its original date should appear.
+> Add North Pier, reopen the log, export a backup and import it twice into a fresh browser profile.
 
 Expected
-> Stable IDs preserve one entry per book after reimport.
+> The restored list has one North Pier with the original date.
 
 Method: Manual rehearsal or equivalent automated scenario
 Eligibility: Suggested inputs awaiting review

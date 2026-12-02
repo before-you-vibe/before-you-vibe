@@ -1,0 +1,118 @@
+import { presets } from "./presets.js";
+import { isDashboard, changeDashboardMode } from "./dashboard.js";
+
+// Each exercise describes the fixture the agent prepares and the outcome an owner can inspect.
+const practice = {
+  "Client portal": [
+    "Let Alex access an Acme file and a Birch file. Provide a separate manager session.",
+    "Download both files as Alex. In the manager window remove Alex from Acme. Reopen both file links in Alex’s window.",
+    "Acme denies the download after the agreed revocation time. The Birch file still opens.",
+  ],
+  "Personal reading log": [
+    "Start with an empty reading log and the fictional title North Pier.",
+    "Add North Pier, reopen the log, export a backup and import it twice into a fresh browser profile.",
+    "The restored list has one North Pier with the original date.",
+  ],
+  "Sales CRM": [
+    "Create one open deal called North Pier worth EUR 80 in an otherwise empty pipeline.",
+    "Open the deal in two sales windows. Mark it won in both. Reload the won report.",
+    "The report lists North Pier once and shows EUR 80.",
+  ],
+  "Booking calendar": [
+    "Give two test customers the same available 09:00 slot on the same date.",
+    "Open the slot in both windows before booking. Confirm it in the first, then try in the second. Refresh the calendar.",
+    "One booking reference exists. The other customer sees the slot is taken.",
+  ],
+  "Online store": [
+    "Prepare one sandbox product with stock 2, a test checkout and a safe way to replay its test payment notification.",
+    "Buy one item in test mode. Ask the agent to replay that same notification. Refresh the orders and stock screens.",
+    "One paid order appears and one item remains. No real card is needed.",
+  ],
+  "Project board": [
+    "Give two test contributors a task called Pack parcel in To do.",
+    "Open the task in both windows. Move it to Done in the first. Change the old copy in the second.",
+    "The second contributor sees the newer task before choosing whether to replace the change.",
+  ],
+  "Learning platform": [
+    "Enroll Anna and Bruno in a test course with two lessons. Give each a separate browser session.",
+    "Complete the first lesson twice as Anna. Refresh both learners’ progress screens.",
+    "Anna has one of two lessons complete. Bruno has zero. You can also practice at https://before-you-vibe-production.up.railway.app/learning-lab.",
+  ],
+  "Member community": [
+    "Prepare a moderator and a member with a thread called Picnic and one reply.",
+    "Open Picnic as the member. Hide it as the moderator. Refresh the thread and search for Picnic as the member.",
+    "The member sees neither the hidden post nor its reply. The moderator can review the decision.",
+  ],
+  "Inventory manager": [
+    "Give two staff accounts one remaining Blue Bolt in a test stockroom.",
+    "Open the item in both windows and try to issue the last unit from each. Refresh the stock ledger.",
+    "One issue appears. The remaining quantity is zero.",
+  ],
+  "Support desk": [
+    "Create a fictional requester ticket Lamp, a staff session and an unrelated requester.",
+    "As staff, add internal note Cost 12 and public reply On its way. Open the ticket as each requester.",
+    "The owner sees On its way only. The other requester cannot open Lamp.",
+  ],
+};
+export function firstCheck(lesson, a) {
+  const preset = Object.values(presets).find(
+    (entry) => entry.title === lesson?.[0],
+  );
+  const starting =
+    isDashboard(a) && preset
+      ? changeDashboardMode(preset.answers, a.dashboardMode)
+      : preset?.answers;
+  if (starting && a.workflow && a.workflow !== starting.workflow) {
+    return [
+      "Ask your agent for a preview, the fictional input for your customized workflow and a clean starting screen.",
+      a.workflow,
+      a.success ||
+        "Agree on the exact number, text or visible outcome before you begin.",
+    ];
+  }
+  if (lesson?.[0] === "Excel invoice dashboard") {
+    const sample =
+      "Open fixtures/invoices.xlsx from the ZIP in Excel or LibreOffice. The kit also includes the same rows in fixtures/invoices.csv. Always reset to these three rows before each run.";
+    if (a.store === "Yes" && a.access === "Several client workspaces")
+      return [
+        sample +
+          " Ask for separate Ada and Ben test sessions with invoices assigned by contractor.",
+        "Sign in as Ada and export all dates. Repeat as Ben. Open both exports in your spreadsheet app.",
+        "Ada has INV-101 and INV-103 (EUR 170). Ben has INV-102 (EUR 80). Each file contains only its contractor’s rows.",
+      ];
+    if (a.store === "Yes" && a.access === "One shared group")
+      return [
+        sample +
+          " Ask for two fictional team sessions sharing the same invoices.",
+        "Change INV-102 from 80 to 90 in the first session. Refresh the second session and select March 2026.",
+        "Both sessions show two March invoices totaling EUR 210. The April invoice is unchanged.",
+      ];
+    return [
+      sample,
+      "Import the file. Select March 2026, then April. Select February, which has no invoices.",
+      "March shows 2 invoices and EUR 200. April shows 1 and EUR 50. February shows 0 and EUR 0.",
+    ];
+  }
+  return (
+    practice[lesson?.[0]] || [
+      "Ask your agent to open a disposable preview with made-up data for the first user.",
+      a.workflow ||
+        "Agree one action with your agent and write it here before building.",
+      a.success ||
+        "Write the exact words, count or amount you expect before running this check.",
+    ]
+  );
+}
+export function checkMarkdown([setup, action, expected], id) {
+  return (
+    "# Your first check\n\nAfter the first working build, ask your agent to open a disposable preview, prepare the following fictional data and label each test window with its user. Keep your real records out of the rehearsal.\n\n1. Set up: " +
+    setup +
+    "\n2. In the preview: " +
+    action +
+    "\n3. Compare what you see: " +
+    expected +
+    "\n4. Open VERIFICATION.md at " +
+    id +
+    ". Write down what appeared and mark Passed or Failed. If you cannot start, mark Blocked and name the missing screen or fixture. Give the observation to your agent and repeat with fresh data after the fix.\n\nThis checks one workflow. Review the remaining implementation and release checks with your agent.\n"
+  );
+}

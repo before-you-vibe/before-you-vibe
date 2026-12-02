@@ -1,8 +1,8 @@
 # Verification log
 
-Catalog 0.5.0 · Brief revision 6855fce3
+Catalog 0.6.0 · Brief revision d2fd179f
 
-Keep the original expected results. For each run record Passed, Failed, Blocked or Not run, the implementation revision and redacted evidence. Recheck affected scenarios after changing the brief.
+Begin with FIRST_CHECK.md in your preview. Use the other checks with your agent. Keep the original expected results. For each run record Passed, Failed, Blocked or Not run, the implementation revision and redacted evidence. Recheck affected scenarios after changing the brief.
 
 ### V-01a · REQ-01
 
@@ -296,13 +296,13 @@ Actual result / evidence:
 ### V-40a · REQ-40
 
 Setup
-> Use fictional actors and a clean fixture for Client portal.
+> Let Alex access an Acme file and a Birch file. Provide a separate manager session.
 
 Action
-> Alex loses Acme access in the current session and can still download the Birch document.
+> Download both files as Alex. In the manager window remove Alex from Acme. Reopen both file links in Alex’s window.
 
 Expected
-> Only current members can read the document bytes.
+> Acme denies the download after the agreed revocation time. The Birch file still opens.
 
 Method: Manual rehearsal or equivalent automated scenario
 Eligibility: Suggested inputs awaiting review

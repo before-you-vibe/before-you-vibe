@@ -10,6 +10,7 @@ import { extname, resolve, sep } from "node:path";
 import { fullStarter } from "../public/starter.js";
 import { presets } from "../public/presets.js";
 import { buildKit } from "../public/kit.js";
+import { kitArchive } from "../public/kit-archive.js";
 import { zip } from "../public/zip.js";
 
 const downloads = new Map();
@@ -17,7 +18,7 @@ async function downloadBytes(id) {
   if (!downloads.has(id)) {
     const files =
       id === "starter" ? fullStarter() : buildKit(presets[id].answers).files;
-    downloads.set(id, Buffer.from(await zip(files).arrayBuffer()));
+    downloads.set(id, Buffer.from(await kitArchive(files).arrayBuffer()));
   }
   return downloads.get(id);
 }

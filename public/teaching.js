@@ -1,6 +1,7 @@
 import { presets } from "./presets.js";
 
 export const recipeLessons = {
+  dashboard: ["Excel invoice dashboard", "Keep the original workbook as the source while one person explores it.", "Shared corrections need a shared record. Contractor exports also need server-side authorization.", "Filter the sample invoices to March and compare the result with the spreadsheet.", "Start in browser memory for a private session. Add shared storage only when the same edits must reach other devices."],
   portal: [
     "Client portal",
     "Keep a workspace on every private document and validate current membership when serving the bytes.",
@@ -79,6 +80,10 @@ export function recipeFor(a) {
   return entry && recipeLessons[entry[0]];
 }
 export const explanations = {
+  dashboardMode: "Start with one workbook, share corrections across a team, or protect a separate export for each contractor. Each change brings a new responsibility.",
+  editor: "Choose the place where you can see the files, inspect a change and open a preview. A visual app works without learning terminal commands.",
+  agentPlan: "Start with access you already have. Open one project, try one task and check your included usage before comparing subscriptions.",
+  runtime: "Browser-only processing leaves the original file on the device. A server introduces a data transfer even when the app saves nothing.",
   idea: "Describe the smallest useful product. A preset gives you a worked starting point. A custom idea lets you keep different assumptions. Compare the sample audience with the people you actually expect.",
   audience:
     "Include each participant in the first task. Extra roles bring extra access checks. Write what a learner, instructor or guest is allowed to see before designing a screen.",
@@ -182,6 +187,7 @@ export function lessonMarkdown(lesson) {
 }
 
 export const boundaries = {
+  "Excel invoice dashboard": ["contractor", "billing workspace", "invoice", "March totals EUR 200 for the original workbook."],
   "Client portal": [
     "consultant",
     "client workspace",
