@@ -1,4 +1,8 @@
 export default [
+  ["No account needed", "Nessun account necessario", "Sin cuenta", "Sem conta", "Aucun compte requis"],
+  ["Local files or an embedded database on this device", "File locali o database integrato nel dispositivo", "Archivos locales o base integrada en el dispositivo", "Arquivos locais ou banco integrado no dispositivo", "Fichiers locaux ou base intégrée à cet appareil"],
+  ["Local app without a server", "Programma locale senza server", "Programa local sin servidor", "Programa local sem servidor", "Application locale sans serveur"],
+  ["Choose browser storage, a local app or a service for sync. Keep existing tools unless a change is agreed.", "Scegli browser, programma locale o servizio per la sincronizzazione. Conserva gli strumenti esistenti salvo modifiche concordate.", "Elige navegador, programa local o servicio de sincronización. Conserva las herramientas existentes salvo acuerdo de cambio.", "Escolha navegador, programa local ou serviço de sincronização. Preserve as ferramentas existentes salvo mudança combinada.", "Choisis le navigateur, une application locale ou un service de synchronisation. Garde les outils existants sauf modification convenue."],
   ["The idea", "L’idea", "La idea", "A ideia", "L’idée"],
   ["People & access", "Persone e accesso", "Personas y acceso", "Pessoas e acesso", "Personnes et accès"],
   ["Data & recovery", "Dati e ripristino", "Datos y recuperación", "Dados e recuperação", "Données et récupération"],

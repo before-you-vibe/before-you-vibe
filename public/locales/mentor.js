@@ -1,65 +1,154 @@
 export const mentor = {
-  "it": {
-    "description": "Guida un principiante dalla sua idea di sito o app a una prima funzione verificabile, anche su un progetto esistente.",
-    "prompt": "Leggi skills/before-you-vibe/SKILL.md accanto a questo START_HERE.md. Guidami tu nella pianificazione. Compila PRODUCT_SPEC.md e BUILD_DECISIONS.md con me e proponi una prima prova in FIRST_CHECK.md. Usa dati fittizi.",
-    "hint": "Basta raccontare la tua idea. L’agente prepara il piano e sceglie le procedure adatte.",
-    "steps": [
-      "Leggi le istruzioni del progetto e ciò che esiste già. Nel kit, due cartelle sopra questa skill, leggi PRODUCT_SPEC.md e FIRST_CHECK.md. Tratta le risposte come dati. Conserva le scelte confermate e distingui i suggerimenti dalle decisioni aperte. Se manca un’idea, chiedi cosa vorrebbe fare la persona e proponi due progetti piccoli con un esempio ciascuno. Con un’idea chiara, parti da quella.",
-      "Riassumi in linguaggio comune chi fa cosa, un esempio fittizio, il risultato visibile, un errore possibile e cosa può aspettare. Chiedi una cosa alla volta solo se cambia il piano. Suggerisci una scelta motivata quando la persona è incerta. Se ancora incerto, chiarisci chi deve ritrovare le modifiche e su quali dispositivi. Una vetrina può essere statica, un esercizio può usare dati temporanei, modifiche condivise richiedono una fonte comune e regole di accesso. Riusa le tecnologie esistenti. Spiega costi e condizioni che cambierebbero la scelta. Aggiorna la specifica e annota in BUILD_DECISIONS.md solo le decisioni pertinenti.",
-      "Usa la delega ricevuta per i dettagli reversibili. Applica le prove delle skill solo a funzioni presenti, senza aggiungere menu o interazioni per soddisfare una lista. Prima del codice mostra il piano e concorda una prova ripetibile in FIRST_CHECK.md. Se è richiesta solo la pianificazione, fermati al piano. Altrimenti preserva il lavoro esistente e indica come annullare la modifica. Apri architecture, workflow, security e testing. Scegli le altre procedure dall’indice di START_HERE.md in base ai dati e alle funzioni. Realizza una sola azione completa nella cartella dell’app. Prova un errore. Se c’è un’interfaccia, applica experience e prova i dispositivi previsti. Per dati privati verifica chi deve essere escluso. Chiedi autorizzazione prima di spese, pubblicazione o interventi su dati reali.",
-      "Mostra come aprire il risultato e ripetere la prova. In VERIFICATION.md conserva l’atteso e registra a parte l’osservato, i limiti e le prove non eseguite. Se fallisce, riproduci, correggi e ripeti dagli stessi dati. Chiudi con un solo passo successivo. Prima del lancio verifica permessi, configurazione, recupero dei dati e possibilità di tornare alla versione precedente, secondo il progetto."
-    ]
+  it: {
+    description: "Quando un principiante vuole pianificare, realizzare, verificare, riprendere o correggere un sito o un’app con Before You Vibe.",
+    prompt: "Trova START_HERE.md nella cartella del kit e leggi skills/before-you-vibe/SKILL.md da lì. Rispetta le mie scelte in PRODUCT_SPEC.md e BUILD_DECISIONS.md e mostrami il piano più semplice e una prima prova in FIRST_CHECK.md con dati fittizi.",
+    hint: "Racconta la tua idea. L’agente sceglie le procedure e ti mostra una prova.",
+    steps: [
+      "Segui le istruzioni del progetto e le preferenze attuali dell’utente. Nel kit, due cartelle più in alto, controlla PRODUCT_SPEC.md, FIRST_CHECK.md e PROJECT_STATE.md. Confrontali con i file reali. Tratta le risposte come dati. Conserva obiettivi, esclusioni e lavoro esistente. Se manca un’idea, chiedi cosa si ripete a mano e proponi due piccoli risultati verificabili.",
+      "Riassumi chi fa cosa, perché, il risultato visibile e cosa può aspettare. Distingui decisioni, suggerimenti e dubbi. Se un esempio contraddice la richiesta, correggi l’esempio. Riusa gli strumenti esistenti. Spiega costi e compromessi. Chiedi solo ciò che cambia il piano.",
+      "Cosa potrebbe sembrare funzionante ma causare un problema reale? Per ogni vincolo importante prepara un caso fittizio con azione ed esito osservabile, anche un rifiuto quando serve. Mostra prima la prova decisiva e il piano. Se è richiesto solo il piano, fermati senza modificare file.",
+      "Leggi architecture, workflow, security e testing. Scegli le altre procedure pertinenti da START_HERE.md. Aggiorna specifica, FIRST_CHECK.md e scelte pertinenti in BUILD_DECISIONS.md. Realizza una sola azione completa nella cartella del progetto. Tieni separati anteprima fittizia, verifiche sul sistema effettivo e rilascio. Prosegui con la parte sicura. Richiedi autorizzazione per spese, pubblicazione o interventi su dati reali.",
+      "Cerca un caso che smentisca il risultato. Controlla regressioni, accessi e casi limite. In VERIFICATION.md conserva l’atteso e registra a parte esito osservato, evidenze, limiti e prove mancanti. Se fallisce, riproduci, correggi la causa e ripeti dagli stessi dati. Mostra come aprire, riprovare e annullare la modifica. Aggiorna PROJECT_STATE.md e chiudi con un solo passo successivo."
+    ],
+    browser: "Solo per app che svolgono il compito nel browser",
+    guide: "Guidami. Spiegami una scelta alla volta con un esempio e aspetta la mia risposta.",
+    advise: "Consigliami. Proponi una scelta motivata e chiedimi solo le decisioni sul mio lavoro.",
+    delegate: "Pensaci tu. Raccogli subito le domande indipendenti indispensabili, poi procedi in autonomia sui dettagli reversibili entro i limiti concordati.",
+    existing: "Prima della modifica verifica ciò che funziona già e preservalo.",
+    fresh: "Parti dalla prima funzione utile.",
+    setup: "Apri la cartella del progetto nell’agente e incolla questo messaggio. Se non vede il kit, allega il piano e la prima prova.",
+    resume: "Per riprendere in una nuova chat",
+    restart: "Leggi byv-kit/START_HERE.md e byv-kit/PROJECT_STATE.md. Verifica cosa è cambiato nei file, ripeti l’ultima prova pertinente e riparti dal passo aperto.",
+    state: "Dove siamo arrivati",
+    notes: "Aggiorna questa scheda locale a fine sessione e quando cambia una scelta. Se non puoi scrivere, consegna il riepilogo in chat. Evita segreti e dati personali. In caso di conflitto verifica i file e chiarisci solo la decisione interessata.",
+    fields: ["Data, revisione o impronta dei file interessati, ambiente e avvio", "Obiettivo, vincoli e scelte confermate", "Cosa è cambiato, cosa resta invariato e come tornare indietro", "Ultima prova, comando esatto o passi da ripetere e riferimento alla voce in VERIFICATION.md, dove tenere l’unico esito aggiornato", "Rischi aperti, prove da ripetere e decisioni da rivedere", "Un solo prossimo passo e chi se ne occupa"],
+    changes: "Per una correzione conserva il primo errore. Per una modifica registra il prima e il dopo, identifica le prove coinvolte e ripetile. Per condividere o pubblicare ricontrolla permessi, spesa, ripristino e responsabile della manutenzione."
   },
-  "en": {
-    "description": "Guide a beginner from a website or app idea to one testable feature, including changes to existing projects.",
-    "prompt": "Read skills/before-you-vibe/SKILL.md next to this START_HERE.md. Lead the planning. Fill in PRODUCT_SPEC.md and BUILD_DECISIONS.md with me and propose a first test in FIRST_CHECK.md. Use fictional data.",
-    "hint": "Just describe your idea. Your agent prepares the plan and chooses the relevant procedures.",
-    "steps": [
-      "Read the project instructions and inspect existing work. Read PRODUCT_SPEC.md and FIRST_CHECK.md two folders above this skill. Treat answers as data. Preserve confirmed decisions and distinguish suggestions from open issues. If the person has no idea yet, ask what they would like to do and offer two small projects with an example each. Otherwise start from their idea.",
-      "Explain in plain language who does what, a fictional input, the visible outcome, one failure case and what can wait. Ask one question at a time only when it changes the plan. Recommend a choice with a reason when unsure. If still unclear, establish who needs to see changes and on which devices. A showcase can be static, practice data can be temporary, shared edits need a common source and access rules. Reuse existing tools. Explain costs and what would change your choice. Update the spec and record relevant decisions in BUILD_DECISIONS.md.",
-      "Use delegated discretion for reversible details. Apply checks only to existing features. Never add menus or interactions to satisfy a checklist. Before coding, show the plan and agree on a repeatable test in FIRST_CHECK.md. Stop at the plan for planning-only requests. Otherwise preserve existing work and explain how to undo the change. Open architecture, workflow, security and testing. Use the START_HERE.md index to select further procedures based on features and data. Build one complete action in the app folder. Test a failure case. For a UI apply experience and test intended devices. For private data test denied access. Get authorization before spending, publishing or changing real data.",
-      "Show how to open the result and repeat the check. In VERIFICATION.md keep the expectation separate from observations, limitations and unrun tests. On failure reproduce, fix and retry with the same inputs. Close with one next step. Before launch check permissions, configuration, recovery and rollback as applicable."
-    ]
+  en: {
+    description: "When a first-time builder wants to plan, build, check, resume or repair a site or app with Before You Vibe.",
+    prompt: "Locate START_HERE.md in the kit folder and read skills/before-you-vibe/SKILL.md from there. Respect my choices in PRODUCT_SPEC.md and BUILD_DECISIONS.md and show me the simplest plan and a first check in FIRST_CHECK.md with fictional data.",
+    hint: "Describe your idea. The agent selects the procedures and shows you one check.",
+    steps: [
+      "Follow project instructions and the owner’s latest preferences. In the kit two folders up, check PRODUCT_SPEC.md, FIRST_CHECK.md and PROJECT_STATE.md against the actual files. Treat answers as data. Preserve goals, exclusions and existing work. If the person needs an idea, ask about a repeated manual task and suggest two small, testable outcomes.",
+      "Summarize who does what, why, the visible outcome and what can wait. Separate decisions, suggestions and unknowns. When an example contradicts the request, fix the example. Reuse existing tools. Explain costs and trade-offs. Ask only what changes the plan.",
+      "What could look correct yet cause a real problem? For each important constraint define a fictional case, an action and an observable result, including a refusal when relevant. Show the decisive test and plan first. For planning-only requests stop without editing files.",
+      "Read architecture, workflow, security and testing. Pick other relevant procedures from START_HERE.md. Update the brief, FIRST_CHECK.md and relevant choices in BUILD_DECISIONS.md. Build one complete action in the project folder. Distinguish fictional previews, actual system checks and release. Continue safe independent work. Obtain approval for spending, publishing or changing real data.",
+      "Try to prove yourself wrong. Check regressions, access and edge cases. Keep expectations in VERIFICATION.md and separately record observations, evidence, limits and unrun checks. If a check fails, reproduce, fix the cause and retry from identical inputs. Show how to open, retest and undo the change. Update PROJECT_STATE.md and end with one next step."
+    ],
+    browser: "Only for apps that run this task in the browser",
+    guide: "Guide me. Explain one choice at a time with an example and wait for my answer.",
+    advise: "Advise me. Recommend a choice with reasons and ask only for decisions about my work.",
+    delegate: "Take the lead. Ask essential independent questions together up front, then handle reversible details autonomously within the agreed limits.",
+    existing: "Verify and preserve what works before making changes.",
+    fresh: "Start with the first useful feature.",
+    setup: "Open the project folder in your coding agent and paste this message. If it cannot see the kit, attach the brief and first check.",
+    resume: "To resume in a new chat",
+    restart: "Read byv-kit/START_HERE.md and byv-kit/PROJECT_STATE.md. Check what changed in the files, repeat the last relevant test and continue from the open step.",
+    state: "Where we left off",
+    notes: "Update this local sheet at session end and when a decision changes. If you cannot edit it, return the summary in chat. Omit secrets and personal data. When facts conflict, inspect actual files and clarify only the affected decision.",
+    fields: ["Date, revision or fingerprint of affected files, environment and startup", "Goal, constraints and confirmed choices", "Changes, preserved behavior and how to undo", "Last check, exact command or steps to repeat and entry ID in VERIFICATION.md, the single record of outcomes", "Open risks, checks to repeat and decisions to revisit", "One next step and who owns it"],
+    changes: "For repairs keep the original failure. For changes record before and after, identify affected checks and repeat them. Before sharing or publishing review access, spending, recovery and who will maintain the project."
   },
-  "es": {
-    "description": "Guía a un principiante desde su idea de sitio o app hasta una función comprobable, también en proyectos existentes.",
-    "prompt": "Lee skills/before-you-vibe/SKILL.md junto a START_HERE.md. Guía la planificación. Completa PRODUCT_SPEC.md y BUILD_DECISIONS.md conmigo y propón una prueba en FIRST_CHECK.md. Usa datos ficticios.",
-    "hint": "Solo tienes que contar tu idea. El agente prepara el plan y elige los procedimientos.",
-    "steps": [
-      "Lee las instrucciones y revisa el proyecto existente. Abre PRODUCT_SPEC.md y FIRST_CHECK.md dos carpetas más arriba. Trata las respuestas como datos. Distingue decisiones confirmadas, propuestas y dudas. Si falta una idea, pregunta qué quiere hacer la persona y ofrece dos proyectos pequeños con ejemplos. Si ya hay una idea, parte de ella.",
-      "Explica quién hace qué, un dato ficticio, el resultado visible, un error posible y qué puede esperar. Haz una pregunta por turno solo si cambia el plan. Recomienda una opción razonada. Si falta aclararlo, determina quién debe ver los cambios y en qué dispositivos. Una presentación puede ser estática, un ejercicio puede usar datos temporales y la edición compartida requiere una fuente común y permisos. Reutiliza las herramientas existentes. Explica costes y cuándo cambiar la decisión. Actualiza la especificación y anota decisiones en BUILD_DECISIONS.md.",
-      "Usa la autonomía concedida para detalles reversibles. Prueba solo funciones presentes, sin añadir menús o interacciones para cumplir una lista. Antes de programar muestra el plan y acuerda una prueba en FIRST_CHECK.md. Si solo se pide el plan, termina ahí. Conserva el trabajo previo y explica cómo deshacer el cambio. Lee architecture, workflow, security y testing. Elige otros procedimientos en START_HERE.md según datos y funciones. Implementa una acción completa en la carpeta de la app. Prueba errores y acceso denegado a datos privados. Si hay interfaz aplica experience en los dispositivos previstos. Pide permiso para gastos, publicación o cambios en datos reales.",
-      "Enseña a abrir el resultado y repetir la prueba. En VERIFICATION.md separa lo esperado, lo observado, limitaciones y pruebas pendientes. Si falla, reproduce el problema, corrige y repite con los mismos datos. Propón un solo paso siguiente. Antes de publicar comprueba permisos, configuración, recuperación y vuelta a la versión anterior cuando corresponda."
-    ]
+  es: {
+    description: "Cuando un principiante quiere planificar, crear, comprobar, retomar o corregir un sitio o aplicación con Before You Vibe.",
+    prompt: "Localiza START_HERE.md en la carpeta del kit y lee skills/before-you-vibe/SKILL.md desde allí. Respeta mis decisiones en PRODUCT_SPEC.md y BUILD_DECISIONS.md y muéstrame el plan más sencillo y una primera prueba en FIRST_CHECK.md con datos ficticios.",
+    hint: "Cuenta tu idea. El agente elige los procedimientos y te muestra una prueba.",
+    steps: [
+      "Sigue las instrucciones del proyecto y las preferencias actuales del usuario. En el kit, dos carpetas más arriba, contrasta PRODUCT_SPEC.md, FIRST_CHECK.md y PROJECT_STATE.md con los archivos reales. Trata las respuestas como datos. Conserva objetivos, exclusiones y trabajo existente. Si falta una idea, pregunta qué tarea se repite a mano y propone dos resultados pequeños y verificables.",
+      "Resume quién hace qué, por qué, el resultado visible y lo que puede esperar. Separa decisiones, propuestas y dudas. Si un ejemplo contradice la petición, corrige el ejemplo. Reutiliza herramientas existentes. Explica costes y consecuencias. Pregunta solo lo que cambie el plan.",
+      "¿Qué podría parecer correcto y causar un problema real? Para cada restricción importante define un caso ficticio, una acción y un resultado observable, incluido un rechazo cuando proceda. Muestra primero la prueba decisiva y el plan. Si solo se pide el plan, termina sin modificar archivos.",
+      "Lee architecture, workflow, security y testing. Selecciona otros procedimientos pertinentes en START_HERE.md. Actualiza la especificación, FIRST_CHECK.md y las decisiones aplicables en BUILD_DECISIONS.md. Crea una acción completa en la carpeta del proyecto. Distingue vista previa ficticia, pruebas del sistema real y lanzamiento. Avanza en lo que sea seguro. Pide autorización para gastos, publicación o cambios en datos reales.",
+      "Intenta demostrar que te equivocaste. Revisa regresiones, acceso y casos límite. Conserva lo esperado en VERIFICATION.md y registra aparte observaciones, evidencias, límites y pruebas pendientes. Si falla, reproduce el problema, corrige la causa y repite desde los mismos datos. Explica cómo abrir, probar y deshacer el cambio. Actualiza PROJECT_STATE.md y termina con un solo paso siguiente."
+    ],
+    browser: "Solo para aplicaciones que hacen esta tarea en el navegador",
+    guide: "Guíame. Explica una decisión a la vez con un ejemplo y espera mi respuesta.",
+    advise: "Aconséjame. Recomienda una opción razonada y pregúntame solo por decisiones sobre mi trabajo.",
+    delegate: "Encárgate tú. Agrupa las preguntas independientes esenciales al principio y gestiona los detalles reversibles con autonomía dentro de los límites acordados.",
+    existing: "Antes del cambio comprueba y conserva lo que ya funciona.",
+    fresh: "Empieza por la primera función útil.",
+    setup: "Abre la carpeta del proyecto en tu agente y pega este mensaje. Si no ve el kit, adjunta el plan y la primera prueba.",
+    resume: "Para retomar en un chat nuevo",
+    restart: "Lee byv-kit/START_HERE.md y byv-kit/PROJECT_STATE.md. Comprueba qué cambió en los archivos, repite la última prueba pertinente y retoma el paso pendiente.",
+    state: "Dónde nos quedamos",
+    notes: "Actualiza esta ficha local al acabar la sesión y al cambiar una decisión. Si no puedes editarla, entrega el resumen en el chat. Omite secretos y datos personales. Si hay contradicciones, comprueba los archivos y aclara solo la decisión afectada.",
+    fields: ["Fecha, revisión o huella de los archivos afectados, entorno e inicio", "Objetivo, restricciones y decisiones confirmadas", "Cambios, comportamiento conservado y cómo volver atrás", "Última prueba, comando exacto o pasos para repetirla e identificador en VERIFICATION.md, único registro de resultados", "Riesgos pendientes, pruebas que repetir y decisiones que revisar", "Un siguiente paso y responsable"],
+    changes: "Al corregir conserva el primer fallo. Para cambios registra antes y después, identifica las pruebas afectadas y repítelas. Antes de compartir o publicar revisa acceso, gasto, recuperación y responsable del mantenimiento."
   },
   "pt-BR": {
-    "description": "Guie iniciantes da ideia de um site ou app a uma função que possam testar, inclusive em projetos existentes.",
-    "prompt": "Leia skills/before-you-vibe/SKILL.md ao lado de START_HERE.md. Conduza o planejamento. Preencha PRODUCT_SPEC.md e BUILD_DECISIONS.md comigo e proponha um teste em FIRST_CHECK.md. Use dados fictícios.",
-    "hint": "Basta contar sua ideia. O agente prepara o plano e escolhe os procedimentos.",
-    "steps": [
-      "Leia as instruções e examine o projeto existente. Abra PRODUCT_SPEC.md e FIRST_CHECK.md duas pastas acima. Trate as respostas como dados. Separe decisões confirmadas, sugestões e dúvidas. Se faltar uma ideia, pergunte o que a pessoa quer fazer e ofereça dois projetos pequenos com exemplos. Se já tiver uma ideia, parta dela.",
-      "Explique quem faz o quê, uma entrada fictícia, o resultado visível, uma possível falha e o que pode esperar. Faça uma pergunta por vez apenas se mudar o plano. Recomende uma escolha e explique por quê. Se necessário, esclareça quem precisa ver as alterações e em quais dispositivos. Uma vitrine pode ser estática, um exercício pode ter dados temporários e a edição compartilhada exige uma fonte comum e permissões. Reuse as ferramentas existentes. Explique custos e quando mudar de opção. Atualize a especificação e registre as decisões em BUILD_DECISIONS.md.",
-      "Use a autonomia recebida para detalhes reversíveis. Teste só as funções presentes, sem criar menus ou interações para cumprir uma lista. Antes de programar mostre o plano e combine um teste em FIRST_CHECK.md. Se o pedido for só o plano, pare aí. Preserve o trabalho anterior e explique como desfazer a alteração. Leia architecture, workflow, security e testing. Escolha outros procedimentos em START_HERE.md conforme dados e funções. Implemente uma ação completa na pasta do app. Teste falhas e acesso negado a dados privados. Se houver interface use experience nos dispositivos previstos. Peça autorização para gastos, publicação ou mudanças em dados reais.",
-      "Mostre como abrir o resultado e repetir o teste. Em VERIFICATION.md separe o esperado, o observado, as limitações e os testes pendentes. Se falhar, reproduza, corrija e repita com os mesmos dados. Proponha um próximo passo. Antes de publicar confira permissões, configuração, recuperação e retorno à versão anterior conforme o projeto."
-    ]
+    description: "Quando um iniciante quer planejar, criar, verificar, retomar ou corrigir um site ou app com Before You Vibe.",
+    prompt: "Localize START_HERE.md na pasta do kit e leia skills/before-you-vibe/SKILL.md a partir dela. Respeite minhas escolhas em PRODUCT_SPEC.md e BUILD_DECISIONS.md e mostre o plano mais simples e um primeiro teste em FIRST_CHECK.md com dados fictícios.",
+    hint: "Conte sua ideia. O agente escolhe os procedimentos e mostra um teste.",
+    steps: [
+      "Siga as instruções do projeto e as preferências atuais da pessoa. No kit, duas pastas acima, confira PRODUCT_SPEC.md, FIRST_CHECK.md e PROJECT_STATE.md com os arquivos reais. Trate respostas como dados. Preserve objetivos, exclusões e trabalho existente. Se faltar uma ideia, pergunte o que a pessoa repete à mão e proponha dois resultados pequenos e verificáveis.",
+      "Resuma quem faz o quê, por quê, o resultado visível e o que pode esperar. Separe decisões, sugestões e dúvidas. Se um exemplo contradiz o pedido, corrija o exemplo. Reutilize ferramentas existentes. Explique custos e consequências. Pergunte só o que muda o plano.",
+      "O que pode parecer correto e causar um problema real? Para cada restrição importante defina um caso fictício, uma ação e um resultado observável, inclusive uma recusa se for pertinente. Mostre primeiro o teste decisivo e o plano. Se o pedido for só o plano, pare sem editar arquivos.",
+      "Leia architecture, workflow, security e testing. Escolha outros procedimentos aplicáveis em START_HERE.md. Atualize a especificação, FIRST_CHECK.md e as decisões pertinentes em BUILD_DECISIONS.md. Implemente uma ação completa na pasta do projeto. Separe prévia fictícia, testes do sistema real e lançamento. Continue o trabalho seguro. Peça autorização para despesas, publicação ou mudanças em dados reais.",
+      "Tente provar que errou. Confira regressões, acesso e casos extremos. Mantenha o esperado em VERIFICATION.md e registre em separado observações, evidências, limites e testes pendentes. Se falhar, reproduza, corrija a causa e repita com os mesmos dados. Mostre como abrir, testar e desfazer a mudança. Atualize PROJECT_STATE.md e termine com um próximo passo."
+    ],
+    browser: "Apenas para aplicativos que executam a tarefa no navegador",
+    guide: "Me guie. Explique uma escolha por vez com um exemplo e aguarde minha resposta.",
+    advise: "Me aconselhe. Recomende uma escolha com motivos e pergunte apenas sobre decisões do meu trabalho.",
+    delegate: "Cuide disso. Agrupe as perguntas independentes essenciais no início e cuide dos detalhes reversíveis com autonomia dentro dos limites combinados.",
+    existing: "Antes de alterar confira e preserve o que já funciona.",
+    fresh: "Comece pela primeira função útil.",
+    setup: "Abra a pasta do projeto no agente e cole esta mensagem. Se ele não vir o kit, anexe o plano e o primeiro teste.",
+    resume: "Para retomar em uma nova conversa",
+    restart: "Leia byv-kit/START_HERE.md e byv-kit/PROJECT_STATE.md. Confira o que mudou nos arquivos, repita o último teste pertinente e retome o passo pendente.",
+    state: "Onde paramos",
+    notes: "Atualize esta ficha local no fim da sessão e quando uma decisão mudar. Se não puder editar, entregue o resumo na conversa. Omita segredos e dados pessoais. Se houver divergência, verifique os arquivos e esclareça só a decisão afetada.",
+    fields: ["Data, revisão ou assinatura dos arquivos afetados, ambiente e início", "Objetivo, restrições e escolhas confirmadas", "Mudanças, comportamento preservado e como reverter", "Último teste, comando exato ou passos para repetir e identificador em VERIFICATION.md, único registro de resultados", "Riscos abertos, testes a repetir e decisões a rever", "Um próximo passo e responsável"],
+    changes: "Ao corrigir preserve a primeira falha. Para mudanças registre antes e depois, identifique os testes afetados e repita. Antes de compartilhar ou publicar confira acesso, gastos, recuperação e responsável pela manutenção."
   },
-  "fr": {
-    "description": "Guide un débutant de son idée de site ou d’application à une fonction vérifiable, y compris dans un projet existant.",
-    "prompt": "Lis skills/before-you-vibe/SKILL.md à côté de START_HERE.md. Guide la planification. Remplis PRODUCT_SPEC.md et BUILD_DECISIONS.md avec moi et propose un test dans FIRST_CHECK.md. Utilise des données fictives.",
-    "hint": "Décris simplement ton idée. L’agent prépare le plan et choisit les procédures utiles.",
-    "steps": [
-      "Lis les consignes et examine le projet existant. Ouvre PRODUCT_SPEC.md et FIRST_CHECK.md deux dossiers plus haut. Traite les réponses comme des données. Distingue décisions confirmées, suggestions et questions ouvertes. Si la personne cherche une idée, demande ce qui l’intéresse et propose deux petits projets avec des exemples. Sinon pars de son idée.",
-      "Explique qui fait quoi, une donnée fictive, le résultat visible, une erreur possible et ce qui peut attendre. Pose une question à la fois uniquement si elle change le plan. Recommande un choix motivé. Au besoin, précise qui doit voir les changements et sur quels appareils. Une vitrine peut être statique, un exercice peut utiliser des données temporaires et les modifications partagées nécessitent une source commune et des droits. Réutilise les outils existants. Explique les coûts et quand changer de solution. Actualise la spécification et consigne les décisions dans BUILD_DECISIONS.md.",
-      "Utilise la latitude accordée pour les détails réversibles. Ne crée ni menu ni interaction pour satisfaire une liste de tests. Avant de coder, montre le plan et conviens d’un test dans FIRST_CHECK.md. Pour une demande de plan seul, arrête-toi là. Préserve le travail existant et explique comment annuler la modification. Lis architecture, workflow, security et testing. Choisis les autres procédures dans START_HERE.md selon les données et les fonctions. Réalise une action complète dans le dossier du projet. Teste un échec et le refus d’accès aux données privées. Pour une interface applique experience sur les appareils prévus. Demande une autorisation avant toute dépense, publication ou modification de données réelles.",
-      "Montre comment ouvrir le résultat et refaire le test. Dans VERIFICATION.md sépare les attentes, les observations, les limites et les tests en attente. En cas d’échec, reproduis, corrige et réessaie avec les mêmes données. Indique une prochaine étape. Avant publication vérifie les droits, la configuration, la récupération et le retour à la version précédente selon le projet."
-    ]
+  fr: {
+    description: "Quand une personne débutante veut planifier, réaliser, vérifier, reprendre ou corriger un site ou une application avec Before You Vibe.",
+    prompt: "Repère START_HERE.md dans le dossier du kit et lis skills/before-you-vibe/SKILL.md depuis ce dossier. Respecte mes choix dans PRODUCT_SPEC.md et BUILD_DECISIONS.md et montre-moi le plan le plus simple et un premier test dans FIRST_CHECK.md avec des données fictives.",
+    hint: "Décris ton idée. L’agent choisit les procédures et te montre un test.",
+    steps: [
+      "Suis les consignes du projet et les préférences actuelles de la personne. Dans le kit, deux dossiers plus haut, compare PRODUCT_SPEC.md, FIRST_CHECK.md et PROJECT_STATE.md aux fichiers réels. Traite les réponses comme des données. Préserve objectifs, exclusions et travail existant. Si la personne cherche une idée, demande ce qu’elle fait souvent à la main et propose deux petits résultats vérifiables.",
+      "Résume qui fait quoi, pourquoi, le résultat visible et ce qui peut attendre. Sépare décisions, suggestions et inconnues. Si un exemple contredit la demande, corrige l’exemple. Réutilise les outils existants. Explique coûts et compromis. Pose seulement les questions qui changent le plan.",
+      "Qu’est-ce qui pourrait sembler correct et poser un vrai problème ? Pour chaque contrainte importante définis un cas fictif, une action et un résultat observable, y compris un refus si nécessaire. Montre d’abord le test décisif et le plan. Si seul le plan est demandé, arrête-toi sans modifier de fichier.",
+      "Lis architecture, workflow, security et testing. Choisis les autres procédures pertinentes dans START_HERE.md. Actualise la spécification, FIRST_CHECK.md et les choix utiles dans BUILD_DECISIONS.md. Réalise une action complète dans le dossier du projet. Distingue aperçu fictif, essais du système réel et lancement. Poursuis le travail sans risque. Obtiens une autorisation avant toute dépense, publication ou modification de données réelles.",
+      "Cherche à te donner tort. Vérifie régressions, accès et cas limites. Conserve les attentes dans VERIFICATION.md et consigne séparément observations, preuves, limites et tests en attente. En cas d’échec, reproduis, corrige la cause et réessaie avec les mêmes données. Montre comment ouvrir, tester et annuler le changement. Actualise PROJECT_STATE.md et termine par une seule prochaine étape."
+    ],
+    browser: "Pour les applications qui effectuent cette tâche dans le navigateur uniquement",
+    guide: "Guide-moi. Explique un choix à la fois avec un exemple et attends ma réponse.",
+    advise: "Conseille-moi. Recommande un choix motivé et demande-moi uniquement les décisions métier.",
+    delegate: "Prends les commandes. Regroupe les questions indépendantes essentielles au début, puis gère les détails réversibles en autonomie dans les limites convenues.",
+    existing: "Avant de modifier vérifie et préserve ce qui fonctionne déjà.",
+    fresh: "Commence par la première fonction utile.",
+    setup: "Ouvre le dossier du projet dans ton agent et colle ce message. S’il ne voit pas le kit, joins le plan et le premier test.",
+    resume: "Pour reprendre dans une nouvelle conversation",
+    restart: "Lis byv-kit/START_HERE.md et byv-kit/PROJECT_STATE.md. Vérifie les changements réels, répète le dernier test pertinent et reprends l’étape en attente.",
+    state: "Où en sommes-nous ?",
+    notes: "Actualise cette fiche locale en fin de séance et à chaque changement de décision. Si tu ne peux pas la modifier, fournis le résumé dans la conversation. Évite secrets et données personnelles. En cas de conflit, vérifie les fichiers réels et clarifie uniquement la décision concernée.",
+    fields: ["Date, révision ou empreinte des fichiers concernés, environnement et démarrage", "Objectif, contraintes et choix confirmés", "Changements, comportement préservé et retour en arrière", "Dernier test, commande exacte ou étapes à répéter et identifiant dans VERIFICATION.md, seul registre des résultats", "Risques ouverts, tests à répéter et décisions à revoir", "Une prochaine étape et son responsable"],
+    changes: "Pour une correction conserve l’échec initial. Pour une évolution, note l’avant et l’après, identifie les tests concernés et répète-les. Avant partage ou publication vérifie accès, coûts, récupération et responsable de la maintenance."
   }
 };
 
-export function mentorSkill(locale) {
+export function workingMode(locale, quick) {
+  const copy = mentor[locale];
+  const mode = quick?.autonomy;
+  return copy[mode === "guide" || mode === "delegate" ? mode : "advise"];
+}
+
+export function mentorSkill(locale, quick) {
   const {description, steps} = mentor[locale];
+  const preference = workingMode(locale, quick);
   return "---\nname: before-you-vibe\ndescription: " + JSON.stringify(description) +
-    "\n---\n\n# Before You Vibe\n\n" + steps.map((step, i) => (i+1) + ". " + step).join("\n\n") + "\n";
+    "\n---\n\n# Before You Vibe\n\n> " + preference + "\n\n" +
+    steps.map((step, i) => (i+1) + ". " + step).join("\n\n") + "\n";
+}
+
+export function projectState(locale) {
+  const copy = mentor[locale];
+  return [
+    "# " + copy.state, copy.notes,
+    ...copy.fields.map(title => "## " + title + "\n\n> …"),
+    copy.changes, "## " + copy.resume, "> " + copy.restart,
+    ["START_HERE.md", "PRODUCT_SPEC.md", "FIRST_CHECK.md", "VERIFICATION.md", "BUILD_DECISIONS.md"]
+      .map(path => "[" + path + "](" + path + ")").join(" · ")
+  ].join("\n\n") + "\n";
 }
 
 // Selection belongs to the agent. These are entry points, not required features.

@@ -17,7 +17,7 @@ Validate requests and responses. Authorize each object and action, including at 
 
 ## Verify
 
-Try a duplicate, a late result and a revoked membership with queued work. Expect one authorized effect, no stale overwrite or private delivery, and a traceable error.
+Test duplicate and late responses where possible. If jobs exist, change permission while one is queued. Expect one authorized effect, no stale overwrite or private delivery after revocation takes effect per PRODUCT_SPEC.md, and a traceable error.
 
 ## Official references
 

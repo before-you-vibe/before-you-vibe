@@ -70,7 +70,7 @@ export function customRehearsal(lesson, a) {
       : preset?.answers;
   const changed = (key) => (a[key] || "") !== (starting?.[key] || "");
   return Boolean(starting && (["workflow", "success", "access", "store", "runtime", "storage", "distribution"].some(changed) ||
-    (lesson[0] === "Client portal" && (changed("membership") || changed("files")))));
+    (lesson[0] === "Client portal" && (changed("membership") || changed("files") || changed("remove")))));
 }
 function rehearsalSteps(lesson, a, locale) {
   const t = (english) => kitText(locale, english);

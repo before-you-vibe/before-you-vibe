@@ -1,5 +1,8 @@
+import { previewKit, dataExpectations } from "./quick-kit.js";
+import { quality } from "./locales/quality.js";
+import { approvedPlan } from "./project-plan.js";
 import { approvedTurns } from "./interview-state.js";
-import { decision, isDevicePlan, sharedStore } from "./decisions.js";
+import { decision, isDevicePlan, nativePlan, positiveLogin, sharedStore } from "./decisions.js";
 import {
   boundaries,
   recipeFor,
@@ -25,13 +28,33 @@ const quote = (value) =>
     .join("\n");
 const value = (a, k) => a[k]?.trim() || "";
 const check = (start, action, expected) => ({ start, action, expected });
+function revision(snapshot) {
+  let hash = 2166136261;
+  for (const ch of new TextEncoder().encode(snapshot))
+    hash = Math.imul(hash ^ ch, 16777619);
+  return (hash >>> 0).toString(16).padStart(8, "0");
+}
+
 export function buildKit(input, locale = "en") {
+  const q = quality(locale);
   const t = (message) => kitText(locale, message);
   const m = (message, values) => kitMessage(locale, message, values);
   const p = (message) => plannerText(locale, message);
   const answer = (key, text) => plannerAnswer(locale, key, text);
   const question = (key) => p(fields.find((q) => q.key === key).title);
   const fields = visible(input);
+  if (input.quick && !input.interview && ["idea","workflow","success"].every(key =>
+      decision(fields.find(f => f.key === key),input) === "Confirmed")) {
+    const {idea, workflow, success} = input;
+    const brief = approvedPlan({...input.quick, idea, workflow, success});
+    const rev = revision(JSON.stringify([VERSION, brief]));
+    const stamp = t("Catalog") + " " + VERSION + " · " + t("Brief revision") + " " + rev;
+    return {
+      ...previewKit(brief, locale, stamp, quote), revision: rev,
+      confirmed: fields.filter(f => Object.hasOwn(brief.confirmed, f.key)),
+      open: fields.filter(f => !Object.hasOwn(brief.confirmed, f.key)), suggested: []
+    };
+  }
   const turns = approvedTurns(input, fields);
   const approved = turns.map(turn => turn.proposal);
   const lastSummary = approved.findLastIndex(proposal => proposal.complete);
@@ -39,6 +62,7 @@ export function buildKit(input, locale = "en") {
   const supplemented = approved.map(proposal => proposal.extension?.targetSkill).filter(Boolean);
   const local = isDevicePlan(input);
   const ephemeral = browserOnly(input);
+  const native = nativePlan(input);
   const lesson = recipeFor(input);
   const state = (key) =>
     decision(
@@ -52,7 +76,15 @@ export function buildKit(input, locale = "en") {
     quote(a[key] ? answer(key, a[key]) : t("Open")) +
     (detail(key) ? "\n\n" + t("Owner detail") + "\n" + quote(detail(key)) : "");
   const unresolved = (key) => state(key) === "Undecided";
-  const boundaryKeys = fields.filter(q => ["access", "store", "runtime", "storage"].includes(q.key)).map(q => q.key);
+  const topics = dataTopics(a);
+  // Older briefs may have no storage field. Keep explicit local or hosted choices and accepted interview guidance.
+  const established = native || positiveLogin(a.signin) ||
+    topics.some(id => ["neon", "supabase", "firestore", "aiven"].includes(id)) ||
+    recommended.some(key => ["neon", "api", "hosting"].includes(key));
+  const boundaryKeys = fields.map(field => field.key).filter(key =>
+    ["access", "store", "runtime"].includes(key) || (key === "storage" && (a.storage || !established)));
+  const publicPage = a.access === "Public readers" && a.store === "No" && !positiveLogin(a.signin);
+  const offline = local || ephemeral || native;
   const openBoundary = boundaryKeys.filter(unresolved);
   const planning = openBoundary.length > 0;
   const rows = [];
@@ -73,7 +105,7 @@ export function buildKit(input, locale = "en") {
       ),
     ],
   );
-  if (!local && !ephemeral)
+  if (!offline && !publicPage)
     add("02", "Access boundary", ["access"], planning ? null : "identity", [
       check(
         t("Two independent test identities and a fixture owned by the first."),
@@ -89,7 +121,7 @@ export function buildKit(input, locale = "en") {
         }[a.access],
       ),
     ]);
-  if (!local && !ephemeral && !planning)
+  if (!offline && !publicPage && !planning)
     add("03", "Sign-in and recovery", ["signin"], "identity", [
       check(
         t("A new test profile with the stated identity method."),
@@ -97,15 +129,15 @@ export function buildKit(input, locale = "en") {
         answer("signin", a.signin),
       ),
     ]);
-  if (["Several client workspaces", "One shared group"].includes(a.access)) {
-    const multi = a.access === "Several client workspaces";
-    const keys = ["roles", "remove", ...(multi ? ["membership"] : [])];
-    const timing =
-      a.remove === "On the next request"
+  const timing =
+    a.remove === "On the next request"
         ? t("Make a new request in the already-open session.")
         : a.remove === "At the end of the current session"
           ? t("End the existing session, sign in again, and request the record.")
           : t("Confirm revocation timing with the owner before running.");
+  if (["Several client workspaces", "One shared group"].includes(a.access)) {
+    const multi = a.access === "Several client workspaces";
+    const keys = ["roles", "remove", ...(multi ? ["membership"] : [])];
     const checks = [
       check(
         multi && a.membership === "Yes"
@@ -219,7 +251,7 @@ export function buildKit(input, locale = "en") {
     "21",
     "Operating limits",
     ["distribution", "markets", "budget"],
-    planning ? null : "hosting",
+    planning || native ? null : "hosting",
     [
       check(
         t("The owner has the current provider terms and expected usage."),
@@ -283,6 +315,10 @@ export function buildKit(input, locale = "en") {
         t("Trace who can use the input, where it may be processed and what may remain after closing the app."),
         t("The owner records the open access and storage choices before the implementation handles real data.")),
     ], "review");
+  else if (native || publicPage)
+    add("23", native ? "Local device security" : "Access boundary", ["access", "store"], "security", [
+      check(t("Open a fresh preview with fictional input."), q(native ? "native" : "public"), q(native ? "nativeResult" : "publicResult")),
+    ]);
   else if (ephemeral)
     add(
       "23",
@@ -313,19 +349,18 @@ export function buildKit(input, locale = "en") {
         t("Server handlers enforce each identity’s access; logs contain no session secrets."),
       ),
     ]);
-  const topics = dataTopics(a);
   const existingPostgres = topics.includes("postgres");
   if (!planning && existingPostgres && a.store === "Yes" &&
       ["One shared group", "Several client workspaces"].includes(a.access))
     add(
       "32",
       "Proposed tenant table policies",
-      ["access", "existing"],
+      ["access", "existing", "remove"],
       "rls",
       [
         check(
-          t("Two fictional workspaces and a restricted runtime identity on the chosen PostgreSQL access path."),
-          t("Read and edit through the actual driver or Data API with the agreed roles. Revoke one membership and repeat at the agreed time in the same session."),
+          a.access === "One shared group" ? q("group") : t("Two fictional workspaces and a restricted runtime identity on the chosen PostgreSQL access path."),
+          q("driver") + " " + timing,
           t("Only authorized records are visible. A reader cannot change them. Revocation removes only the specified access."),
         ),
       ],
@@ -358,11 +393,13 @@ export function buildKit(input, locale = "en") {
       t("Both runs meet the agreed time and produce the expected result. Record any missed target with its measured value."),
     ),
   ]);
-  add("42", "Release and recovery rehearsal", ["workflow", "distribution", ...boundaryKeys], planning ? null : "hosting", [
+  add("42", "Release and recovery rehearsal", ["workflow", "distribution", ...boundaryKeys], planning || native ? null : "hosting", [
     planning
       ? check(t("A fictional input for the first task."),
         t("Resolve the open access and storage choices before selecting a release rehearsal."),
         t("The agreed delivery method determines where the first task will be repeated."))
+      : native
+      ? check(t("Open a fresh preview with fictional input."),q("native"),q("nativeResult"))
       : local || ephemeral
       ? check(
         t("The distributed build in a fresh browser profile with the fictional input."),
@@ -382,9 +419,10 @@ export function buildKit(input, locale = "en") {
     "workflow",
     [check(...rehearsal)],
   );
-  // The chosen procedure supplies the same check in the brief and in the agent's instructions.
+  // A procedure is an action. The expected result must be separately observable.
   function procedure(id, skill, keys) {
-    const [title, , setup, action, expected] = translatedProcedure(skill, playbooks[skill], locale);
+    const [title, , setup, , action] = translatedProcedure(skill, playbooks[skill], locale);
+    const expected = skill === "data-access" ? dataExpectations(topics,q) : q(skill);
     add(id, title, keys, skill, [check(setup, action, expected)]);
   }
   procedure("50", "architecture", ["workflow"]);
@@ -392,9 +430,11 @@ export function buildKit(input, locale = "en") {
   if (!unresolved("languages")) procedure("52", "localization", ["languages"]);
   if (!planning) {
     if (a.store === "Yes") procedure("53", "data-access", ["store", "access"]);
-    if (topics.includes("neon") && a.store === "Yes") procedure("31", "neon", ["existing"]);
-    if (!local && !ephemeral) {
-      if (a.runtime === "On a server" || a.store === "Yes" || a.signin)
+    if (topics.includes("neon") && a.store === "Yes" && !offline) procedure("31", "neon", ["existing"]);
+    if (!offline && !publicPage) {
+      if (a.runtime === "On a server" || a.storage === sharedStore ||
+          ["One shared group", "Several client workspaces"].includes(a.access) ||
+          (a.store === "Yes" && (a.access === "Public readers" || positiveLogin(a.signin))))
         procedure("54", "api", boundaryKeys);
       if (!unresolved("distribution")) procedure("55", "operations", ["distribution"]);
     }
@@ -441,10 +481,7 @@ export function buildKit(input, locale = "en") {
       detail(q.key) ? [q.key, a[q.key], detail(q.key)] : [q.key, a[q.key]],
     ),
   ]);
-  let hash = 2166136261;
-  for (const ch of new TextEncoder().encode(snapshot))
-    hash = Math.imul(hash ^ ch, 16777619);
-  const rev = (hash >>> 0).toString(16).padStart(8, "0");
+  const rev = revision(snapshot);
   const stamp = t("Catalog") + " " + VERSION + " · " + t("Brief revision") + " " + rev;
   const files = {
     "PRODUCT_SPEC.md":
@@ -468,6 +505,8 @@ export function buildKit(input, locale = "en") {
   const fitsBoundary = key => {
     if (rows.some(row => row.skill === key)) return true;
     if (planning) return false;
+    if (native && ["neon", "rls", "identity", "ownership", "api", "operations", "hosting", "indexeddb"].includes(key)) return false;
+    if (publicPage && ["identity","api","ownership","operations"].includes(key)) return false;
     if (key === "indexeddb" && (a.access !== "Just the owner" || a.storage === sharedStore)) return false;
     if (key === "files" && a.files === "No") return false;
     if (key === "rls" && !existingPostgres) return false;

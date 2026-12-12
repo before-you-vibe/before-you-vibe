@@ -1,17 +1,28 @@
 export const deviceStore = "On one device with IndexedDB";
 export const sharedStore = "On a server for sync or account recovery";
-export function canUseDeviceStore(a) {
-  return (
-    a.store === "Yes" &&
-    a.access === "Just the owner" &&
-    a.stack === "Starting fresh" &&
-    a.files === "No" &&
-    a.relational === "No" &&
-    a.distribution === "Hobby project"
-  );
+export const nativeStore = "Local files or an embedded database on this device";
+export const nativeRuntime = "Local app without a server";
+export const canUseDeviceStore = a =>
+  a.store === "Yes" && a.access === "Just the owner" && Boolean(a.stack);
+export const isDevicePlan = a => canUseDeviceStore(a) && a.storage === deviceStore;
+
+export function nativePlan(a) {
+  if (a.access !== "Just the owner") return false;
+  if (a.store === "No") return a.runtime === nativeRuntime;
+  if (!canUseDeviceStore(a) || a.storage === sharedStore || isDevicePlan(a)) return false;
+  if (a.storage === nativeStore) return true;
+  // Older briefs may have no storage choice. Infer only the checks to suggest, never a new service.
+  const stack = a.stack === "Keep an existing stack" ? a.existing || "" : "";
+  const context = [stack, a.idea, a.workflow].join(" ");
+  const remote = /https?:|\b(api|hosted|hosting|web|backend|cloud|django|flask|rails|laravel|supabase|sync)\b/i.test(context) ||
+    /\bserver\b/i.test(context.replace(/(?:senza|nessun|no|without|sin|sem|sans) (?:un |a )?server/gi,""));
+  return !remote && (/\b(offline|desktop|cli|terminal\w*|locale|local|macos|standalone|pstore)\b/i.test(context) ||
+    (/sqlite/i.test(stack) && !positiveLogin(a.signin)));
 }
-export const isDevicePlan = (a) =>
-  canUseDeviceStore(a) && a.storage === deviceStore;
+
+export function positiveLogin(value = "") {
+  return value.split("\n").some(line => Boolean(line.trim()) && !/^(?:no|none|anonymous|n\/a|not required|public only|nessun\w*|senza|anonim\w*|non serv\w*|non richiest\w*|sin|ningun\w*|sem|nenhum\w*|sans|aucun\w*|anonyme)\b/i.test(line.trim()));
+}
 export const signature = (a, k) =>
   JSON.stringify([a[k]?.trim() || "", a.notes?.[k]?.trim() || ""]);
 const uncertainAnswers = new Set([

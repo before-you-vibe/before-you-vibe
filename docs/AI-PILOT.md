@@ -11,6 +11,12 @@ MiniMax sponsors optional AI help for invited Before You Vibe testers. The same 
 
 Opening the panel or checking available providers makes no inference request. The hosted server checks the invitation, same origin, provider and scope before spending an attempt. A failed request leaves the draft available. BYV sends the chosen context to the international MiniMax API. The access code and provider key stay out of the model prompt. The tutor does not store visitor messages or model replies in the quota database. MiniMax’s processing is governed by its agreement and privacy policy. [MiniMax API privacy policy](https://platform.minimax.io/protocol/privacy-policy)
 
+## Evaluate the proposed plan
+
+The personalized interview and MCP client share a planning instruction. It asks for the actual action, any exclusions, and what must keep working in an existing project. It adapts the level of explanation to the participant’s preference. A request to delegate reversible decisions does not approve any proposed kit change or external action. A concrete proposal should include a fictional example, the action to try and an observable result, including one important failure or denied action. The checks remain unrun until someone actually performs them.
+
+For the opt-in evaluation, use the [ten-person protocol](PILOT.md) and its [offline sheet](pilot-review.html). Both the public guide and the private interview produce plans for a separate coding agent. Changing the system instruction does not add fields to the submitted context, change the quota or require another inference. The actual quality of provider responses remains a participant observation.
+
 ## Operator settings
 
 The production Worker accepts MiniMax only. In Cloudflare, keep the two required values as encrypted Worker secrets. Store the digest list separately from the API credential.

@@ -1,6 +1,6 @@
 # Ten decisions for the first release
 
-Read the repository instructions, manifests, migrations and product brief first. For each decision, write one line with the choice, reason and evidence or check ID. If it is outside this release, name what would make you revisit it. For an unknown, name who can decide and which work depends on it. Continue independent work with fictional data.
+Read the repository instructions, manifests, migrations and product brief first. For each decision, write one line with the choice, reason and evidence or check ID. If it is outside this release, name what would make you revisit it. For an unknown, name who can decide and which work depends on it. Continue independent work with fictional data. For changes, mark affected tests to repeat in PROJECT_STATE.md. Keep the prior observations.
 
 Example for a personal invoice viewer — Process in browser memory. Closing the tab clears the rows. Revisit storage when a second person needs to edit the same invoices.
 
@@ -22,7 +22,7 @@ Identify the launch markets, people, data flows and paid or regulated features. 
 
 ## 3. Ownership and tenants
 
-Decide whether records belong to a person, a shared group, a customer workspace or the public before defining keys. For shared records, name who may invite or revoke. If multiple memberships are allowed, remove one and verify the other still works. For exclusive membership, try a second assignment and confirm the original is preserved. Include exports and pending jobs when present.
+Decide whether records belong to a person, a shared group, a customer workspace or the public before defining keys. For shared records, name who may invite or revoke. If multiple memberships are allowed, remove one and verify the other still works. For exclusive membership, try a second assignment and confirm the original is preserved. Include exports and pending jobs when present. Confirm when revocation takes effect in PRODUCT_SPEC.md. Apply the same timing to each test.
 
 [ownership](skills/ownership/SKILL.md) · [files](skills/files/SKILL.md)
 
@@ -80,6 +80,6 @@ Agree a representative input size and acceptable wait for the slowest important 
 
 Record the revision, reproducible run command and expected outcome. For a hosted service, name who responds to failures, what signal they see and when to roll back. Rehearse a failed task and recovery in staging. For a local tool, reopen the distributed build in a fresh profile and repeat the first check.
 
-[testing](skills/testing/SKILL.md) · [operations](skills/operations/SKILL.md) · [hosting](skills/hosting/SKILL.md) · [VERIFICATION.md](VERIFICATION.md)
+[testing](skills/testing/SKILL.md) · [operations](skills/operations/SKILL.md) · [hosting](skills/hosting/SKILL.md) · [VERIFICATION.md](VERIFICATION.md) · [PROJECT_STATE.md](PROJECT_STATE.md)
 
 > …

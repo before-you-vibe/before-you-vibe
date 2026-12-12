@@ -92,6 +92,10 @@ Keeping familiar tools reduces migration cost. Starting fresh gives more freedom
 
 Related tables and constraints help keep shared orders, memberships and balances consistent. A collection of independent records can instead use a key-value or document store.
 
+## Where should the personal records live?
+
+IndexedDB is a transactional, indexed object store on one browser origin. It avoids network latency and hosting costs, but browser quotas, eviction, device loss and lack of automatic sync matter. A managed database adds network dependency and operating limits in exchange for central coordination. Test export and import before trusting either choice.
+
 ## Your starting tools
 
 Start with one free or already-included coding tool. Use FREE_ACCOUNTS.md to compare the available allowance before subscribing. Choose a visual editor where you can open a folder and inspect changed files, such as VS Code with an available coding extension. Open the project folder, read START_HERE.md with the agent and ask it to show the first change before running it.

@@ -4,29 +4,29 @@ export const skillCopy = {
     "it": [
       "Progettare la modifica più semplice",
       "Prima di scegliere strumenti o cambiare la struttura del progetto.",
-      "Leggi istruzioni, dipendenze, test e modifiche in corso. Segui la prima azione dall’ingresso al risultato e identifica chi controlla ogni dato.",
-      "Rispetta le convenzioni. Separa le regole del prodotto da interfaccia e servizi esterni. Preferisci una pagina statica, un programma locale o un solo servizio finché un vincolo non richiede altro. Annota compromesso, costo, rischio e via di ritorno. Mantieni modifiche piccole, versionate e revisionabili. Preserva il lavoro altrui.",
+      "Leggi istruzioni, dipendenze, test e modifiche in corso. Segui la prima azione dall’ingresso al risultato e identifica chi controlla ogni dato. Su un progetto esistente esegui prima il flusso attuale. Identifica chi lo usa e i formati salvati. Conserva una prova ripetibile e i comportamenti da preservare.",
+      "Rispetta le convenzioni. Separa le regole del prodotto da interfaccia e servizi esterni. Preferisci una pagina statica, un programma locale o un solo servizio finché un vincolo non richiede altro. Annota compromesso, costo, rischio e via di ritorno. Mantieni modifiche piccole, versionate e revisionabili. Preserva il lavoro altrui. Valuta separatamente ambiente di esecuzione, persistenza, rete e condivisione. Identifica il ruolo effettivo di ogni servizio. Salvare in locale non richiede di per sé API.",
       "Ripercorri l’azione. Un collaboratore deve poter partire da una copia pulita, seguire un comando o passo documentato e annullare la modifica senza perdere il lavoro esistente."
     ],
     "es": [
       "Diseñar el cambio mínimo",
       "Antes de elegir herramientas o cambiar la estructura del proyecto.",
-      "Lee instrucciones, dependencias, pruebas y cambios pendientes. Sigue la primera acción y localiza al responsable de cada dato.",
-      "Respeta las convenciones. Separa reglas, interfaz y servicios externos. Prefiere una página estática, un programa local o un servicio hasta que una restricción exija más. Anota coste, riesgo, alternativa y reversión. Mantén cambios pequeños, versionados y revisables. Conserva el trabajo ajeno.",
+      "Lee instrucciones, dependencias, pruebas y cambios pendientes. Sigue la primera acción y localiza al responsable de cada dato. En un proyecto existente ejecuta primero el flujo actual. Identifica quién lo usa y los formatos guardados. Conserva una prueba repetible y los comportamientos esperados.",
+      "Respeta las convenciones. Separa reglas, interfaz y servicios externos. Prefiere una página estática, un programa local o un servicio hasta que una restricción exija más. Anota coste, riesgo, alternativa y reversión. Mantén cambios pequeños, versionados y revisables. Conserva el trabajo ajeno. Decide por separado ejecución, persistencia, red y uso compartido. Identifica la función real de cada servicio. Guardar en local por sí solo no exige una API.",
       "Repite la acción. Otra persona debe poder iniciar una copia limpia con un paso documentado y revertir el cambio sin perder trabajo."
     ],
     "pt-BR": [
       "Projetar a menor mudança útil",
       "Antes de escolher ferramentas ou mudar a estrutura do projeto.",
-      "Leia instruções, dependências, testes e mudanças pendentes. Siga a primeira ação e identifique quem controla cada dado.",
-      "Respeite as convenções. Separe regras, interface e serviços externos. Prefira uma página estática, um programa local ou um serviço até que um requisito exija mais. Registre custo, risco, alternativa e reversão. Faça mudanças pequenas, versionadas e revisáveis. Preserve o trabalho alheio.",
+      "Leia instruções, dependências, testes e mudanças pendentes. Siga a primeira ação e identifique quem controla cada dado. Em um projeto existente execute o fluxo atual primeiro. Identifique quem o usa e os formatos salvos. Guarde um teste repetível e os comportamentos a preservar.",
+      "Respeite as convenções. Separe regras, interface e serviços externos. Prefira uma página estática, um programa local ou um serviço até que um requisito exija mais. Registre custo, risco, alternativa e reversão. Faça mudanças pequenas, versionadas e revisáveis. Preserve o trabalho alheio. Decida separadamente execução, persistência, rede e compartilhamento. Identifique o papel real de cada serviço. Salvar localmente por si só não exige API.",
       "Repita a ação. Outra pessoa deve conseguir iniciar uma cópia limpa com uma etapa documentada e desfazer a alteração sem perder trabalho."
     ],
     "fr": [
       "Concevoir le changement minimal",
       "Avant de choisir les outils ou de modifier la structure du projet.",
-      "Lis les consignes, dépendances, tests et changements en cours. Suis la première action et repère qui contrôle chaque donnée.",
-      "Respecte les conventions. Sépare règles métier, interface et services externes. Préfère une page statique, un programme local ou un service tant qu’aucune contrainte n’exige plus. Note compromis, coût, risque et retour arrière. Garde des changements courts, versionnés et faciles à relire. Préserve le travail existant.",
+      "Lis les consignes, dépendances, tests et changements en cours. Suis la première action et repère qui contrôle chaque donnée. Dans un projet existant exécute d’abord le parcours actuel. Identifie ses utilisateurs et les formats enregistrés. Garde un test reproductible et les comportements à préserver.",
+      "Respecte les conventions. Sépare règles métier, interface et services externes. Préfère une page statique, un programme local ou un service tant qu’aucune contrainte n’exige plus. Note compromis, coût, risque et retour arrière. Garde des changements courts, versionnés et faciles à relire. Préserve le travail existant. Distingue exécution, stockage durable, réseau et partage. Vérifie le rôle réel de chaque service. Un stockage local seul ne requiert pas d’API.",
       "Refais le parcours. Une autre personne doit pouvoir démarrer une copie propre avec une étape documentée et annuler la modification sans perte."
     ]
   },
@@ -34,28 +34,28 @@ export const skillCopy = {
     "it": [
       "Prima azione utile",
       "Per trasformare un’idea vaga in un risultato osservabile.",
-      "Descrivi una persona, un dato fittizio, un’azione e il risultato nelle sue parole. Indica un errore e una funzione da rinviare.",
+      "Descrivi una persona, un dato fittizio, un’azione e il risultato nelle sue parole. Indica un errore e una funzione da rinviare. Controlla verbi ed esclusioni prima di riusare un esempio. A un negozio possono bastare galleria e contatto. Chiarisci chi compie l’azione e cosa non deve mai succedere.",
       "Usa l’ingresso naturale della piattaforma scelta. Mostra un risultato utile con la minima infrastruttura. Per le modifiche definisci cosa deve restare al riavvio e cosa deve accadere al secondo tentativo.",
       "Parti da zero e prova anche l’eccezione. Per le scritture simula una conferma persa su una copia di prova. Dopo la ripetizione confronta lo stato con l’atteso. Registra i passi per il principiante."
     ],
     "es": [
       "Primera acción útil",
       "Para convertir una idea vaga en un resultado visible.",
-      "Describe persona, dato ficticio, acción y resultado en sus palabras. Elige un error y algo aplazable.",
+      "Describe persona, dato ficticio, acción y resultado en sus palabras. Elige un error y algo aplazable. Comprueba verbos y exclusiones antes de reutilizar un ejemplo. Una tienda puede necesitar solo galería y contacto. Aclara quién actúa y qué no debe ocurrir.",
       "Usa la entrada natural de la plataforma con infraestructura mínima. Define qué sobrevive al reinicio y al segundo intento.",
       "Prueba desde cero y con errores. Para escrituras simula confirmación perdida en una copia. Compara el nuevo estado con el esperado. Anota los pasos para el principiante."
     ],
     "pt-BR": [
       "Primeira ação útil",
       "Para transformar uma ideia vaga em resultado visível.",
-      "Descreva pessoa, dado fictício, ação e resultado nas palavras dela. Escolha um erro e algo adiável.",
+      "Descreva pessoa, dado fictício, ação e resultado nas palavras dela. Escolha um erro e algo adiável. Confira verbos e exclusões antes de reutilizar um exemplo. Uma loja pode precisar só de galeria e contato. Esclareça quem age e o que nunca deve ocorrer.",
       "Use a entrada natural da plataforma com infraestrutura mínima. Defina o que sobrevive ao reinício e à segunda tentativa.",
       "Teste do zero e com erros. Para gravações simule confirmação perdida numa cópia. Compare o novo estado com o esperado. Anote os passos para o iniciante."
     ],
     "fr": [
       "Première action utile",
       "Pour rendre une idée vague observable.",
-      "Décris une personne, une donnée fictive, une action et le résultat dans ses mots. Choisis une erreur et un ajout à reporter.",
+      "Décris une personne, une donnée fictive, une action et le résultat dans ses mots. Choisis une erreur et un ajout à reporter. Vérifie verbes et exclusions avant de reprendre un exemple. Une boutique peut avoir besoin seulement d’une galerie et d’un contact. Précise qui agit et ce qui doit rester impossible.",
       "Utilise l’entrée naturelle de la plateforme avec le minimum d’infrastructure. Définis ce qui persiste au redémarrage et au second essai.",
       "Teste depuis zéro et avec erreur. Pour les écritures simule une confirmation perdue sur une copie. Compare le nouvel état aux attentes. Note les étapes pour le débutant."
     ]
@@ -95,58 +95,58 @@ export const skillCopy = {
       "Usabilità e accessibilità",
       "Per un’attività rivolta alle persone su qualsiasi piattaforma.",
       "Individua azione principale, metodi di input, tecnologie assistive e schermi supportati.",
-      "Usa semantica nativa, etichette chiare, focus prevedibile, contrasto leggibile e una via di recupero. Gestisci caricamento, assenza di dati, errore, successo e uso offline se pertinenti. Affianca testo al colore. Rendi evidente l’azione principale.",
-      "Completa e correggi il compito con tastiera e lettore di schermo dove disponibili. Sul web verifica zoom al 200% e 320 pixel CSS. Verifica il ritorno del focus nei menu e dialoghi presenti. Annota i dispositivi non provati."
+      "Usa semantica nativa, etichette chiare, focus prevedibile, contrasto leggibile e una via di recupero. Gestisci caricamento, assenza di dati, errore, successo e uso offline se pertinenti. Affianca testo al colore. Rendi evidente l’azione principale. Per pagine pubbliche controlla titolo, visibilità desiderata nelle ricerche, anteprima condivisa, orari e come il titolare aggiorna i testi.",
+      "Completa e correggi il compito con tastiera e lettore di schermo dove disponibili. Sul web verifica zoom al 200% e 320 pixel CSS. Verifica il ritorno del focus nei menu e dialoghi presenti. Annota i dispositivi non provati. Per un contatto apri il secondo articolo da telefono. Senza inviare o chiamare, controlla il destinatario e, se previsto, l’articolo selezionato nella bozza."
     ],
     "es": [
       "Usabilidad y accesibilidad",
       "Para una tarea de usuario en cualquier plataforma.",
       "Identifica acción principal, métodos de entrada, ayudas y pantallas compatibles.",
-      "Usa semántica nativa, etiquetas claras, foco predecible, contraste y recuperación. Contempla carga, vacío, error, éxito y uso sin conexión si procede. Acompaña el color con texto. Destaca la acción principal.",
-      "Completa y corrige con teclado y lector de pantalla cuando sea posible. En web prueba zoom al 200% y 320 píxeles CSS. Comprueba el foco de menús y diálogos existentes. Anota dispositivos pendientes."
+      "Usa semántica nativa, etiquetas claras, foco predecible, contraste y recuperación. Contempla carga, vacío, error, éxito y uso sin conexión si procede. Acompaña el color con texto. Destaca la acción principal. En páginas públicas comprueba título, visibilidad deseada en búsquedas, vista al compartir, horarios y cómo actualiza el contenido el responsable.",
+      "Completa y corrige con teclado y lector de pantalla cuando sea posible. En web prueba zoom al 200% y 320 píxeles CSS. Comprueba el foco de menús y diálogos existentes. Anota dispositivos pendientes. Para un contacto abre el segundo artículo en el móvil. Sin enviar ni llamar verifica el destinatario y, si corresponde, el artículo elegido en el borrador."
     ],
     "pt-BR": [
       "Usabilidade e acessibilidade",
       "Para uma tarefa de usuário em qualquer plataforma.",
       "Identifique ação principal, métodos de entrada, tecnologias assistivas e telas compatíveis.",
-      "Use semântica nativa, rótulos claros, foco previsível, contraste e recuperação. Inclua carregamento, vazio, erro, sucesso e uso offline se necessário. Combine cor e texto. Destaque a ação principal.",
-      "Conclua e corrija com teclado e leitor de tela quando possível. Na web teste zoom de 200% e 320 pixels CSS. Confira o foco de menus e diálogos existentes. Anote dispositivos pendentes."
+      "Use semântica nativa, rótulos claros, foco previsível, contraste e recuperação. Inclua carregamento, vazio, erro, sucesso e uso offline se necessário. Combine cor e texto. Destaque a ação principal. Em páginas públicas confira título, visibilidade desejada na busca, prévia ao compartilhar, horários e como o responsável atualiza o conteúdo.",
+      "Conclua e corrija com teclado e leitor de tela quando possível. Na web teste zoom de 200% e 320 pixels CSS. Confira o foco de menus e diálogos existentes. Anote dispositivos pendentes. Para um contato abra o segundo item no celular. Sem enviar nem ligar confira o destinatário e, se aplicável, o item selecionado no rascunho."
     ],
     "fr": [
       "Ergonomie et accessibilité",
       "Pour un parcours utilisateur sur toute plateforme.",
       "Identifie action principale, modes de saisie, aides techniques et écrans pris en charge.",
-      "Utilise sémantique native, libellés clairs, focus prévisible, contraste et récupération. Prévois chargement, vide, erreur, succès et usage hors ligne si pertinent. Complète les couleurs par du texte. Mets en évidence l’action principale.",
-      "Termine et corrige avec clavier et lecteur d’écran si possible. Sur le web teste zoom à 200% et 320 pixels CSS. Vérifie le retour du focus des menus et dialogues présents. Note les appareils non testés."
+      "Utilise sémantique native, libellés clairs, focus prévisible, contraste et récupération. Prévois chargement, vide, erreur, succès et usage hors ligne si pertinent. Complète les couleurs par du texte. Mets en évidence l’action principale. Sur les pages publiques vérifie titre, visibilité souhaitée dans les recherches, aperçu du partage, horaires et mise à jour par le responsable.",
+      "Termine et corrige avec clavier et lecteur d’écran si possible. Sur le web teste zoom à 200% et 320 pixels CSS. Vérifie le retour du focus des menus et dialogues présents. Note les appareils non testés. Pour un contact ouvre le deuxième article sur mobile. Sans envoyer ni appeler vérifie la destination et, le cas échéant, l’article choisi dans le brouillon."
     ]
   },
   "testing": {
     "it": [
       "Test di regressione ed evidenze",
       "Per una nuova funzione, un difetto o una riorganizzazione del codice.",
-      "Trova il comando di test e lo stato iniziale. Definisci ingresso, atteso e un’eccezione prima della modifica. Per un difetto riproducilo prima su una copia di prova.",
-      "Prova le regole in isolamento, dati e permessi attraverso il vero punto di accesso, poi un percorso completo. Automatizza gli errori ricorrenti. Isola tempo, dati ed effetti esterni. Esegui i test interessati, i controlli statici e la verifica finale del progetto quando pertinente.",
+      "Trova il comando di test e lo stato iniziale. Definisci ingresso, atteso e un’eccezione prima della modifica. Per un difetto riproducilo prima su una copia di prova. Conserva il primo errore. Riduci l’esempio e individua il primo scostamento dall’ultima versione funzionante. Se non riesci a riprodurlo, indica quali prove mancano.",
+      "Prova le regole in isolamento, dati e permessi attraverso il vero punto di accesso, poi un percorso completo. Automatizza gli errori ricorrenti. Isola tempo, dati ed effetti esterni. Esegui i test interessati, i controlli statici e la verifica finale del progetto quando pertinente. Correggi la causa con una modifica reversibile. Ricontrolla le funzioni collegate. Segnala le simulazioni. Un’anteprima simulata non dimostra persistenza, concorrenza o applicazione reale dei permessi.",
       "In VERIFICATION.md registra versione, ambiente, comandi, esito osservato e casi non provati. Il test di regressione deve rilevare il difetto originale e passare dopo la correzione. Conserva l’atteso."
     ],
     "es": [
       "Pruebas de regresión y evidencias",
       "Para funciones nuevas, errores o refactorización.",
-      "Identifica el comando de prueba y el estado inicial. Define entrada, resultado esperado y una excepción. Reproduce el fallo en una copia de prueba.",
-      "Prueba reglas aisladas, datos y permisos en el acceso real y luego un recorrido completo. Automatiza fallos recurrentes. Aísla tiempo, datos y efectos externos. Ejecuta las pruebas afectadas, análisis estático y la verificación de entrega pertinente.",
+      "Identifica el comando de prueba y el estado inicial. Define entrada, resultado esperado y una excepción. Reproduce el fallo en una copia de prueba. Conserva el primer fallo. Reduce el ejemplo y localiza la primera diferencia con la última versión funcional. Si no se reproduce, indica qué evidencia falta.",
+      "Prueba reglas aisladas, datos y permisos en el acceso real y luego un recorrido completo. Automatiza fallos recurrentes. Aísla tiempo, datos y efectos externos. Ejecuta las pruebas afectadas, análisis estático y la verificación de entrega pertinente. Corrige la causa con un cambio reversible. Revisa funciones relacionadas. Señala las simulaciones. Una vista simulada no demuestra persistencia, concurrencia ni permisos efectivos.",
       "En VERIFICATION.md registra versión, entorno, comandos, resultado observado y casos pendientes. La prueba debe detectar el fallo original y pasar tras la corrección. Conserva lo esperado."
     ],
     "pt-BR": [
       "Testes de regressão e evidências",
       "Para novas funções, defeitos ou refatoração.",
-      "Identifique o comando de teste e o estado inicial. Defina entrada, resultado esperado e uma exceção. Reproduza a falha em uma cópia de teste.",
-      "Teste regras isoladas, dados e permissões no acesso real e depois um fluxo completo. Automatize falhas recorrentes. Isole tempo, dados e efeitos externos. Execute testes afetados, análise estática e a verificação de entrega pertinente.",
+      "Identifique o comando de teste e o estado inicial. Defina entrada, resultado esperado e uma exceção. Reproduza a falha em uma cópia de teste. Guarde a primeira falha. Reduza o exemplo e localize a primeira divergência da última versão funcional. Se não conseguir reproduzir, indique o que falta observar.",
+      "Teste regras isoladas, dados e permissões no acesso real e depois um fluxo completo. Automatize falhas recorrentes. Isole tempo, dados e efeitos externos. Execute testes afetados, análise estática e a verificação de entrega pertinente. Corrija a causa com uma mudança reversível. Confira funções relacionadas. Identifique as simulações. Uma prévia simulada não comprova persistência, concorrência nem permissões reais.",
       "Em VERIFICATION.md registre versão, ambiente, comandos, resultado observado e casos pendentes. O teste deve detectar a falha original e passar após a correção. Preserve o esperado."
     ],
     "fr": [
       "Tests de régression et preuves",
       "Pour une nouvelle fonction, un défaut ou une refonte.",
-      "Identifie la commande de test et l’état initial. Définis entrée, résultat attendu et exception. Reproduis le défaut dans une copie de test.",
-      "Teste les règles seules, les données et permissions au point d’accès réel puis un parcours complet. Automatise les erreurs récurrentes. Isole temps, données et effets externes. Lance les tests concernés, les contrôles statiques et la vérification de livraison adaptée.",
+      "Identifie la commande de test et l’état initial. Définis entrée, résultat attendu et exception. Reproduis le défaut dans une copie de test. Conserve le premier échec. Réduis le cas et trouve le premier écart avec la dernière version fonctionnelle. Si le problème ne se reproduit pas, précise ce qui manque.",
+      "Teste les règles seules, les données et permissions au point d’accès réel puis un parcours complet. Automatise les erreurs récurrentes. Isole temps, données et effets externes. Lance les tests concernés, les contrôles statiques et la vérification de livraison adaptée. Corrige la cause avec un changement réversible. Revérifie les fonctions liées. Signale les simulations. Un aperçu simulé ne prouve ni persistance, ni concurrence, ni droits effectifs.",
       "Dans VERIFICATION.md note version, environnement, commandes, observations et cas non testés. Le test doit détecter le défaut initial et réussir après correction. Conserve le résultat attendu."
     ]
   },
@@ -155,28 +155,28 @@ export const skillCopy = {
       "Prestazioni e risorse",
       "Quando un’azione è lenta o prima di distribuire la prima versione.",
       "Scegli azione, dispositivo realistico, quantità tipica e massima prevista di dati. Motiva un obiettivo di tempo e risorse. Definisci una misura iniziale ripetibile.",
-      "Misura a freddo e a caldo. Separa interfaccia, CPU, memoria, byte di rete, chiamate ai dati e attese esterne. Sul web valuta LCP, INP e CLS dove misurabili, distinguendo dati reali e laboratorio. Intervieni prima sul ritardo maggiore misurato. Limita la cache e invalida le voci private al cambio dei permessi.",
+      "Misura a freddo e a caldo. Separa interfaccia, CPU, memoria, byte di rete, chiamate ai dati e attese esterne. Sul web valuta LCP, INP e CLS dove misurabili, distinguendo dati reali e laboratorio. Intervieni prima sul ritardo maggiore misurato. Limita la cache e invalida le voci private al cambio dei permessi. Per servizi a consumo stima il mese normale e quello di punta. Includi canoni, spazio, richieste, trasferimenti e tentativi ripetuti. Cita data del listino e ipotesi. Concorda limite e alternativa.",
       "Ripeti con gli stessi dati. Riporta campione, mediana, latenza di coda se significativa, memoria e costo prima e dopo. Confronta risultati e permessi. Segnala obiettivi mancati. Esegui carichi solo in ambienti di prova autorizzati."
     ],
     "es": [
       "Rendimiento y recursos",
       "Ante una tarea lenta o antes de distribuir la primera versión.",
       "Elige acción, dispositivo, volumen habitual y máximo. Justifica objetivos de tiempo y recursos. Establece una medición inicial repetible.",
-      "Mide en frío y caliente. Separa interfaz, CPU, memoria, bytes de red, consultas y esperas externas. En web observa LCP, INP y CLS cuando sea posible. Distingue laboratorio y uso real. Optimiza la mayor demora medida. Limita la caché y borra entradas privadas al cambiar permisos.",
+      "Mide en frío y caliente. Separa interfaz, CPU, memoria, bytes de red, consultas y esperas externas. En web observa LCP, INP y CLS cuando sea posible. Distingue laboratorio y uso real. Optimiza la mayor demora medida. Limita la caché y borra entradas privadas al cambiar permisos. En servicios por consumo estima un mes normal y otro de máxima demanda. Incluye cuotas, almacenamiento, solicitudes, transferencias y reintentos. Cita fecha de precios y supuestos. Acuerda límite y alternativa.",
       "Repite con los mismos datos. Registra muestra, mediana, latencia de cola si procede, memoria y coste antes y después. Compara resultados y permisos. Señala objetivos incumplidos. Prueba carga solo en entornos autorizados."
     ],
     "pt-BR": [
       "Desempenho e recursos",
       "Para tarefas lentas ou antes de distribuir a primeira versão.",
       "Escolha ação, dispositivo, volume típico e máximo. Justifique metas de tempo e recursos. Registre uma medição inicial repetível.",
-      "Meça a frio e a quente. Separe interface, CPU, memória, bytes de rede, consultas e esperas externas. Na web observe LCP, INP e CLS quando possível. Diferencie laboratório e uso real. Otimize a maior demora medida. Limite o cache e limpe entradas privadas ao mudar permissões.",
+      "Meça a frio e a quente. Separe interface, CPU, memória, bytes de rede, consultas e esperas externas. Na web observe LCP, INP e CLS quando possível. Diferencie laboratório e uso real. Otimize a maior demora medida. Limite o cache e limpe entradas privadas ao mudar permissões. Em serviços por uso estime um mês normal e um de pico. Inclua mensalidades, armazenamento, chamadas, transferências e novas tentativas. Cite data dos preços e premissas. Combine limite e alternativa.",
       "Repita com os mesmos dados. Registre amostra, mediana, latência de cauda se aplicável, memória e custo antes e depois. Compare resultados e permissões. Indique metas perdidas. Só teste carga em ambientes autorizados."
     ],
     "fr": [
       "Performances et ressources",
       "Pour une tâche lente ou avant une première distribution.",
       "Choisis action, appareil, volume habituel et maximal. Justifie les objectifs de durée et de ressources. Établis une mesure initiale reproductible.",
-      "Mesure à froid et à chaud. Sépare interface, CPU, mémoire, octets réseau, requêtes et attentes externes. Sur le web observe LCP, INP et CLS si possible. Distingue mesures réelles et laboratoire. Optimise le plus grand retard mesuré. Limite le cache et invalide les entrées privées lors des changements de droits.",
+      "Mesure à froid et à chaud. Sépare interface, CPU, mémoire, octets réseau, requêtes et attentes externes. Sur le web observe LCP, INP et CLS si possible. Distingue mesures réelles et laboratoire. Optimise le plus grand retard mesuré. Limite le cache et invalide les entrées privées lors des changements de droits. Pour les services à l’usage estime un mois normal et un mois de pointe. Inclus abonnements, stockage, requêtes, transferts et nouvelles tentatives. Cite date du tarif et hypothèses. Conviens d’un plafond et d’une solution de repli.",
       "Répète avec les mêmes données. Note échantillon, médiane, latences élevées si pertinentes, mémoire et coût avant et après. Compare résultats et droits. Signale les objectifs manqués. Réserve les tests de charge aux environnements autorisés."
     ]
   },
@@ -246,28 +246,28 @@ export const skillCopy = {
       "Per clienti o team che condividono l’app con dati isolati.",
       "Conferma se il prodotto ha un solo gruppo condiviso, più spazi isolati con una sola appartenenza attiva per utente oppure utenti presenti in più spazi. Per il gruppo unico applica i ruoli e la proprietà effettiva dei record. Per spazi isolati assegna ogni risorsa privata a uno spazio e collega identità verificata, spazio e ruolo. Rendi univoca la coppia utente-spazio e, se richiesto, limita a uno gli spazi attivi per utente.",
       "Ricava l’identità dalla sessione verificata e controlla appartenenza attuale e permesso per ogni operazione protetta. L’URL indica lo spazio richiesto. Applica il perimetro a elenchi, ricerche, inviti, file, chiavi di cache e attività effettivamente presenti. Controlla le esportazioni in coda all’esecuzione e al download. Consenti la revoca al ruolo designato e invalida le cache interessate.",
-      "Scegli la prova per il modello concordato. Nel gruppo unico revoca un membro e verifica che un altro conservi l’accesso. Con una sola appartenenza attiva prova ad aggiungerne una seconda e verifica che la prima resti valida e il secondo spazio privato. Con appartenenze multiple fai aprire Acme e Birch ad Alex, revoca Acme e riapri entrambi dalla stessa sessione. Acme nega il contenuto e Birch resta accessibile. Registra ogni esito."
+      "Rispetta il momento della revoca in PRODUCT_SPEC.md. Nel gruppo unico revoca un membro e verifica che un altro conservi l’accesso. Con appartenenza esclusiva una seconda assegnazione fallisce e la prima resta valida. Con appartenenze multiple fai aprire Acme e Birch ad Alex, poi revoca solo Acme. Al momento concordato Acme nega l’accesso e Birch resta disponibile. Prova separatamente ogni accesso reale."
     ],
     "es": [
       "Pertenencia y revocación entre espacios",
       "Para clientes o equipos que comparten la aplicación con datos aislados.",
       "Confirma si existe un solo grupo compartido, varios espacios aislados con una pertenencia activa por usuario o usuarios en varios espacios. En un grupo único aplica sus roles y la propiedad real de los registros. En espacios aislados asigna cada recurso privado a un espacio y relaciona identidad verificada, espacio y rol. Haz único el par usuario-espacio y, si corresponde, limita cada usuario a un espacio activo.",
       "Obtén la identidad de la sesión verificada y comprueba pertenencia actual y permisos en cada operación protegida. La URL indica el espacio solicitado. Aplica ese alcance a listados, búsquedas, invitaciones, archivos, claves de caché y tareas presentes en el producto. Comprueba las exportaciones en cola al ejecutarlas y al descargarlas. Permite revocar al rol designado e invalida las cachés afectadas.",
-      "Elige la prueba del modelo acordado. En un solo grupo revoca a un miembro y confirma que otro conserva el acceso. Con una pertenencia activa intenta añadir una segunda y comprueba que la primera sigue válida y el segundo espacio privado. Con pertenencias múltiples, Alex abre Acme y Birch. Revoca Acme y visita ambos en la misma sesión. Acme deniega el contenido y Birch sigue accesible. Registra cada resultado."
+      "Respeta el momento de revocación en PRODUCT_SPEC.md. En un grupo revoca un miembro y verifica que otro conserva acceso. En pertenencia exclusiva una segunda asignación falla sin afectar a la primera. En pertenencias múltiples Alex abre Acme y Birch. Revoca solo Acme. En el momento acordado Acme deniega acceso y Birch sigue disponible. Prueba cada vía real."
     ],
     "pt-BR": [
       "Vínculo e revogação entre espaços",
       "Para clientes ou equipes que compartilham o aplicativo com dados isolados.",
       "Confirme se há um único grupo compartilhado, vários espaços isolados com uma associação ativa por usuário ou usuários em vários espaços. Para um só grupo, aplique seus papéis e a propriedade real dos registros. Para espaços isolados, atribua cada recurso privado a um espaço e relacione identidade verificada, espaço e papel. Garanta a unicidade do par usuário-espaço e, quando exigido, limite a um os espaços ativos por usuário.",
       "Derive a identidade da sessão verificada e confira a associação atual e a permissão em cada operação protegida. A URL indica o espaço solicitado. Aplique o mesmo escopo a listas, pesquisas, convites, arquivos, chaves de cache e tarefas existentes no produto. Verifique exportações em fila na execução e no download. Permita a revogação pelo papel designado e invalide os caches afetados.",
-      "Escolha o teste do modelo acordado. Em um só grupo revogue um membro e confirme que outro mantém o acesso. Com uma associação ativa, tente adicionar a segunda e confirme que a primeira continua válida e o segundo espaço permanece privado. Com associações múltiplas, Alex abre Acme e Birch. Revogue a Acme e visite ambos na mesma sessão. A Acme nega o conteúdo e a Birch continua acessível. Registre cada resultado."
+      "Respeite o momento da revogação em PRODUCT_SPEC.md. Em um grupo revogue um membro e verifique que outro mantém acesso. Com associação exclusiva a segunda atribuição falha e a primeira segue válida. Com associações múltiplas Alex abre Acme e Birch. Revogue só Acme. No momento combinado Acme nega acesso e Birch continua disponível. Teste cada acesso real."
     ],
     "fr": [
       "Adhésion et révocation entre espaces",
       "Pour des clients ou équipes partageant l’application avec des données isolées.",
       "Confirme si le produit regroupe un seul groupe partagé, plusieurs espaces isolés avec une adhésion active par personne ou des utilisateurs présents dans plusieurs espaces. Pour un seul groupe, applique ses rôles et les droits de propriété réels. Pour des espaces isolés, rattache chaque ressource privée à un espace et relie identité vérifiée, espace et rôle. Impose l’unicité du couple utilisateur-espace et, si nécessaire, une seule adhésion active par personne.",
       "Dérive l’identité de la session vérifiée et contrôle l’adhésion actuelle et les permissions à chaque opération protégée. L’URL indique l’espace demandé. Applique ce périmètre aux listes, recherches, invitations, fichiers, clés de cache et tâches présents dans le produit. Vérifie les exports en attente à l’exécution et au téléchargement. Réserve la révocation au rôle désigné et invalide les caches concernés.",
-      "Choisis le test du modèle convenu. Dans un seul groupe, révoque un membre et confirme qu’un autre conserve son accès. Pour une seule adhésion active, tente d’en ajouter une seconde et vérifie que la première reste valide et le deuxième espace privé. Pour plusieurs adhésions, Alex ouvre Acme et Birch. Révoque Acme et revisite les deux dans la même session. Acme refuse le contenu et Birch reste accessible. Consigne chaque résultat."
+      "Respecte le moment de révocation dans PRODUCT_SPEC.md. Dans un groupe révoque un membre et vérifie qu’un autre conserve son accès. En cas d’adhésion exclusive la seconde affectation échoue et la première reste valide. Pour plusieurs adhésions Alex ouvre Acme et Birch. Révoque uniquement Acme. Au moment convenu Acme refuse l’accès et Birch reste accessible. Teste chaque voie réelle."
     ]
   },
   "api": {
@@ -276,28 +276,28 @@ export const skillCopy = {
       "Per operazioni remote, eventi o code.",
       "Elenca chiamante, risorsa, cliente, campi ammessi, versione ed errori previsti. Conserva la compatibilità con i client distribuiti.",
       "Valida richieste e risposte. Autorizza oggetto e azione anche all’esecuzione di un lavoro e alla consegna. Limita dimensione, frequenza, attesa e coda per cliente. Deduplica scritture per cliente e operazione. Ritenta solo errori transitori con ripetizione sicura, pause crescenti e limite. Escludi segreti dagli errori.",
-      "Simula duplicato, risposta tardiva e revoca con lavoro in coda. Verifica un solo effetto autorizzato, nessuna sovrascrittura obsoleta o consegna privata e un errore rintracciabile."
+      "Prova duplicati e risposte tardive se possibili. Se esistono code cambia permessi durante l’attesa. Verifica un solo effetto autorizzato, nessuna sovrascrittura obsoleta o consegna privata dopo la revoca effettiva secondo PRODUCT_SPEC.md e un errore rintracciabile."
     ],
     "es": [
       "Contratos de API y tareas asíncronas",
       "Para operaciones remotas, eventos o colas.",
       "Identifica solicitante, recurso, cliente, campos, versión y errores. Conserva compatibilidad.",
       "Valida entrada y salida. Autoriza objeto y acción también al ejecutar y entregar. Limita tamaño, frecuencia, espera y cola por cliente. Deduplica por cliente y operación. Reintenta solo fallos temporales con repetición segura, espera creciente y límite. Excluye secretos de los errores.",
-      "Simula duplicado, respuesta tardía y revocación con trabajo en cola. Exige un efecto autorizado, sin sobrescritura obsoleta ni entrega privada, y un error rastreable."
+      "Prueba duplicados y respuestas tardías si procede. Con colas cambia permisos durante la espera. Verifica un efecto autorizado, sin sobrescritura obsoleta ni entrega privada tras la revocación efectiva según PRODUCT_SPEC.md y un error rastreable."
     ],
     "pt-BR": [
       "Contratos de API e tarefas assíncronas",
       "Para operações remotas, eventos ou filas.",
       "Identifique solicitante, recurso, cliente, campos, versão e erros. Preserve compatibilidade.",
       "Valide entrada e saída. Autorize objeto e ação também na execução e entrega. Limite tamanho, frequência, espera e fila por cliente. Elimine duplicatas por cliente e operação. Repita apenas falhas temporárias com repetição segura, espera crescente e limite. Remova segredos dos erros.",
-      "Simule duplicação, resposta tardia e revogação com trabalho na fila. Exija um efeito autorizado, sem sobrescrita antiga nem entrega privada, e erro rastreável."
+      "Teste duplicações e respostas tardias quando possível. Com filas mude permissões durante a espera. Confira um efeito autorizado, sem sobrescrita obsoleta ou entrega privada após a revogação efetiva segundo PRODUCT_SPEC.md e um erro rastreável."
     ],
     "fr": [
       "Contrats d’API et tâches asynchrones",
       "Pour opérations distantes, événements ou files.",
       "Identifie appelant, ressource, client, champs, version et erreurs. Préserve la compatibilité.",
       "Valide entrées et sorties. Autorise objet et action aussi à l’exécution et à la livraison. Limite taille, fréquence, délai et file par client. Déduplique par client et opération. Réessaie les erreurs transitoires seulement si la répétition est sûre avec délai croissant et limite. Élimine les secrets des erreurs.",
-      "Simule doublon, réponse tardive et révocation avec tâche en attente. Exige un seul effet autorisé, aucune écriture obsolète ou livraison privée et une erreur traçable."
+      "Teste doublons et réponses tardives si possible. En cas de file d’attente modifie les droits pendant l’attente. Vérifie un seul effet autorisé, aucune écriture obsolète ni livraison privée après révocation effective selon PRODUCT_SPEC.md et une erreur traçable."
     ]
   },
   "records": {
@@ -366,28 +366,28 @@ export const skillCopy = {
       "Per PostgreSQL e Supabase Data API, solo dopo la scelta.",
       "Censisci tabelle esposte, viste, funzioni, concessioni e ruoli effettivi. Escludi proprietà, privilegi elevati e bypass per il ruolo applicativo. Valuta l’applicazione delle policy anche al proprietario.",
       "Nega per impostazione iniziale. Verifica policy di lettura e scrittura su righe esistenti e nuove. Per Supabase Data API usa identità Auth e appartenenza verificate. Per SQL da server fidato limita identità e cliente alla stessa transazione e connessione. Indicizza le verifiche di policy.",
-      "Usa il driver reale con privilegi ridotti. Prova contesto assente, lettore e redattore con ID uguali in due clienti. Revoca una sola appartenenza. Verifica diniego e accesso residuo anche riusando la connessione dopo commit e rollback."
+      "Usa il driver con privilegi ridotti. Prova contesto assente, lettore e redattore. Se pertinente prova ID locali uguali tra clienti. Al momento della revoca in PRODUCT_SPEC.md verifica diniego e accesso ai dati ancora consentiti. Se supportato ripeti riusando la connessione dopo commit e rollback."
     ],
     "es": [
       "Seguridad por fila PostgreSQL",
       "Para PostgreSQL y Supabase Data API cuando se elijan.",
       "Revisa tablas, vistas, funciones, permisos y roles. Excluye propietario, privilegios elevados y bypass del uso normal. Evalúa aplicar reglas al propietario.",
       "Deniega por defecto. Comprueba lectura y escritura de filas nuevas y existentes. Supabase Data API requiere identidad Auth y pertenencia verificadas. En servidor limita identidad y cliente a una transacción y conexión. Indexa consultas de reglas.",
-      "Usa el controlador restringido real. Prueba contexto ausente, lector y editor con IDs iguales en dos clientes. Revoca una pertenencia y verifica el otro acceso al reutilizar conexión tras commit y rollback."
+      "Usa el controlador restringido. Prueba contexto ausente, lector y editor. Si procede usa IDs locales iguales entre clientes. Al hacerse efectiva la revocación de PRODUCT_SPEC.md verifica denegación y acceso a los datos aún permitidos. Si se admite repite al reutilizar conexiones tras confirmar y revertir."
     ],
     "pt-BR": [
       "Segurança por linha PostgreSQL",
       "Para PostgreSQL e Supabase Data API quando escolhidos.",
       "Confira tabelas, visões, funções, permissões e papéis. Exclua proprietário, privilégios elevados e bypass do uso normal. Avalie aplicar regras ao proprietário.",
       "Negue por padrão. Confira leitura e escrita de linhas novas e existentes. Supabase Data API exige identidade Auth e vínculo verificados. No servidor limite identidade e cliente à mesma transação e conexão. Indexe as consultas das regras.",
-      "Use o driver restrito real. Teste contexto ausente, leitor e editor com IDs iguais em dois clientes. Revogue um vínculo e verifique o outro acesso ao reutilizar conexão após commit e rollback."
+      "Use o driver restrito. Teste contexto ausente, leitor e editor. Se pertinente use IDs locais iguais entre clientes. No momento da revogação em PRODUCT_SPEC.md confira negação e acesso aos dados ainda permitidos. Se possível repita reutilizando conexão após commit e rollback."
     ],
     "fr": [
       "Sécurité des lignes PostgreSQL",
       "Pour PostgreSQL et Supabase Data API une fois choisis.",
       "Examine tables, vues, fonctions, droits et rôles. Écarte propriétaire, privilèges élevés et contournement pour le rôle courant. Évalue les règles pour le propriétaire.",
       "Refuse par défaut. Vérifie lecture et écriture des lignes existantes et nouvelles. Supabase Data API exige identité Auth et appartenance vérifiées. Côté serveur limite identité et client à une transaction et connexion. Indexe les recherches des règles.",
-      "Utilise le pilote restreint réel. Teste contexte manquant, lecteur et éditeur avec mêmes identifiants dans deux espaces. Révoque un accès et vérifie l’autre après réutilisation de la connexion après commit et rollback."
+      "Utilise le pilote restreint. Teste contexte absent, lecteur et éditeur. Si pertinent utilise des identifiants locaux identiques entre clients. Au moment de la révocation selon PRODUCT_SPEC.md vérifie refus et accès aux données encore autorisées. Si possible répète avec réutilisation après validation et annulation."
     ]
   },
   "neon": {
@@ -605,29 +605,29 @@ export const skillCopy = {
       "Rilascio e manutenzione",
       "Prima della distribuzione o della modifica di un servizio attivo.",
       "Registra versione, build riproducibile, dipendenze bloccate, controlli, configurazione e referente. Definisci segnale di guasto e condizione per tornare indietro.",
-      "Separa credenziali di prova e produzione. Pubblica l’artefatto verificato con privilegi minimi. Osserva errori, latenza, traffico, saturazione e costi per servizio senza dati sensibili nei log. Controlla compatibilità delle migrazioni. Definisci frequenza degli aggiornamenti e procedura di incidente.",
-      "In prova simula un guasto innocuo. Verifica allarme e diagnosi, ripristina la versione, ripeti l’azione critica e misura il tempo. Per software locale verifica installazione pulita e recupero dei dati precedenti."
+      "Separa credenziali di prova e produzione. Pubblica l’artefatto verificato con privilegi minimi. Osserva errori, latenza, traffico, saturazione e costi per servizio senza dati sensibili nei log. Controlla compatibilità delle migrazioni. Definisci frequenza degli aggiornamenti e procedura di incidente. Per strumenti locali documenta invece installazione, aggiornamento e ritorno alla versione precedente. Prima della consegna annota destinatari, rischi aperti, ultima versione verificata e chi la mantiene.",
+      "Per un servizio simula un guasto innocuo in prova. Verifica segnalazione e diagnosi, ripristina la versione e misura il recupero. Per software locale verifica installazione pulita e recupero dei dati precedenti. Una seconda persona deve poter ripetere il compito chiave con le istruzioni consegnate."
     ],
     "es": [
       "Entrega y mantenimiento",
       "Antes de distribuir o cambiar un servicio activo.",
       "Registra versión, compilación reproducible, dependencias fijadas, controles, configuración y responsable. Define señal de fallo y umbral de reversión.",
-      "Separa credenciales de prueba y producción. Publica el artefacto probado con privilegios mínimos. Observa errores, latencia, tráfico, saturación y coste sin datos sensibles. Comprueba migraciones. Define actualizaciones y respuesta a incidentes.",
-      "Simula un fallo inocuo en pruebas. Verifica alerta y diagnóstico, restaura la versión, repite la tarea y mide el tiempo. En local comprueba instalación limpia y recuperación de datos."
+      "Separa credenciales de prueba y producción. Publica el artefacto probado con privilegios mínimos. Observa errores, latencia, tráfico, saturación y coste sin datos sensibles. Comprueba migraciones. Define actualizaciones y respuesta a incidentes. En herramientas locales documenta instalación, actualización y vuelta atrás. Antes de compartir registra destinatarios, riesgos pendientes, última versión verificada y responsable del mantenimiento.",
+      "En un servicio simula un fallo inocuo en pruebas. Verifica aviso y diagnóstico, restaura la versión y mide la recuperación. Para software local comprueba instalación limpia y recuperación de datos anteriores. Otra persona debe poder repetir la tarea clave con las instrucciones."
     ],
     "pt-BR": [
       "Entrega e manutenção",
       "Antes de distribuir ou alterar um serviço ativo.",
       "Registre versão, compilação reproduzível, dependências fixadas, controles, configuração e responsável. Defina sinal de falha e limite de reversão.",
-      "Separe credenciais de teste e produção. Publique o artefato testado com privilégios mínimos. Monitore erros, latência, tráfego, saturação e custo sem dados sensíveis. Verifique migrações. Defina atualizações e resposta a incidentes.",
-      "Simule falha inofensiva no teste. Confira alerta e diagnóstico, restaure a versão, repita a tarefa e meça o tempo. Em ambiente local verifique instalação limpa e recuperação dos dados."
+      "Separe credenciais de teste e produção. Publique o artefato testado com privilégios mínimos. Monitore erros, latência, tráfego, saturação e custo sem dados sensíveis. Verifique migrações. Defina atualizações e resposta a incidentes. Para ferramentas locais documente instalação, atualização e reversão. Antes de compartilhar registre destinatários, riscos abertos, última versão verificada e responsável pela manutenção.",
+      "Para um serviço simule falha inofensiva em testes. Confira alerta e diagnóstico, reverta e meça o tempo de recuperação. Em software local teste instalação limpa e recuperação dos dados anteriores. Outra pessoa deve conseguir repetir a tarefa principal com as instruções."
     ],
     "fr": [
       "Livraison et maintenance",
       "Avant distribution ou modification d’un service en ligne.",
       "Note version, construction reproductible, dépendances figées, contrôles, configuration et responsable. Définis le signal de panne et le seuil de retour arrière.",
-      "Sépare les secrets de test et production. Livre la version testée avec droits minimaux. Observe erreurs, latence, trafic, saturation et coût sans données sensibles. Vérifie les migrations. Définis mises à jour et gestion des incidents.",
-      "Simule une panne bénigne en test. Vérifie alerte et diagnostic, restaure la version, répète la tâche et mesure la durée. En local teste installation propre et récupération des données."
+      "Sépare les secrets de test et production. Livre la version testée avec droits minimaux. Observe erreurs, latence, trafic, saturation et coût sans données sensibles. Vérifie les migrations. Définis mises à jour et gestion des incidents. Pour les outils locaux documente installation, mise à jour et retour en arrière. Avant partage note destinataires, risques ouverts, dernière version vérifiée et responsable de la maintenance.",
+      "Pour un service simule une panne sans danger en préproduction. Vérifie alerte et diagnostic, restaure la version et mesure le délai de reprise. Pour un outil local teste installation propre et récupération des données antérieures. Une autre personne doit pouvoir répéter la tâche avec les consignes."
     ]
   }
 };

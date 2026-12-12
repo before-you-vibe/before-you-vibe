@@ -1,4 +1,27 @@
-# Version 1.0 participant pilot
+# Beginner pilot · Ten seats
+
+Use [the facilitator sheet](pilot-review.html) locally in a browser. This release adds a new ten-person evaluation. The eight-person protocol below remains a separate historical reference. No outcomes are included with the sheet. No signup, public tracking or third-party analytics are required.
+
+## Session protocol
+
+1. Ask for participation and optional next-day contact separately. Prefer beginners making websites or small apps for work. Assign the next P01–P10 code before the session. Keep contact details, invitation codes and personal identifiers outside the worksheet. Use one fresh, empty project folder and a new chat for each task. Keep the same coding agent, language and machine for both tasks per person.
+2. Follow the order in the sheet. Five people start on the free home page and five with the sponsored private MiniMax interview. Each task appears five times per route. Because ten is not divisible by four, six people start with stock and four with expenses. The two tasks are short arithmetic workflows with a second action. Compare outcomes separately by task where feasible.
+3. Read just the green task text aloud. Ask the person to obtain a plan that respects the original goal, start a disposable implementation with their own coding agent, predict the result **before** acting, then run the test. The answer key stays with the facilitator. Keep the first meaningful result and the first place the person hesitates. Time from reading the task through the first completed action, rounding up to a whole minute. Leave an unavailable time blank.
+4. Any hint from the facilitator counts as assistance. Advice from the assigned tool is allowed. Note an outage or quota interruption separately. MiniMax requires a personal invitation and consent for each send. A participant can always stay in the free guide. Mark a change of route separately and exclude that attempt from the paired comparison. Anyone may stop.
+5. The next day, with permission, reopen the free-route project with a new chat. Ask the person to repeat the check, then show the deliberately incorrect report in the sheet. Record whether they spot the mismatch and can explain why it is wrong. The report is simulated and must not overwrite the actual observations.
+6. Save a private JSON copy after each session. The standalone sheet stores structured codes, times and selected outcomes only. Data remains in memory until a copy is downloaded. To continue, open the last saved copy. Agree a retention period before the first session, delete copies when it ends and never commit participant records.
+
+## Proposed thresholds and interpretation
+
+Agree thresholds before recruiting. A proposed baseline target is eight of the ten completing the free route and explaining the result unaided, with seven of the ten successfully repeating it and identifying the discrepancy unaided the next day. Keep missing responses visible. Show the number observed, unaided, helped, incorrect, stopped, switched and blocked per route. For within-person comparisons show the paired sample size and report where people hesitate, together with the time to the first result when available. With a small group, these comparisons help locate friction. They do not establish that one model outperforms another.
+
+## Blind comparison of coding agents
+
+Keep this exercise separate from participant scoring. Use two different agents, identical versions of the booking kit, the same fictional three-salon request printed in the facilitator sheet, fresh workspaces and equal access. Ask both for a plan only. A second person removes identifying marks, assigns X and Y at random, and records the agent names, versions and mapping privately. The reviewer scores the five observable criteria in the sheet for both responses before unblinding. Save the scored copy before revealing identities. Report criteria individually and distinguish unreviewed items from failures. Repeat with new pairs of outputs before drawing conclusions. A plan comparison does not certify the resulting app.
+
+---
+
+# Historical protocol · Eight participants
 
 ## Independent implementation trial
 

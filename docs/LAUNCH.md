@@ -1,19 +1,29 @@
-# Before You Vibe 1.0
+# Before You Vibe 1.1
 
-**Per chi vuole creare un sito o una piccola app e non sa come partire**
+**Come spiegare a un agente AI cosa costruire e capire se funziona**
 
 [Prova Before You Vibe in italiano](https://beforeyouvibe.app/it/)
 
-Hai in mente un progetto? Descrivilo in una frase. Se cerchi un’idea, scegli cosa ti interessa e confronta due esempi. Before You Vibe propone una prima funzione e una prova per capire se funziona. Puoi correggere il piano e scaricare il kit da usare con un agente di coding come Codex o Claude Code.
+Per accorgerti che una fattura è sparita o che due appuntamenti si sovrappongono ti basta conoscere il tuo lavoro. Before You Vibe usa questa conoscenza per aiutarti a progettare un sito o una piccola app, anche se è la prima volta che programmi con l’AI.
 
-La guida pubblica è gratuita e non richiede un account. Usa regole ed esempi nel browser. Il kit contiene una skill di pianificazione e 21 procedure tecniche. L’agente sceglie quelle che servono al progetto e adatta le verifiche al linguaggio, alla piattaforma e all’archivio scelti. Il codice del progetto viene realizzato con l’agente che scegli, alle condizioni del relativo servizio.
+Hai già un’idea? Racconta cosa vuoi ottenere o quale parte di un progetto vuoi modificare. Se cerchi un’idea, parti da un’attività quotidiana e confronta due esempi. In entrambi i casi puoi correggere la proposta, scegliere quanta autonomia dare all’agente e scaricare il kit con il piano e una prima prova.
 
-## Una prova da mostrare
+## Una dimostrazione per chi ha già un progetto
 
-Scrivi «Vorrei un sito per il mio gruppo musicale con le prossime date dei concerti». La prima versione mostra luogo e data in ordine cronologico. Inserisci un evento di ieri, uno di domani e uno della prossima settimana. Quello di ieri deve sparire e il primo evento visibile deve essere quello di domani.
+Scegli **Ho già un’idea** e incolla questa richiesta.
 
-Per il secondo percorso scegli «Aiutami a trovare un’idea» e «Semplificare il mio lavoro». Confronta il riepilogo delle fatture con il registro di magazzino. Nel registro, togliendo 2 pezzi da 5, ne devono restare 3. Prova a prelevarne altri 4.
+> Ho già una dashboard fatture con SQLite. Vorrei far correggere gli importi a una collega senza che possa cancellare le fatture.
 
-## Trasparenza
+Il kit include tre fatture fittizie. Prima della modifica, marzo vale 200 euro. La collega corregge INV-102 da 80 a 90 euro. Dopo l’aggiornamento entrambi devono vedere 210 euro a marzo e 50 ad aprile. Prova anche a cancellare la fattura con il profilo della collega. L’app deve impedirlo e conservare la fattura.
 
-Il progetto è di Roberto Buonanno. MiniMax sostiene un test separato su invito. Le scelte editoriali restano a Before You Vibe. Il percorso pubblico funziona senza inviare le risposte a MiniMax. Le prove tecniche non misurano il successo dei principianti e il kit non certifica la sicurezza di un’app.
+## Una dimostrazione per chi cerca un’idea
+
+Scegli **Aiutami a trovare un’idea** e **Risparmiare tempo su attività ripetitive**. Confronta il riepilogo delle fatture con il registro di magazzino. Nel registro togli 2 pezzi da 5. Ora prova a prelevarne altri 4. Il prelievo deve essere rifiutato e i 3 pezzi devono restare disponibili.
+
+## Come usarlo
+
+Estrai lo ZIP nella cartella `byv-kit` del progetto e incolla il messaggio proposto nell’agente di coding che preferisci. Una skill guida il lavoro e 21 procedure aiutano l’agente a scegliere le verifiche pertinenti. Puoi anche [scaricare tutte le skill in italiano](https://beforeyouvibe.app/it/downloads/starter.zip).
+
+La guida pubblica è gratuita, funziona nel browser e non richiede un account. L’agente di coding ha condizioni e costi propri. Le verifiche proposte aiutano a trovare errori e non certificano la sicurezza dell’app.
+
+Before You Vibe è un progetto di Roberto Buonanno. MiniMax sostiene una sperimentazione separata su invito. Le scelte editoriali restano a Before You Vibe. Il percorso pubblico funziona senza inviare le risposte a MiniMax.

@@ -1,6 +1,6 @@
 import { documentLocale, localPath } from "./i18n.js";
 import { homeCopy } from "./locales/home.js";
-import { interests, matchIdea, proposal, approvedPlan } from "./project-plan.js";
+import { interests, matchIdea, proposal, approvedPlan, candidates, agentMessage, localizeSuggestion } from "./project-plan.js";
 import { isUncertain } from "./decisions.js";
 import { copyMessage } from "./copy-message.js";
 
@@ -11,6 +11,17 @@ const flow = document.querySelector("#flow");
 const storage = "byv.first-plan.v1";
 let draft = {};
 try { draft = JSON.parse(sessionStorage.getItem(storage)) || {}; } catch {}
+if (!draft || typeof draft !== "object" || Array.isArray(draft)) draft = {};
+if (draft.plan && draft.lang !== locale) {
+  const approved = draft.approved === JSON.stringify(draft.plan);
+  draft.plan = localizeSuggestion(draft.plan, draft.lang, locale, draft.edited);
+  if (approved) draft.approved = JSON.stringify(draft.plan);
+  draft.lang = locale;
+  persist();
+}
+const resume = node("a", c.resumeLink);
+resume.href = "#review";
+entrance.querySelector(".shortcut").prepend(resume);
 function persist() {
   try { sessionStorage.setItem(storage, JSON.stringify(draft)); } catch {}
 }
@@ -49,31 +60,72 @@ function choice(title, summary, fn, key) {
   b.append(node("strong", title));
   if (summary) b.append(node("span", summary));
   flow.append(b);
+  return b;
 }
-function input(label, id, container, key) {
+function input(label, id, container, key, required = true, parent = flow) {
   const group = node("label", label);
   const field = node("textarea");
   field.id = id;
   field.rows = id === "description" ? 4 : 2;
   field.maxLength = 800;
-  field.required = true;
+  field.required = required;
   field.value = container[key] || "";
   field.oninput = () => {
     field.setCustomValidity("");
     container[key] = field.value;
+    if (container === draft.plan) {
+      draft.edited ||= [];
+      if (!draft.edited.includes(key)) draft.edited.push(key);
+    }
     persist();
   };
   group.append(field);
-  flow.append(group);
+  parent.append(group);
   return field;
+}
+function options(title, id, items, state, key, parent, change = () => {}) {
+  const block = node("label", title);
+  const select = node("select");
+  select.id = id;
+  for (const [value,[name]] of Object.entries(items)) {
+    const option = node("option", name);
+    option.value = value;
+    select.append(option);
+  }
+  select.value = state[key];
+  select.onchange = () => {
+    state[key] = select.value;
+    change();
+    persist();
+  };
+  block.append(select);
+  parent.append(block);
+  return select;
 }
 function validate(field) {
   field.setCustomValidity(!field.value.trim() || isUncertain(field.value) ? c.invalid : "");
   return field.reportValidity();
 }
 function review(key, from) {
+  const description = from === "pick" ? "" : draft.description;
+  // Backtracking to the same suggestion must not overwrite edits or the chosen autonomy.
+  if (draft.plan?.key === key && draft.from === "idea" && from === "idea" && draft.source !== description) {
+    draft.source = description;
+    draft.plan.idea = description;
+    draft.approved = null;
+  } else if (draft.plan?.key !== key || draft.source !== description) {
+    const plan = proposal(locale, key, description);
+    if (draft.plan?.autonomy) plan.autonomy = draft.plan.autonomy;
+    if (from === "intent" && draft.plan?.idea === description) plan.mode = draft.plan.mode;
+    draft.plan = plan;
+    draft.source = description;
+    draft.lang = locale;
+    draft.edited = description ? ["idea"] : [];
+    draft.approved = null;
+    draft.task = "start";
+    draft.notes = {};
+  }
   draft.from = from;
-  draft.plan = proposal(locale, key, from === "pick" ? "" : draft.description);
   go("review");
 }
 function describe() {
@@ -101,7 +153,8 @@ function pick() {
   flow.append(node("p", c[draft.interest], "lead"));
   for (const key of interests[draft.interest]) {
     const [title, summary] = c.examples[key];
-    choice(title, summary, () => review(key, "pick"), key);
+    const b = choice(title, summary, () => review(key, "pick"), key);
+    b.append(node("small", c.prerequisites[key]));
   }
   flow.append(button(c.other, () => go("find"), "minor"));
 }
@@ -109,7 +162,10 @@ function intent() {
   if (!draft.description?.trim()) return go("idea", true);
   start(c.intent, "idea");
   flow.append(node("p", draft.description, "lead"));
-  for (const key of ["save", "search", "booking", "tasks", "portfolio", "demo"]) {
+  const suggested = candidates(draft.description);
+  const alternatives = ["save", "search", "tasks", "showcase"];
+  const actions = suggested.length > 1 ? suggested : alternatives;
+  for (const key of [...new Set([...actions, "custom", "demo"])]) {
     choice(key === "demo" ? c.unsure : c.examples[key][0], "", () => review(key, "intent"), key);
   }
 }
@@ -117,10 +173,45 @@ function edit() {
   if (!draft.plan || !["pick","idea","intent"].includes(draft.from)) return go("idea", true);
   start(c.review, draft.from);
   flow.append(node("p", c.edit, "lead"));
+  const plan = draft.plan;
+  if (!Object.hasOwn(c.modes, plan.mode)) plan.mode = "new";
+  if (!Object.hasOwn(c.autonomies, plan.autonomy)) plan.autonomy = "advise";
   const fields = ["idea", "workflow", "success"].map((key, i) =>
-    input([c.project, c.action, c.result][i], key, draft.plan, key));
+    input([c.project, c.action, c.result][i], key, plan, key));
+  const guidance = node("details", "", "suggestions");
+  const summary = node("summary", c.adjust);
+  const preview = node("div");
+  const later = node("div", "", "decisions");
+  for (const [label, key] of [[c.later, "later"], [c.question, "question"]]) {
+    const field = input(label, key, plan, key, false, later);
+    const line = node("p");
+    const display = () => {
+      line.hidden = !field.value.trim();
+      line.replaceChildren(node("strong", label), " · " + field.value.trim());
+    };
+    display();
+    field.addEventListener("input", display);
+    preview.append(line);
+  }
+  guidance.append(summary, later);
+  const box = node("div", "", "hints");
+  // Keep the summary text visible while the two optional editors are collapsed.
+  box.append(preview, guidance);
+  guidance.ontoggle = () => { preview.hidden = guidance.open; };
+  flow.append(box);
+  const controls = node("div", "", "plan-settings");
+  const help = node("p", c.autonomies[plan.autonomy][1], "mode-help");
+  help.id = "autonomy-help";
+  options(c.mode, "mode", c.modes, plan, "mode", controls);
+  const autonomy = options(c.autonomy, "autonomy", c.autonomies, plan, "autonomy", controls, () => {
+    help.textContent = c.autonomies[plan.autonomy][1];
+  });
+  autonomy.setAttribute("aria-describedby", help.id);
+  flow.append(controls, help);
   flow.append(button(c.accept + " →", () => {
-    if (fields.every(validate)) go("ready");
+    if (!fields.every(validate)) return;
+    draft.approved = JSON.stringify(plan);
+    go("ready");
   }), button(c.choose, () => {
     if (!validate(fields[0])) return;
     draft.description = fields[0].value;
@@ -128,6 +219,7 @@ function edit() {
   }, "minor"));
 }
 function ready() {
+  if (!draft.approved || draft.approved !== JSON.stringify(draft.plan)) return go("review", true);
   let answers;
   try { answers = approvedPlan(draft.plan); } catch { return go("review", true); }
   start(c.ready, "review");
@@ -147,17 +239,46 @@ function ready() {
     } catch { status.textContent = c.retry; }
     finally { download.disabled = false; }
   });
-  const label = node("label", "2. " + c.paste);
+  const selected = answers.quick.mode === "existing" ? c.unpackExisting : c.unpack;
+  flow.append(download, node("p", "1. " + selected));
+  if (!Object.hasOwn(c.tasks, draft.task)) draft.task = "start";
+  draft.notes ||= {};
+  const actions = node("div", "", "next-step");
+  const note = node("div");
+  const preview = node("details", "", "preview");
   const field = node("textarea");
   field.id = "agent-message";
   field.readOnly = true;
-  field.rows = 4;
-  field.value = c.message;
-  label.append(field);
-  const copy = button(c.copy, () => copyMessage(field, status, c.copied, c.select));
+  field.rows = 7;
+  field.setAttribute("aria-label", c.paste);
+  preview.append(node("summary", c.reveal), field);
+  function message() {
+    field.value = agentMessage(locale, answers, draft.task, draft.notes[draft.task] || "");
+    status.textContent = "";
+  }
+  function next() {
+    note.replaceChildren();
+    if (draft.task !== "start") {
+      const area = input(c.note, "observation", draft.notes, draft.task, false, note);
+      area.addEventListener("input", message);
+    }
+    message();
+  }
+  options(c.resume, "task", c.tasks, draft, "task", actions, next);
+  next();
+  const copy = button(c.copy, async () => {
+    await copyMessage(field, status, c.copied, c.select);
+    if (status.textContent === c.select) {
+      preview.open = true;
+      field.focus();
+      field.select();
+    }
+  });
+  copy.id = "copy-agent";
+  actions.append(note, preview);
   const tools = node("a", c.tools, "minor");
   tools.href = localPath("/accounts", locale);
-  flow.append(download, node("p", "1. " + c.unpack), label, copy, status, tools,
+  flow.append(node("p", "2. " + c.paste), actions, copy, status, tools,
     button(c.reset, () => { draft = {}; go("", true); }, "minor"));
 }
 const screens = {idea: describe, find, pick, intent, review: edit, ready};
@@ -167,6 +288,8 @@ function render(focus = true) {
     location.replace(localPath("/explore", locale) + location.hash);
     return;
   }
+  resume.hidden = !draft.plan;
+  resume.href = draft.approved && draft.approved === JSON.stringify(draft.plan) ? "#ready" : "#review";
   entrance.hidden = Object.hasOwn(screens, step);
   flow.hidden = !entrance.hidden;
   flow.replaceChildren();

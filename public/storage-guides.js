@@ -291,7 +291,23 @@ export function dataTopics(answers, mentioned = "") {
   const topics = new Set(["baseline"]);
   if (["One shared group","Several client workspaces"].includes(answers.access)) topics.add("tenancy");
   if (answers.store === "No") return [...topics];
-  const store = answers.stack === "Keep an existing stack" ? answers.existing || "" : mentioned;
+  const raw = answers.stack === "Keep an existing stack" ? answers.existing || "" : mentioned;
+  // Keep the positive part of mixed briefs such as "SQLite, senza Supabase o Redis".
+  const excluded = /\b(?:senza|nessun|niente|non|no|not|without|sin|sem|n[aã]o|sans|pas de|aucun)(?:\s+(?:voglio|uso|usare|use|using|quiero|usar|quero|utiliser|de)){0,2}\s+$/i;
+  const engine = /\b(?:postgres(?:ql)?|supabase|mysql|mariadb|sqlite|neon|sql server|oracle database|aiven|mongo(?:db)?|firestore|nosql|dynamodb|cassandra|documentdb|cosmos db|redis|valkey|memcached?|indexeddb|s3|r2|gcs|blob|object storage)\b/gi;
+  let end = -1;
+  const description = raw.replace(engine, (name, offset) => {
+    if (excluded.test(raw.slice(0, offset)) ||
+        (end >= 0 && /^\s+(?:o|or|ou|né|ni|nor)\s+$/i.test(raw.slice(end, offset)))) {
+      end = offset + name.length;
+      return "";
+    }
+    return name;
+  });
+  // An identity provider can be unrelated to the data store. Preserve explicit Postgres or Data API usage.
+  const identityOnly = /supabase\s+(auth(?:entication)?|login|identity|per (?:il )?login|pour l.auth|para (?:el )?login)\b|\bauth\s+(?:via |con |with )?supabase\b/i.test(description);
+  const store = identityOnly && !/postgres|data api|supabase (?:db|database|storage)/i.test(description)
+    ? description.replace(/supabase/gi, "") : description;
   if (/postgres|supabase|mysql|mariadb|sqlite|\bneon\b|sql server|oracle database/i.test(store)) topics.add("sql");
   if (/sqlite/i.test(store)) topics.add("sqlite");
   if (/postgres|supabase|\bneon\b/i.test(store)) topics.add("postgres");

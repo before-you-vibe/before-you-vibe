@@ -17,7 +17,7 @@ Default deny. Verify read and write policies for existing and new rows. For Supa
 
 ## Verify
 
-Use the real restricted driver. Test missing context, reader and editor with equal IDs in two tenants. Revoke one membership. Verify denial and preserved access elsewhere, including pooled reuse after commit and rollback.
+Use the restricted driver. Test missing context, reader and editor. Where applicable try equal local IDs across tenants. At the revocation time in PRODUCT_SPEC.md verify denial and continued access to unaffected data. Repeat with pooled reuse after commit and rollback when supported.
 
 ## Official references
 

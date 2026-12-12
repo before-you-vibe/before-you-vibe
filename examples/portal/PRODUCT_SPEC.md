@@ -1,10 +1,10 @@
 # Product specification
 
-Catalog 1.0.4 · Brief revision ae7b018c
+Catalog 1.1.0 · Brief revision 6b8fca81
 
 ## Start here
 
-Read skills/before-you-vibe/SKILL.md next to this START_HERE.md. Lead the planning. Fill in PRODUCT_SPEC.md and BUILD_DECISIONS.md with me and propose a first test in FIRST_CHECK.md. Use fictional data.
+Locate START_HERE.md in the kit folder and read skills/before-you-vibe/SKILL.md from there. Respect my choices in PRODUCT_SPEC.md and BUILD_DECISIONS.md and show me the simplest plan and a first check in FIRST_CHECK.md with fictional data.
 
 ## Owner context
 

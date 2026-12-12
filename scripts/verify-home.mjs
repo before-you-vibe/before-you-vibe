@@ -58,6 +58,12 @@ try {
       assert.equal(await page.locator("#success").inputValue(),c.examples.events[2]);
       await check("review");
       await page.locator("#success").fill("Test Ada 2");
+      await page.locator("#autonomy").selectOption("delegate");
+      await page.locator(".suggestions summary").click();
+      await page.locator("#later").fill("Test Ada 3");
+      await page.locator("#flow .back").click();
+      await page.locator("#flow .primary").click();
+      assert.equal(await page.locator("#autonomy").inputValue(), "delegate");
       await page.reload();
       assert.equal(await page.locator("#success").inputValue(),"Test Ada 2");
       await page.locator("#flow .primary").click();
@@ -74,7 +80,14 @@ try {
       await download(c.placeholder,"Test Ada 2");
       await page.locator("#flow .primary").last().click();
       await page.getByRole("status").filter({hasText:/\S/}).waitFor();
-      assert.equal(await page.evaluate(()=>window.copiedText),c.message);
+      const copied = await page.evaluate(()=>window.copiedText);
+      for (const part of [c.message, c.placeholder, "Test Ada 2", "Test Ada 3", c.autonomies.delegate[1]]) assert.ok(copied.includes(part));
+      await page.selectOption("#task", "repair");
+      await page.fill("#observation", "Ada 4");
+      await page.locator("#copy-agent").click();
+      const fix = await page.evaluate(()=>window.copiedText);
+      assert.ok(fix.includes(c.tasks.repair[1]) && fix.includes("Ada 4") && fix.includes("PROJECT_STATE.md"));
+      await check("repair");
       await page.getByRole("button",{name:c.reset}).click();
       await page.locator('[data-path="find"]').click();
       await check("interests");
@@ -90,6 +103,23 @@ try {
       await page.locator("#flow .primary").click();
       await page.locator('[data-choice="search"]').click();
       assert.equal(await page.locator("#idea").inputValue(),"Archivio Ada <b>1</b>");
+      await page.locator("#flow .back").click();
+      await page.locator('[data-choice="custom"]').click();
+      await page.fill("#workflow","A B");
+      await page.fill("#success","B C");
+      await page.selectOption("#mode","existing");
+      await page.locator("#flow .primary").click();
+      assert.ok((await page.locator("#flow").innerText()).includes(c.unpackExisting));
+      await download("Archivio Ada <b>1</b>", "B C");
+      if (locale === "it" && width === 390) {
+        await page.locator(".language-menu summary").click();
+        await page.locator('[data-locale-switch][hreflang="fr"]').click();
+        await page.locator("#agent-message").waitFor({state:"attached"});
+        assert.ok((await page.locator("#agent-message").inputValue()).includes("B C"));
+        await page.locator("#flow .back").click();
+        assert.equal(await page.locator("#mode").inputValue(),"existing");
+        assert.equal(await page.locator("#idea").inputValue(),"Archivio Ada <b>1</b>");
+      }
       assert.deepEqual(issues,[]);
       console.log(locale,width,"both routes, zip, reload, copy and custom idea OK");
       await page.close();

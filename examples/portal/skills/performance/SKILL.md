@@ -13,7 +13,7 @@ Choose a user action, realistic device, typical and largest expected data volume
 
 ## Implement
 
-Measure cold and warm runs. Separate rendering, CPU, memory, network bytes, storage calls and external waits. On the web inspect LCP, INP and CLS where measurable. Distinguish field from lab data. Optimize the largest measured delay first. Bound caches and clear private entries on access changes.
+Measure cold and warm runs. Separate rendering, CPU, memory, network bytes, storage calls and external waits. On the web inspect LCP, INP and CLS where measurable. Distinguish field from lab data. Optimize the largest measured delay first. Bound caches and clear private entries on access changes. For metered services compare normal and peak monthly usage. Include recurring fees, storage, requests, transfers and retries. Cite pricing date and assumptions. Agree on a cap and fallback.
 
 ## Verify
 

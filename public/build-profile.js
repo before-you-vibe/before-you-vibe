@@ -1,5 +1,5 @@
 import { profileText } from "./locales/build-profile.js";
-import { isDevicePlan } from "./decisions.js";
+import { isDevicePlan, nativePlan } from "./decisions.js";
 
 export const agentChoices = [
   "No subscription yet",
@@ -41,6 +41,7 @@ export function stackAdvice(a, locale = "en") {
   const t = (key, fields) => profileText(locale, key, fields);
   const existing = a.stack === "Keep an existing stack";
   const keep = existing ? t("keep", { stack: a.existing || t("ask") }) + " " : "";
+  if (nativePlan(a)) return keep + t("native");
   if (browserOnly(a)) return keep + t("browser");
   if (isDevicePlan(a)) return keep + t("device");
   if (existing) return keep + t("project");
@@ -63,9 +64,9 @@ export const device = {
   ],
   workflow: [
     "First browser workflow",
-    "Use for the first user task that runs entirely on the device.",
-    "Agree a fictional input and a visible outcome.",
-    "Build the smallest browser interaction. Keep parsing local and render imported text safely. Add storage only if the owner selected it.",
+    "Use when the first task runs entirely in a browser.",
+    "Identify the intended action and exclusions. Agree a fictional input and visible outcome.",
+    "Build the smallest browser interaction. If importing, process data locally and render imported text safely. Add storage only if the owner selected it.",
     "Compare the visible result with the source and repeat with empty input.",
     "https://developer.mozilla.org/en-US/docs/Web/API/File_API",
   ],
@@ -79,7 +80,7 @@ export const device = {
   ],
   privacy: [
     "Review local data handling",
-    "Use when documenting collection, retention or deletion of personal data on a device.",
+    "Use when documenting collection, retention or deletion of personal data in a browser.",
     "List each field, its purpose and where it lives. Include hosting logs if deployed.",
     "Keep local processing and any export under the user's control. Document retention and how to clear browser data. Review the privacy worksheet before using real data.",
     "Close the tab or clear the test profile according to the selected retention model. Verify the expected result; inspect a fictional export if offered.",

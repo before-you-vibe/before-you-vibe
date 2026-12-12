@@ -92,7 +92,12 @@ export function guidance(q, answers, locale = "en") {
         ),
       },
     };
-  if (Object.hasOwn(multiple, q.key)) return multiGuidance(q.key, pattern);
+  if (Object.hasOwn(multiple, q.key)) {
+    const advice = multiGuidance(q.key, pattern);
+    if (q.key === "signin" && answers.access === "Public readers" && answers.store === "No")
+      advice.choices.unshift("No account needed");
+    return advice;
+  }
   let first = "",
     tip = q.hint;
   if (q.key === "expectedRecovery") {

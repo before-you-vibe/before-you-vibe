@@ -13,11 +13,11 @@ Record revision, reproducible build, dependency locks, test gates, configuration
 
 ## Implement
 
-Separate test and production credentials. Deploy the tested artifact with minimal permissions. Track errors, latency, traffic, saturation and cost by service without sensitive logs. Check migration compatibility. Define update cadence and a short incident procedure.
+Separate test and production credentials. Deploy the tested artifact with minimal permissions. Track errors, latency, traffic, saturation and cost by service without sensitive logs. Check migration compatibility. Define update cadence and a short incident procedure. For local tools document installation, update and rollback instead. Before sharing record the audience, open risks, last verified revision and who maintains it.
 
 ## Verify
 
-In staging, trigger a harmless failure. Verify alert delivery and diagnosis, roll back, repeat the critical task and document recovery time. For local releases test a clean install and recovery of previous data.
+For a service, simulate a harmless failure in staging. Verify alert delivery and diagnosis, roll back and time recovery. For a local tool test a clean install and recovery of previous data. A second person should be able to repeat the critical task from the handoff.
 
 ## Official references
 

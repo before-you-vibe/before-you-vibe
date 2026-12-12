@@ -1,3 +1,5 @@
+import { extendHome } from "./home-next.js";
+
 export const homeCopy = {
   "en": {
     "headline": "Where do you want to start?",
@@ -8,14 +10,9 @@ export const homeCopy = {
     "unknownHint": "Choose what interests you and compare two small projects you could try.",
     "skills": "Download the skills directly",
     "back": "Back",
-    "idea": "What would you like to build?",
     "hint": "Use made-up examples. Your answers stay in this tab.",
     "placeholder": "A site with my band’s next concerts",
     "go": "Suggest a first step",
-    "find": "What appeals to you most?",
-    "personal": "Organize my day",
-    "people": "Coordinate with others",
-    "share": "Show my work",
     "play": "Learn by playing",
     "pick": "Which one would you try?",
     "other": "Show me different ideas",
@@ -31,7 +28,6 @@ export const homeCopy = {
     "download": "Download my project kit",
     "unpack": "Create a project folder. Extract the ZIP into a subfolder called byv-kit. Open the project folder in your coding agent, such as Codex or Claude Code.",
     "paste": "Paste this message in the agent’s chat",
-    "message": "Read byv-kit/START_HERE.md and use the before-you-vibe skill. Explain the simplest plan and the first test before coding. Ask only what changes the plan, one question at a time.",
     "copy": "Copy message",
     "copied": "Message copied",
     "select": "Copy the selected text.",
@@ -39,8 +35,6 @@ export const homeCopy = {
     "retry": "Could not prepare your kit. Try again.",
     "reset": "Start over",
     "invalid": "Enter a concrete example or choose another idea.",
-    "work": "Make work easier",
-    "custom": "Something else",
     "choose": "Choose a different first step",
     "examples": {
       "expenses": [
@@ -129,14 +123,9 @@ export const homeCopy = {
     "unknownHint": "Scegli cosa ti interessa e confronta due piccoli progetti da provare.",
     "skills": "Scarica direttamente le skill",
     "back": "Indietro",
-    "idea": "Cosa vorresti creare?",
     "hint": "Usa esempi inventati. Le risposte restano in questa scheda.",
     "placeholder": "Un sito con i prossimi concerti della mia band",
     "go": "Suggeriscimi da dove partire",
-    "find": "Cosa ti piacerebbe fare?",
-    "personal": "Organizzarmi meglio",
-    "people": "Coordinarmi con altre persone",
-    "share": "Far conoscere quello che faccio",
     "play": "Imparare giocando",
     "pick": "Quale vorresti provare?",
     "other": "Mostrami altre idee",
@@ -152,7 +141,6 @@ export const homeCopy = {
     "download": "Scarica il kit del progetto",
     "unpack": "Crea una cartella per il progetto. Estrai lo ZIP in una sottocartella chiamata byv-kit. Apri la cartella del progetto nel tuo agente, per esempio Codex o Claude Code.",
     "paste": "Incolla questo messaggio nella chat dell’agente",
-    "message": "Leggi byv-kit/START_HERE.md e usa la skill before-you-vibe. Prima di scrivere codice spiegami il piano più semplice e la prima prova. Chiedimi solo ciò che cambia il piano, una domanda alla volta.",
     "copy": "Copia il messaggio",
     "copied": "Messaggio copiato",
     "select": "Copia il testo selezionato.",
@@ -160,8 +148,6 @@ export const homeCopy = {
     "retry": "Non riesco a preparare il kit. Riprova.",
     "reset": "Ricomincia",
     "invalid": "Scrivi un esempio concreto o scegli un’altra idea.",
-    "work": "Semplificare il mio lavoro",
-    "custom": "Qualcos’altro",
     "choose": "Scegli un’altra prima funzione",
     "examples": {
       "expenses": [
@@ -250,14 +236,9 @@ export const homeCopy = {
     "unknownHint": "Elige qué te interesa y compara dos proyectos que puedes probar.",
     "skills": "Descarga las habilidades",
     "back": "Atrás",
-    "idea": "¿Qué te gustaría crear?",
     "hint": "Usa ejemplos ficticios. Tus respuestas quedan en esta pestaña.",
     "placeholder": "Una web con los próximos conciertos de mi grupo",
     "go": "Sugiéreme por dónde empezar",
-    "find": "¿Qué te gustaría hacer?",
-    "personal": "Organizarme mejor",
-    "people": "Coordinarme con otras personas",
-    "share": "Mostrar mi trabajo",
     "play": "Aprender jugando",
     "pick": "¿Cuál probarías?",
     "other": "Ver otras ideas",
@@ -273,7 +254,6 @@ export const homeCopy = {
     "download": "Descargar el kit del proyecto",
     "unpack": "Crea una carpeta para el proyecto. Extrae el ZIP en una subcarpeta llamada byv-kit. Abre la carpeta del proyecto en tu agente, como Codex o Claude Code.",
     "paste": "Pega este mensaje en el chat del agente",
-    "message": "Lee byv-kit/START_HERE.md y usa la habilidad before-you-vibe. Antes de programar explícame el plan más sencillo y la primera prueba. Pregunta solo lo que cambie el plan, de uno en uno.",
     "copy": "Copiar mensaje",
     "copied": "Mensaje copiado",
     "select": "Copia el texto seleccionado.",
@@ -281,8 +261,6 @@ export const homeCopy = {
     "retry": "No se pudo preparar el kit. Vuelve a intentarlo.",
     "reset": "Empezar de nuevo",
     "invalid": "Escribe un ejemplo concreto o elige otra idea.",
-    "work": "Simplificar mi trabajo",
-    "custom": "Otra cosa",
     "choose": "Elegir otra función inicial",
     "examples": {
       "expenses": [
@@ -371,14 +349,9 @@ export const homeCopy = {
     "unknownHint": "Escolha o que te interessa e compare dois pequenos projetos para testar.",
     "skills": "Baixe as habilidades",
     "back": "Voltar",
-    "idea": "O que você quer criar?",
     "hint": "Use exemplos fictícios. Suas respostas ficam nesta aba.",
     "placeholder": "Um site com os próximos shows da minha banda",
     "go": "Sugira o primeiro passo",
-    "find": "O que você gostaria de fazer?",
-    "personal": "Me organizar melhor",
-    "people": "Me organizar com outras pessoas",
-    "share": "Mostrar meu trabalho",
     "play": "Aprender brincando",
     "pick": "Qual você quer testar?",
     "other": "Ver outras ideias",
@@ -394,7 +367,6 @@ export const homeCopy = {
     "download": "Baixar o kit do projeto",
     "unpack": "Crie uma pasta para o projeto. Extraia o ZIP em uma subpasta chamada byv-kit. Abra a pasta do projeto no seu agente, como Codex ou Claude Code.",
     "paste": "Cole esta mensagem no chat do agente",
-    "message": "Leia byv-kit/START_HERE.md e use a habilidade before-you-vibe. Antes de programar, explique o plano mais simples e o primeiro teste. Pergunte apenas o que muda o plano, uma coisa por vez.",
     "copy": "Copiar mensagem",
     "copied": "Mensagem copiada",
     "select": "Copie o texto selecionado.",
@@ -402,8 +374,6 @@ export const homeCopy = {
     "retry": "Não foi possível preparar o kit. Tente de novo.",
     "reset": "Recomeçar",
     "invalid": "Escreva um exemplo concreto ou escolha outra ideia.",
-    "work": "Facilitar meu trabalho",
-    "custom": "Outra coisa",
     "choose": "Escolher outra função inicial",
     "examples": {
       "expenses": [
@@ -492,14 +462,9 @@ export const homeCopy = {
     "unknownHint": "Choisis ce qui t’intéresse et compare deux petits projets à essayer.",
     "skills": "Télécharger les compétences",
     "back": "Retour",
-    "idea": "Que voudrais-tu créer ?",
     "hint": "Utilise des exemples fictifs. Tes réponses restent dans cet onglet.",
     "placeholder": "Un site avec les prochains concerts de mon groupe",
     "go": "Propose-moi un premier pas",
-    "find": "Qu’est-ce qui te tente ?",
-    "personal": "Mieux m’organiser",
-    "people": "Me coordonner avec d’autres personnes",
-    "share": "Montrer mon travail",
     "play": "Apprendre en jouant",
     "pick": "Lequel veux-tu essayer ?",
     "other": "Voir d’autres idées",
@@ -515,7 +480,6 @@ export const homeCopy = {
     "download": "Télécharger le kit du projet",
     "unpack": "Crée un dossier de projet. Extrais le ZIP dans un sous-dossier nommé byv-kit. Ouvre le dossier du projet dans ton agent, par exemple Codex ou Claude Code.",
     "paste": "Colle ce message dans le chat de l’agent",
-    "message": "Lis byv-kit/START_HERE.md et utilise la compétence before-you-vibe. Avant de coder, explique-moi le plan le plus simple et le premier test. Pose une question à la fois, uniquement si elle change le plan.",
     "copy": "Copier le message",
     "copied": "Message copié",
     "select": "Copie le texte sélectionné.",
@@ -523,8 +487,6 @@ export const homeCopy = {
     "retry": "Impossible de préparer le kit. Réessaie.",
     "reset": "Recommencer",
     "invalid": "Donne un exemple concret ou choisis une autre idée.",
-    "work": "Simplifier mon travail",
-    "custom": "Autre chose",
     "choose": "Choisir une autre première fonction",
     "examples": {
       "expenses": [
@@ -605,3 +567,5 @@ export const homeCopy = {
     }
   }
 };
+
+extendHome(homeCopy);

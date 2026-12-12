@@ -1,6 +1,6 @@
 # Historical technical skill review
 
-For the current catalog see the [1.0.4 review](REVISIONE-SKILL-1.0.md).
+See [version 1.1](RELEASE-1.1.md) for the current catalog and the [1.0.4 review](REVISIONE-SKILL-1.0.md) for the preceding baseline.
 
 ## Catalog 1.0.0 · 2 December 2026
 

@@ -1,6 +1,7 @@
 import { normalizeLocale } from "../i18n.js";
 
 const copy = {
+  native: ["Keep processing local. Check file permissions, what survives restart and how to recover a copy before sharing anything.", "Mantieni l’elaborazione sul dispositivo. Verifica permessi dei file, dati alla riapertura e recupero di una copia prima di condividere.", "Mantén el procesamiento local. Comprueba permisos de archivos, datos al reiniciar y recuperación de una copia antes de compartir.", "Processe no dispositivo. Verifique permissões dos arquivos, dados após reiniciar e restauração de uma cópia antes de compartilhar.", "Traite les données sur l’appareil. Vérifie les droits des fichiers, la persistance au redémarrage et la restauration d’une copie avant tout partage."],
   claude: ["Claude Code in the Claude desktop app", "Claude Code nell’app desktop di Claude", "Claude Code en la aplicación de escritorio de Claude", "o Claude Code no aplicativo Claude para desktop", "Claude Code dans l’application de bureau Claude"],
   chatgpt: ["Codex in the desktop app", "Codex nell’app desktop", "Codex en la aplicación de escritorio", "o Codex no aplicativo para desktop", "Codex dans l’application de bureau"],
   grokBuild: ["Grok Build (formerly Cursor)", "Grok Build (ex Cursor)", "Grok Build (antes Cursor)", "Grok Build (antigo Cursor)", "Grok Build (anciennement Cursor)"],

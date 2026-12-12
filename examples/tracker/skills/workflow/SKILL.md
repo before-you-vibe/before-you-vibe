@@ -9,7 +9,7 @@ Linked requirements: REQ-01, REQ-04, REQ-40.
 
 ## Prepare
 
-Describe one actor, a fictional input, an action and the result in that person's words. Identify an error and one feature to defer.
+Describe one actor, a fictional input, an action and the result in that person's words. Identify an error and one feature to defer. Check verbs and exclusions before reusing a template. A shop may need a gallery and a contact link only. Clarify who performs the action and what must never happen.
 
 ## Implement
 

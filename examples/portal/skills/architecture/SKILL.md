@@ -11,11 +11,11 @@ Linked requirements: REQ-50.
 
 ## Prepare
 
-Read project instructions, manifests, tests and pending changes. Map the first user action from input to output and identify who owns each piece of state.
+Read project instructions, manifests, tests and pending changes. Map the first user action from input to output and identify who owns each piece of state. On an existing project, run the current workflow first. Identify its callers and saved formats. Keep a reproducible baseline and a list of behaviors to preserve.
 
 ## Implement
 
-Reuse conventions. Separate product rules from UI and external services. Prefer a static page, local program or single service until a constraint justifies more. Record one trade-off, cost, failure mode and reversal. Keep changes small, versioned and reviewable. Preserve other work.
+Reuse conventions. Separate product rules from UI and external services. Prefer a static page, local program or single service until a constraint justifies more. Record one trade-off, cost, failure mode and reversal. Keep changes small, versioned and reviewable. Preserve other work. Decide execution environment, persistence, network and sharing independently. Map each service to its actual role. Local storage alone needs no API.
 
 ## Verify
 

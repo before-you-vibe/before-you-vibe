@@ -1,6 +1,6 @@
 # Verification log
 
-Catalog 1.0.4 · Brief revision ae7b018c
+Catalog 1.1.0 · Brief revision 6b8fca81
 
 Begin with FIRST_CHECK.md in your preview. Use the other checks with your agent. Keep the original expected results. For each run record Passed, Failed, Blocked or Not run, the implementation revision and redacted evidence. Recheck affected scenarios after changing the brief.
 
@@ -330,13 +330,13 @@ Actual result / evidence:
 ### V-50a · REQ-50
 
 Setup
-> Read project instructions, manifests, tests and pending changes. Map the first user action from input to output and identify who owns each piece of state.
+> Read project instructions, manifests, tests and pending changes. Map the first user action from input to output and identify who owns each piece of state. On an existing project, run the current workflow first. Identify its callers and saved formats. Keep a reproducible baseline and a list of behaviors to preserve.
 
 Action
-> Reuse conventions. Separate product rules from UI and external services. Prefer a static page, local program or single service until a constraint justifies more. Record one trade-off, cost, failure mode and reversal. Keep changes small, versioned and reviewable. Preserve other work.
+> Trace the action again. A new collaborator can start from a clean copy, run one documented command or equivalent step and undo the change without losing existing work.
 
 Expected
-> Trace the action again. A new collaborator can start from a clean copy, run one documented command or equivalent step and undo the change without losing existing work.
+> A clean copy starts with the documented steps. Undoing this change preserves earlier work.
 
 Method: Manual rehearsal or equivalent automated scenario
 Eligibility: Suggested inputs awaiting review
@@ -347,13 +347,13 @@ Actual result / evidence:
 ### V-51a · REQ-51
 
 Setup
-> Identify the existing test command and baseline. Specify input, expected result and one exception before changing code. For a bug first reproduce it on a disposable copy.
+> Identify the existing test command and baseline. Specify input, expected result and one exception before changing code. For a bug first reproduce it on a disposable copy. Preserve the first failure. Minimize the example and trace the first divergence from the last working revision. If reproduction fails, state what evidence is missing.
 
 Action
-> Test rules in isolation, storage and permissions at their real boundary, then one complete user journey. Automate recurrent failures. Isolate time, data and external side effects. Run affected tests, static checks and the project's release gate as appropriate.
+> Record revision, environment, commands, observed outcome and untested cases in VERIFICATION.md. A regression test must detect the original failure and pass after the fix. Never change expectations merely to pass.
 
 Expected
-> Record revision, environment, commands, observed outcome and untested cases in VERIFICATION.md. A regression test must detect the original failure and pass after the fix. Never change expectations merely to pass.
+> The expected result stays unchanged. The test catches the original defect or a deliberately wrong example and passes with the correct behavior.
 
 Method: Manual rehearsal or equivalent automated scenario
 Eligibility: Suggested inputs awaiting review
@@ -367,10 +367,10 @@ Setup
 > Identify supported languages, fallback, market, currency, calendar, time zone and what must remain untranslated. Keep original values independent of display.
 
 Action
-> Use Unicode throughout, complete messages, named variables and locale plural rules. Cover notifications, errors and accessible names. Preserve state when switching locale. Use logical layout and text direction for mixed scripts. Check key parity and placeholders in CI.
+> Test zero, one and many, missing keys, long and right-to-left labels, monetary rounding, civil dates and a time-zone transition. Switching locale keeps record identity, value and permissions.
 
 Expected
-> Test zero, one and many, missing keys, long and right-to-left labels, monetary rounding, civil dates and a time-zone transition. Switching locale keeps record identity, value and permissions.
+> Each supported language conveys the same outcome, including errors. Record IDs, dates, amounts and access rights remain unchanged.
 
 Method: Manual rehearsal or equivalent automated scenario
 Eligibility: Suggested inputs awaiting review
@@ -384,10 +384,10 @@ Setup
 > Confirm the actual engine, version, client and consistency guarantees. Use its section in data-store.md. Trace the most frequent query and largest tenant with representative synthetic data.
 
 Action
-> Authorize at the trusted boundary. Restrict credentials and fields. Bind values, allowlist operators and sort keys, isolate tenants. Bound page size, use stable ordering and a cursor when appropriate. Batch N+1 reads. Keep transactions short, constrain retries and connection budgets across replicas.
+> Inspect native plan or read metrics before and after each index. Compare rows or bytes read, p95 with enough samples, write cost and storage. Check pagination ties, concurrent writes, revoked access and rollback.
 
 Expected
-> Inspect native plan or read metrics before and after each index. Compare rows or bytes read, p95 with enough samples, write cost and storage. Check pagination ties, concurrent writes, revoked access and rollback.
+> Reopening returns the saved values exactly once. Reads stay within agreed time and volume limits. Missing measurements stay unverified.
 
 Method: Manual rehearsal or equivalent automated scenario
 Eligibility: Suggested inputs awaiting review
@@ -401,10 +401,10 @@ Setup
 > List caller, resource, tenant, allowed fields, version and failure contract. Preserve compatibility for deployed clients.
 
 Action
-> Validate requests and responses. Authorize each object and action, including at job execution and delivery. Bound payload, rate, deadline and queue per tenant. Deduplicate writes by tenant and operation. Retry transient errors only with safe replay, backoff and a limit. Keep secrets out of errors.
+> Test duplicate and late responses where possible. If jobs exist, change permission while one is queued. Expect one authorized effect, no stale overwrite or private delivery after revocation takes effect per PRODUCT_SPEC.md, and a traceable error.
 
 Expected
-> Try a duplicate, a late result and a revoked membership with queued work. Expect one authorized effect, no stale overwrite or private delivery, and a traceable error.
+> An invalid request has no effect. A valid retry produces the agreed result once. Only authorized fields are returned.
 
 Method: Manual rehearsal or equivalent automated scenario
 Eligibility: Suggested inputs awaiting review
@@ -418,10 +418,10 @@ Setup
 > Record revision, reproducible build, dependency locks, test gates, configuration and responsible person. Agree on a failure signal and rollback condition.
 
 Action
-> Separate test and production credentials. Deploy the tested artifact with minimal permissions. Track errors, latency, traffic, saturation and cost by service without sensitive logs. Check migration compatibility. Define update cadence and a short incident procedure.
+> For a service, simulate a harmless failure in staging. Verify alert delivery and diagnosis, roll back and time recovery. For a local tool test a clean install and recovery of previous data. A second person should be able to repeat the critical task from the handoff.
 
 Expected
-> In staging, trigger a harmless failure. Verify alert delivery and diagnosis, roll back, repeat the critical task and document recovery time. For local releases test a clean install and recovery of previous data.
+> The designated person notices the test failure, restores the agreed version and repeats the first task within the agreed recovery time.
 
 Method: Manual rehearsal or equivalent automated scenario
 Eligibility: Suggested inputs awaiting review

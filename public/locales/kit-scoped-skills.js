@@ -3,30 +3,30 @@ export const scopedSkillCopy = {
   "First browser workflow": [
     [
       "Primo flusso nel browser",
-      "Per il primo compito utente che si svolge interamente sul dispositivo.",
-      "Concorda dati fittizi e un risultato visibile.",
-      "Implementa una piccola interazione. Elabora i file localmente e visualizza i valori come testo. Aggiungi archiviazione se è stata scelta.",
+      "Per il primo compito utente che si svolge interamente nel browser.",
+      "Identifica azione ed esclusioni. Concorda dati fittizi e un risultato visibile.",
+      "Implementa una piccola interazione. Se importi file, elaborali localmente e visualizza i valori come testo. Aggiungi archiviazione se è stata scelta.",
       "Confronta il risultato con l’origine e ripeti senza dati."
     ],
     [
       "Primer flujo en el navegador",
-      "Para la primera tarea del usuario que se ejecuta por completo en el dispositivo.",
-      "Acuerda datos ficticios y un resultado visible.",
-      "Construye una interacción mínima. Procesa los archivos localmente y muestra sus valores como texto. Añade almacenamiento si se eligió.",
+      "Para la primera tarea del usuario que se ejecuta por completo en el navegador.",
+      "Identifica acción y exclusiones. Acuerda datos ficticios y un resultado visible.",
+      "Construye una interacción mínima. Si importas archivos, procésalos localmente y muestra sus valores como texto. Añade almacenamiento si se eligió.",
       "Compara el resultado con el origen y repite sin datos."
     ],
     [
       "Primeiro fluxo no navegador",
-      "Para a primeira tarefa que ocorre inteiramente no dispositivo.",
-      "Combine dados fictícios e um resultado visível.",
-      "Implemente uma interação mínima. Processe arquivos localmente e exiba valores como texto. Adicione armazenamento se escolhido.",
+      "Para a primeira tarefa que ocorre inteiramente no navegador.",
+      "Identifique ação e exclusões. Combine dados fictícios e um resultado visível.",
+      "Implemente uma interação mínima. Se importar arquivos, processe-os localmente e exiba valores como texto. Adicione armazenamento se escolhido.",
       "Compare com a origem e repita sem dados."
     ],
     [
       "Premier parcours dans le navigateur",
-      "Pour la première tâche utilisateur qui s’exécute entièrement sur l’appareil.",
-      "Conviens de données fictives et d’un résultat visible.",
-      "Crée une petite interaction. Analyse les fichiers localement et affiche les valeurs comme texte. Ajoute le stockage s’il a été choisi.",
+      "Pour la première tâche utilisateur qui s’exécute entièrement dans le navigateur.",
+      "Identifie action et exclusions. Conviens de données fictives et d’un résultat visible.",
+      "Crée une petite interaction. Si tu importes des fichiers, traite-les localement et affiche les valeurs comme texte. Ajoute le stockage s’il a été choisi.",
       "Compare le résultat à la source et recommence sans données."
     ]
   ],

@@ -1,12 +1,12 @@
 import {
-  canUseDeviceStore,
+  canUseDeviceStore, nativePlan, nativeStore, nativeRuntime,
   deviceStore,
   sharedStore,
   isDevicePlan,
 } from "./decisions.js";
 import { browserOnly, agentChoices, editorChoices } from "./build-profile.js";
 import { dashboardModes, isDashboard } from "./dashboard.js";
-export const VERSION = "1.0.4";
+export const VERSION = "1.1.0";
 export const stages = [
   "The idea",
   "People & access",
@@ -113,7 +113,7 @@ export const questions = [
       "runtime",
       "Where will the app process the input?",
       "A private file can stay in this browser for this session.",
-      ["In this browser only", "On a server"],
+      ["In this browser only", "On a server", nativeRuntime],
       (a) => a.store === "No" && a.access === "Just the owner",
     ),
     field(
@@ -121,7 +121,7 @@ export const questions = [
       "How will people identify themselves?",
       "Describe sign-in and recovery. A public reader might need neither.",
       null,
-      (a) => !isDevicePlan(a) && !browserOnly(a),
+      (a) => !isDevicePlan(a) && !browserOnly(a) && !nativePlan(a),
     ),
   ],
   [
@@ -216,8 +216,8 @@ export const questions = [
     field(
       "storage",
       "Where should the personal records live?",
-      "Choose browser-only storage for a single device, or a server when the same records need to follow an account.",
-      [deviceStore, sharedStore],
+      "Choose browser storage, a local app or a service for sync. Keep existing tools unless a change is agreed.",
+      [deviceStore, nativeStore, sharedStore],
       canUseDeviceStore,
     ),
   ],

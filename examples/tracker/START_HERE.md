@@ -1,6 +1,6 @@
 # Before You Vibe starter kit
 
-Catalog 1.0.4 · Guided edition
+Catalog 1.1.0 · Guided edition
 
 ## Open your project
 
@@ -8,7 +8,7 @@ Catalog 1.0.4 · Guided edition
 2. Extract the ZIP into a new subfolder of that folder, for example byv-kit. Open the application folder in your coding agent using Open Folder or Open Project. In its file list, check that you can see byv-kit/START_HERE.md.
 3. Attach START_HERE.md from that subfolder to the agent chat, or type its path. Send the message below.
 
-> Read skills/before-you-vibe/SKILL.md next to this START_HERE.md. Lead the planning. Fill in PRODUCT_SPEC.md and BUILD_DECISIONS.md with me and propose a first test in FIRST_CHECK.md. Use fictional data.
+> Locate START_HERE.md in the kit folder and read skills/before-you-vibe/SKILL.md from there. Respect my choices in PRODUCT_SPEC.md and BUILD_DECISIONS.md and show me the simplest plan and a first check in FIRST_CHECK.md with fictional data.
 
 [I already have an app. What can I test?](FIRST_CHECK.md)
 
@@ -23,6 +23,12 @@ Use a shared relational store when users need the same records. Confirm the choi
 Read PRODUCT_SPEC.md and its linked skills. Prepare a disposable preview for FIRST_CHECK.md and use fictional data. Record observations in VERIFICATION.md.
 
 [Account setup and allowances](FREE_ACCOUNTS.md)
+
+## To resume in a new chat
+
+> Read byv-kit/START_HERE.md and byv-kit/PROJECT_STATE.md. Check what changed in the files, repeat the last relevant test and continue from the open step.
+
+[Where we left off](PROJECT_STATE.md)
 
 ## Technical library
 

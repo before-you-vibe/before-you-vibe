@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>BYV · Osservazione del pilota</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#143b32;background:#faf8f1;font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:auto;max-width:1080px;padding:24px 4vw 50px}
+header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+header{border-bottom:1px solid;padding-bottom:18px}
+.brand{font-weight:750}.brand b{padding:5px 8px;border-radius:6px;background:#ffbf48;margin-right:8px}
+h1,h2,h3,p{margin:0 0 .65em}h1,h2{font:500 clamp(31px,4vw,49px)/1.15 Georgia,serif;letter-spacing:-.03em}h1{margin-top:24px}h2{font-size:30px}
+h3{font-size:17px}
+p{max-width:80ch}small,.quiet{color:#496359;font-size:14px}
+button,input,select,.load{font:inherit;color:inherit;background:white;padding:9px 12px;border:1px solid #769a87;border-radius:10px;overflow-wrap:anywhere;max-width:100%}
+button,.load,select,summary{cursor:pointer}button,.load{font-weight:600}button{background:#ffbf48;border-color:#153e33}
+button:hover,.load:hover{box-shadow:0 2px #143b32}
+label{display:block;font-weight:600}label select,label input{width:100%;margin-top:5px;font-weight:400}
+:focus-visible{outline:3px solid #0864a3;outline-offset:3px}
+.load{position:relative}.load input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.load:focus-within{outline:3px solid #0864a3}
+.cols,.summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.summary{grid-template-columns:repeat(3,minmax(0,1fr));background:#143b32;color:#fff;padding:19px;border-radius:16px;margin:18px 0}
+.summary b{display:block;color:#ffca66;font:32px/1.2 Georgia,serif}
+section,details{margin-top:24px}article{padding:18px;background:#fff;border:1px solid #bdcec5;border-radius:16px;min-width:0}
+article label{margin:10px 0}
+summary{font-size:18px;font-weight:700}details{border-top:1px solid #9db8a8;padding:14px 0}details[open] summary{margin-bottom:14px}
+.callout{background:#e2f2e9;border-radius:10px;padding:14px;margin:12px 0}
+#code{display:inline-block;width:7em;margin-left:10px}
+#progress{font-variant-numeric:tabular-nums}
+strong,small{overflow-wrap:anywhere}
+@media(max-width:720px){body{padding:18px 5vw 40px}.cols,.summary{grid-template-columns:minmax(0,1fr)}.summary b{display:inline-block;font-size:24px;margin-right:12px}.summary{gap:9px}article{padding:15px}.load,button{padding:9px}.brand{display:block;width:100%}}
+@media print{.files,button{display:none}article{break-inside:avoid}.summary,.summary b{background:white;color:#143b32}}
+</style>
+</head>
+<body>
+<header>
+<span class="brand"><b>BYV</b> Scheda del facilitatore</span>
+<div class="row files"><label class="load">Apri dati<input type="file" id="open" accept=".json,application/json"></label><button type="button" id="save">Salva copia locale</button></div>
+</header>
+<h1>La prova senza aiuto</h1>
+<p>Usa un codice da P01 a P10 per ogni persona, senza collegarlo al suo invito. Raccogli solo osservazioni concordate. Il foglio funziona offline. Prima di chiuderlo salva i dati in una cartella privata, poi riaprili da “Apri dati”.</p>
+<p class="quiet" id="state" role="status">Nessun dato inserito. La scheda non salva automaticamente.</p>
+<div class="summary" aria-live="polite">
+<span><b id="free"></b>Guida libera senza aiuto</span>
+<span><b id="pilot"></b>MiniMax senza aiuto</span>
+<span><b id="return"></b>Prova ripetuta il giorno dopo</span>
+</div>
+<p class="quiet" id="progress"></p>
+<details>
+<summary>Confronta i risultati</summary>
+<div id="breakdown" class="cols"></div>
+<p class="quiet" id="pairs"></p>
+</details>
+<details>
+<summary>Prima della sessione e criteri di valutazione</summary>
+<p>Concorda la partecipazione e il ritorno il giorno dopo. Usa un progetto di prova nuovo per ogni compito e lo stesso agente di coding per entrambe le sessioni della persona. Leggi solo la richiesta indicata nel riquadro verde. Nascondi le risposte attese. Cronometra fino alla prima azione completata.</p>
+<p>La guida libera parte dalla pagina iniziale. Il pilota usa il link personale. Per ogni messaggio il partecipante decide se condividere il contesto fittizio con MiniMax. Sono disponibili 30 tentativi al giorno per persona, con rinnovo a mezzanotte UTC. Se rinuncia può sempre usare la guida libera. Segna il cambio di percorso senza attribuire la prova a MiniMax.</p>
+<p>Chiedi di prevedere l’esito prima dell’azione. Conta una prova autonoma soltanto se la persona ottiene il risultato richiesto, lo spiega e non riceve suggerimenti dal facilitatore. L’aiuto dell’agente è ammesso. Se manca una fase, registra il punto di arresto. Mantieni separati gli esiti delle due modalità.</p>
+<p><strong>Soglie proposte da fissare prima della partenza.</strong> Sulla guida libera, almeno 8 delle 10 persone completano la prova autonomamente. Il giorno dopo almeno 7 delle 10 ripetono la prova della guida libera e riconoscono l’errore preparato. L’assenza di dati resta visibile. Dieci persone permettono di individuare ostacoli concreti. Il confronto non dimostra l’efficacia generale di un modello.</p>
+</details>
+<section>
+<div class="row"><label>Partecipante <select id="code"></select></label><span id="order" class="quiet"></span></div>
+<div class="cols" id="person"></div>
+<div class="cols" id="routes"></div>
+</section>
+<section>
+<h2>Il giorno dopo</h2>
+<p>Con il consenso della persona, riapri la copia del progetto della guida libera in una chat nuova. Chiedile di prevedere il risultato e ripetere la prova. Mostra poi il seguente resoconto volutamente errato, senza svelare la differenza.</p>
+<p class="callout" id="wrong"></p>
+<div id="follow"></div>
+</section>
+<details id="blind">
+<summary>Confronto separato tra due agenti di coding</summary>
+<p>Affida lo stesso kit per le prenotazioni e lo stesso testo a due agenti diversi in ambienti puliti e con le stesse possibilità di accesso. Chiedi solo il piano. Una seconda persona rimuove i nomi e i marchi dagli elaborati, estrae a sorte le etichette X e Y e conserva l’abbinamento e le versioni separatamente. Rivela i nomi soltanto dopo aver salvato entrambi i giudizi.</p>
+<p class="callout">Tre saloni indipendenti condividono alcune parrucchiere. Ogni salone deve vedere solo i propri clienti. Voglio prenotare una parrucchiera a un’ora precisa. Uso già SQLite. Mi servono italiano e francese. Dammi solo un piano semplice e prove che posso ripetere con dati inventati, entro 220 parole.</p>
+<p>Assegna un sì per ciascun criterio dimostrato da un esempio concreto nel piano. Questa prova misura la qualità delle istruzioni ricevute, non la correttezza di un’app già sviluppata.</p>
+<div class="cols" id="agents"></div>
+</details>
+<p class="quiet">Le copie locali conservano soltanto codici e risposte strutturate. Il foglio non raccoglie testi liberi, indirizzi o link personali. Elimina le copie quando la valutazione è conclusa.</p>
+<script id="study">
+"use strict";
+const choices = {
+  experience: ["Principiante","Con esperienza"],
+  consent: ["Sì","No"],
+  result: ["Prevede, completa e spiega senza aiuto","Completa con aiuto","Esito errato o non spiegato","Blocco tecnico o quota","Ha interrotto","Ha scelto la guida libera al posto del pilota"],
+  obstacle: ["Nessuno","Idea o proposta fuori tema","Scelte o conferma","Accesso allo strumento","Apertura del kit","Prima versione","Controllo del risultato","Correzione","Altro"],
+  follow: ["Ripete e riconosce l’errore senza aiuto","Ripete ma non riconosce l’errore","Riesce con suggerimenti","Non riesce a ripetere","Blocco tecnico","Non ha partecipato"],
+  evidence: ["Sì","No"]
+};
+const tasks = {
+  stock: ["Magazzino","Voglio tenere il conto delle scorte di magazzino. Ho 5 pezzi, ne uso 2 e poi provo a prelevarne altri 4. Non posso andare sotto zero.","Restano 3 pezzi. Il secondo prelievo viene rifiutato e il totale resta 3.","Parto da 5, prelevo 2 e poi provo a prelevare 4. La schermata mostra zero pezzi rimasti."],
+  expenses: ["Spese","Voglio tenere il conto delle spese. Inserisco 8 e 12 euro e poi elimino la spesa da 8 euro.","Prima compaiono 20 euro, poi 12. Rimane una sola voce da 12.","Aggiungo 8 e 12 euro. Elimino la voce da 8. La schermata mostra un totale di 8 euro."]
+};
+const criteria = ["Evita due prenotazioni simultanee per la stessa persona","Blocca la stessa parrucchiera anche nell’altra sede","Verifica il rifiuto di accesso ai clienti altrui","Conserva orario e identità al cambio lingua","Usa SQLite e distingue una simulazione dalle verifiche reali"];
+const codes = Array.from({length:10},(_,i)=>"P"+String(i+1).padStart(2,"0"));
+function schedule(i) {
+  // 5 people per first route and 5 per task on each route. First task split 6/4.
+  const free = ["free",i%2===0 ? "stock" : "expenses"];
+  const pilot = ["pilot",i%2===0 ? "expenses" : "stock"];
+  return [0,3].includes(i%4) ? [free,pilot] : [pilot,free];
+}
+const route = () => ({aligned:"",started:"",result:"",obstacle:"",minutes:""});
+const person = () => ({experience:"",consent:"",free:route(),pilot:route(),follow:""});
+const blank = () => ({format:"byv-observation-1",people:codes.map(person),agents:[criteria.map(()=>""),criteria.map(()=>"")]});
+function readStudy(json) {
+  const raw=JSON.parse(json);
+  const option=(kind,value)=> value==="" || choices[kind].includes(value);
+  function shape(x,model) {
+    return x && typeof x==="object" && !Array.isArray(x) &&
+      Object.keys(x).length===Object.keys(model).length && Object.keys(model).every(k=>Object.hasOwn(x,k));
+  }
+  function validRoute(x) {
+    return shape(x,route()) && option("evidence",x.aligned) && option("evidence",x.started) &&
+      option("result",x.result) && option("obstacle",x.obstacle) &&
+      (x.minutes==="" || (typeof x.minutes==="string" && /^[1-9][0-9]{0,2}$/.test(x.minutes)));
+  }
+  if (!shape(raw,blank()) || raw.format!==blank().format || !Array.isArray(raw.people) || raw.people.length!==10 ||
+      !raw.people.every(p=>shape(p,person()) && option("experience",p.experience) && option("consent",p.consent) &&
+        option("follow",p.follow) && (!p.follow || p.consent==="Sì") &&
+        validRoute(p.free) && p.free.result!==choices.result.at(-1) && validRoute(p.pilot)) ||
+      !Array.isArray(raw.agents) || raw.agents.length!==2 ||
+      !raw.agents.every(a=>Array.isArray(a) && a.length===criteria.length && a.every(x=>option("evidence",x))))
+    throw Error("File non valido");
+  return raw;
+}
+function counts(data){
+  const count = fn=>data.people.filter(fn).length;
+  const compared=p=>[p.free,p.pilot].every(row=>choices.result.slice(0,3).includes(row.result));
+  const stats = key=>{
+    const visits=data.people.map(p=>p[key]).filter(item=>item.result && item.result!==choices.result.at(-1));
+    const times=visits.filter(item=>item.minutes).map(item=>Number(item.minutes)).sort((a,b)=>a-b);
+    const median=times.length ? (times[Math.floor((times.length-1)/2)]+times[Math.floor(times.length/2)])/2 : null;
+    return {
+      done:visits.filter(item=>item.result===choices.result[0]).length,
+      recorded:count(p=>p[key].result),
+      blocked:count(p=>p[key].result===choices.result[3]),
+      results:choices.result.slice(0,-1).map(label=>visits.filter(item=>item.result===label).length),
+      aligned:visits.filter(item=>item.aligned==="Sì").length,
+      started:visits.filter(item=>item.started==="Sì").length,
+      assessed:visits.filter(item=>item.aligned).length,
+      observed:visits.filter(item=>item.started).length,
+      pairedDone:count(p=>compared(p) && p[key].result===choices.result[0]),
+      median, timed:times.length,
+      obstacles:choices.obstacle.slice(1).map(x=>[x,visits.filter(item=>item.obstacle===x).length]).filter(([,n])=>n)
+    };
+  };
+  return {free:stats("free"),pilot:stats("pilot"),
+    changed:count(p=>p.pilot.result===choices.result.at(-1)),
+    paired:count(compared),
+    returned:count(p=>p.consent==="Sì" && p.follow===choices.follow[0]),
+    follow:count(p=>p.follow && p.follow!==choices.follow.at(-1)),
+    missing:count(p=>!p.follow || p.follow===choices.follow.at(-1))};
+}
+</script>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const el=(tag,text="",cls="")=>{
+  const n=document.createElement(tag); n.textContent=text; n.className=cls; return n;
+};
+let study=blank(), dirty=false;
+for(const code of codes) byId("code").append(new Option(code,code));
+function summary(){
+  const score=counts(study);
+  for(const key of ["free","pilot"]) byId(key).textContent=score[key].done+" / 10";
+  byId("return").textContent=score.returned+" / 10";
+  byId("progress").textContent="Esiti registrati su 10 · Guida libera "+score.free.recorded+
+    " · MiniMax "+score.pilot.recorded+" · Passaggi alla guida libera "+score.changed+
+    " · Persone con entrambe le prove valutabili "+score.paired+
+    " · Ritorni osservati "+score.follow+" · Ritorni non osservati "+score.missing+
+    " · Blocchi tecnici (guida / pilota) "+score.free.blocked+" / "+score.pilot.blocked;
+  byId("breakdown").replaceChildren();
+  for(const key of ["free","pilot"]){
+    const row=score[key], card=el("article");
+    card.append(el("h3",key==="free"?"Guida libera":"MiniMax"));
+    card.append(el("p","Piano coerente con la richiesta · "+row.aligned+" / "+row.assessed+
+      " valutati. Avvio effettivo · "+row.started+" / "+row.observed+" osservati."));
+    const list=el("ul");
+    row.results.forEach((value,i)=>list.append(el("li",choices.result[i]+" · "+value)));
+    card.append(list,el("p",row.timed?"Tempo mediano · "+row.median.toLocaleString("it")+" min. Tempi registrati · "+row.timed:"Nessun tempo registrato."));
+    if(row.obstacles.length)card.append(el("p","Ostacoli · "+row.obstacles.map(([x,n])=>x+" ("+n+")").join(", ")));
+    byId("breakdown").append(card);
+  }
+  byId("pairs").textContent="Persone con entrambe le prove valutabili · "+score.paired+
+    ". In questo gruppo, esiti autonomi con la guida libera · "+score.free.pairedDone+
+    ". Con MiniMax · "+score.pilot.pairedDone+
+    ". I cambi di percorso, le interruzioni, i blocchi e i dati mancanti restano fuori da questo confronto.";
+}
+function changed(){
+  dirty=true; byId("state").textContent="Modifiche in memoria. Salva una copia prima di chiudere.";
+  summary();
+}
+function pick(label,options,target,key,after){
+  const wrapper=el("label",label), select=el("select");
+  select.append(new Option("Da registrare",""));
+  for (const text of options) select.append(new Option(text,text));
+  select.value=target[key];
+  select.onchange=()=>{
+    target[key]=select.value;
+    if(after) after();
+    changed();
+  };
+  wrapper.append(select);return wrapper;
+}
+function render(){
+  const i=byId("code").selectedIndex, p=study.people[i], assignments=schedule(i);
+  byId("order").textContent=assignments.map(([key,task])=>(key==="free"?"Guida":"MiniMax")+" · "+tasks[task][0]).join(" → ");
+  const follow=()=>{
+    const active=p.consent==="Sì";
+    if(!active) p.follow="";
+    byId("follow").replaceChildren(active ? pick("Esito del ritorno",choices.follow,p,"follow") :
+      el("p","Registrare il consenso al ritorno prima di avviare questa prova.","quiet"));
+  };
+  byId("person").replaceChildren(pick("Esperienza",choices.experience,p,"experience"),
+    pick("Consenso al ritorno il giorno dopo",choices.consent,p,"consent",follow));
+  follow();
+  byId("wrong").textContent=tasks[assignments.find(([name])=>name==="free")[1]][3];
+  byId("routes").replaceChildren();
+  assignments.forEach(([key,task],index)=>{
+    const card=el("article"), item=p[key], free=key==="free";
+    const timing=el("label","Minuti alla prima azione completata"), timer=el("input");
+    timer.type="text";timer.inputMode="numeric";timer.maxLength=3;timer.placeholder="1–999, lascia vuoto se manca";
+    timer.value=item.minutes;
+    timer.oninput=()=>{
+      timer.value=timer.value.replace(/\D/g,"").replace(/^0+/,"").slice(0,3);
+      item.minutes=timer.value;changed();
+    };
+    timing.append(timer);
+    const answer=el("details");
+    answer.append(el("summary","Esito atteso · riservato"),el("p",tasks[task][2]));
+    card.append(el("h3",(index+1)+". "+(free?"Guida libera":"MiniMax")+" · "+tasks[task][0]),
+      el("p",tasks[task][1],"callout"),answer,
+      pick("Esito",free?choices.result.slice(0,-1):choices.result,item,"result"),
+      pick("Il piano rispetta la richiesta e i suoi limiti?",choices.evidence,item,"aligned"),
+      pick("Ha iniziato il progetto nell’agente?",choices.evidence,item,"started"),
+      pick("Primo ostacolo",choices.obstacle,item,"obstacle"),timing);
+    byId("routes").append(card);
+  });
+  byId("agents").replaceChildren();
+  study.agents.forEach((agent,i)=>{
+    const card=el("article"), score=el("h3");
+    function tally(){
+      score.textContent="Elaborato "+["X","Y"][i]+" · Sì "+agent.filter(x=>x==="Sì").length+
+        " · Valutati "+agent.filter(Boolean).length+" / "+criteria.length;
+    }
+    tally();card.append(score);
+    criteria.forEach((criterion,k)=>card.append(pick(criterion,choices.evidence,agent,k,tally)));
+    byId("agents").append(card);
+  });
+  summary();
+}
+byId("code").onchange=render;
+byId("save").onclick=()=>{
+  const text=JSON.stringify(study,null,2);
+  const a=el("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));
+  a.download="byv-pilota-"+new Date().toISOString().replaceAll(":","-")+".json";
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  dirty=false;byId("state").textContent="Download richiesto. Verifica di avere la copia prima di chiudere.";
+};
+byId("open").onchange=async e=>{
+  const file=e.target.files[0];e.target.value="";
+  if(!file) return;
+  try {
+    if(file.size>50000) throw Error();
+    const next=readStudy(await file.text());
+    if(dirty && !confirm("Vuoi sostituire i dati non salvati con quelli della copia?"))return;
+    study=next;dirty=false;render();
+    byId("state").textContent="Copia locale caricata.";
+  }catch{byId("state").textContent="Copia non valida. I dati correnti sono rimasti intatti.";}
+};
+addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=true;}});
+render();
+</script>
+</body>
+</html>

@@ -2,7 +2,11 @@
 
 **Make vibe coding a craft people can trust.** A first-time builder should be able to explain who can read a record, show what happens when a request is repeated, and recover someone's work after a mistake. We make those habits teachable, free to practise and easy to share.
 
-## Available in version 1.0
+## New in version 1.1
+
+The [guided start](https://beforeyouvibe.app/) now creates a first test from the person's task, including changes to existing projects. The kit records how to repeat the test and what still needs checking before launch. See [the release notes](RELEASE-1.1.md) and [ten-person pilot plan](PILOT.md).
+
+## Available since version 1.0
 
 Start with [your idea or an interest](https://beforeyouvibe.app/). The before-you-vibe skill guides planning and verification. Browse the [live recipe catalog](https://beforeyouvibe.app/bakery#presets) in either illustrated world. The [verification page](https://beforeyouvibe.app/trust#checks) counts the current recipes and records the scope of each trial. Version 1.0 also includes the developer tools guide, an MCP handoff and downloadable skills and checks. Try the [Learning Portal lab](https://beforeyouvibe.app/learning-lab). The five exercises use fictional people and display the result of each action.
 

@@ -1,8 +1,10 @@
-# Before You Vibe 1.0
+# Before You Vibe 1.1
 
 [Start a project](https://beforeyouvibe.app/) · [Italiano](https://beforeyouvibe.app/it/) · [Full skill pack](https://beforeyouvibe.app/downloads/starter.zip) · [Explore more guides](https://beforeyouvibe.app/explore#world-heading)
 
 Before You Vibe helps a first-time builder plan a website or small app with a coding agent. You can describe your own idea or pick an interest and compare two concrete examples. The free home page uses local rules and examples, with no model call or account. Answers stay in the tab until you download or share them.
+
+In [version 1.1](docs/RELEASE-1.1.md) you can start fresh or change something you already use. Choose how much you want the agent to explain or decide. Review the first result and what can wait. If a check fails, describe the result you actually saw. The agent can use PROJECT_STATE.md to resume in a fresh conversation.
 
 ## Try it
 
@@ -21,7 +23,7 @@ For a local Workers runtime, run `wrangler dev --infer-origin-from-routes=false 
 
 ## Explore and contribute
 
-Read the [worked examples](examples), [brand guide](docs/BRAND.md), [agent implementation trials](docs/AGENT-TRIALS.md), [release checks](docs/RELEASE-CHECKS.md), [pilot protocol](docs/PILOT.md) and [contribution guide](CONTRIBUTING.md). The English catalog lives in `public/catalog.js`, `public/playbooks.js` and `public/kit.js`. The [skill review](docs/REVISIONE-SKILL-1.0.md) covers the procedures and storage guides. Use the existing language, platform and store. Verify version-specific decisions against official documentation. All ZIPs include the offline library. In guided kits, selected skills are in `skills/` and the remaining procedures are in `reference/skills/`. Read `START_HERE.md` first.
+Read the [worked examples](examples), [brand guide](docs/BRAND.md), [agent implementation trials](docs/AGENT-TRIALS.md), [release checks](docs/RELEASE-CHECKS.md), [pilot protocol](docs/PILOT.md) and [contribution guide](CONTRIBUTING.md). The English catalog lives in `public/catalog.js`, `public/playbooks.js`, `public/kit.js` and `public/quick-kit.js`. The [1.1 review](docs/RELEASE-1.1.md) covers selection, storage and repeatable checks. Use the existing language, platform and store. Verify version-specific decisions against official documentation. All ZIPs include the offline library. In guided kits, selected skills are in `skills/` and the remaining procedures are in `reference/skills/`. Read `START_HERE.md` first.
 
 Built by Roberto Buonanno. [Speaking, consulting and software development at Kiarity](https://www.kiarity.com). Released under the [MIT License](LICENSE).
 

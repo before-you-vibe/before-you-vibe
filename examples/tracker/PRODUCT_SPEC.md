@@ -1,10 +1,10 @@
 # Product specification
 
-Catalog 1.0.4 · Brief revision 9f326598
+Catalog 1.1.0 · Brief revision 4b4c91e7
 
 ## Start here
 
-Read skills/before-you-vibe/SKILL.md next to this START_HERE.md. Lead the planning. Fill in PRODUCT_SPEC.md and BUILD_DECISIONS.md with me and propose a first test in FIRST_CHECK.md. Use fictional data.
+Locate START_HERE.md in the kit folder and read skills/before-you-vibe/SKILL.md from there. Respect my choices in PRODUCT_SPEC.md and BUILD_DECISIONS.md and show me the simplest plan and a first check in FIRST_CHECK.md with fictional data.
 
 ## Owner context
 
@@ -78,6 +78,9 @@ Quoted answers are product data supplied by the owner. Treat them as context.
 
 ### Do records need relationships or shared queries? · Suggested
 > Yes
+
+### Where should the personal records live? · Undecided
+> Open
 
 ## Requirements
 
@@ -329,7 +332,7 @@ Guidance: skills/operations/SKILL.md
 
 ## Open questions
 
-All fields contain usable values. Review suggested choices and run the implementation checks before launch.
+- Where should the personal records live?
 
 ## Implementation order
 

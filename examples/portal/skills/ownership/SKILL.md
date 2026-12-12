@@ -19,7 +19,7 @@ Derive identity from the verified session and check current membership and capab
 
 ## Verify
 
-Choose the test matching the agreed model. In one group, revoke a member and confirm an unrelated member retains access. For a single active membership, try to add a second and verify that the first remains valid and the second workspace stays private. For multiple memberships, let Alex open Acme and Birch, revoke Acme and revisit both in the same session. Acme denies content and Birch still opens. Record each actual result.
+Use the revocation timing in PRODUCT_SPEC.md. In a single group, revoke one member and verify another retains access. For exclusive membership a second assignment fails without disturbing the first. For multiple memberships let Alex open Acme and Birch, then revoke only Acme. At the agreed time Acme denies access while Birch still opens. Test each real path separately.
 
 ## Official references
 

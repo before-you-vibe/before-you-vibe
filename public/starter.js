@@ -1,4 +1,4 @@
-import { mentor, mentorSkill, routing } from "./locales/mentor.js";
+import { mentor, mentorSkill, projectState, routing, workingMode } from "./locales/mentor.js";
 import { recipeLessons } from "./teaching.js";
 import { license } from "./license.js";
 import { localizedPrivacyReview } from "./privacy-review.js";
@@ -40,6 +40,7 @@ export function skillFiles(rows, full = false, answers = {}, locale = "en", inte
   const language = normalizeLocale(locale);
   const files = {
     LICENSE: license,
+    "PROJECT_STATE.md": projectState(language),
     "FREE_ACCOUNTS.md": accountMarkdown(locale),
     ...storageLibrary(language, answers),
     "reference/international-values.md": internationalValuesGuide(language),
@@ -56,7 +57,7 @@ export function skillFiles(rows, full = false, answers = {}, locale = "en", inte
   ];
   const paths = {};
   const mentorPath = "skills/before-you-vibe/SKILL.md";
-  files[mentorPath] = mentorSkill(language) + "\n[START_HERE.md](../../START_HERE.md) · " + dataStoreLink(language, mentorPath) + "\n";
+  files[mentorPath] = mentorSkill(language, answers.quick) + "\n[START_HERE.md](../../START_HERE.md) · [PROJECT_STATE.md](../../PROJECT_STATE.md) · " + dataStoreLink(language, mentorPath) + "\n";
   const index = ["- [Before You Vibe](skills/before-you-vibe/SKILL.md)"];
   for (const [key, original] of Object.entries(playbooks)) {
     const linked = rows.filter(row => row.skill === key).map(row => "REQ-" + row.id);
@@ -84,7 +85,7 @@ export function skillFiles(rows, full = false, answers = {}, locale = "en", inte
         files[directory + localFile] = "# " + translated[0] + "\n\n" + translated[1] + "\n\n" + procedureBody(translated, t);
         alternatives.push("- [" + label + "](" + localFile + ")");
       }
-      if (device[key]) addReference("references/browser.md", t("When the task runs entirely on the device"), device[key]);
+      if (device[key]) addReference("references/browser.md", mentor[language].browser, device[key]);
       if (alternatives.length) {
         instructions.push(t("Use a linked procedure if it matches the project. Otherwise follow the steps below.") + "\n\n" + alternatives.join("\n"));
       }
@@ -96,12 +97,15 @@ export function skillFiles(rows, full = false, answers = {}, locale = "en", inte
     index.push("\n### " + headings[i] + "\n", ...keys.map(key => paths[key]));
   }
   files["BUILD_DECISIONS.md"] = buildDecisions(files, locale);
-  files["START_HERE.md"] =
-    "# " + t("Before You Vibe starter kit") + "\n\n" + t("Catalog") + " " +
-    VERSION +
-    " · " +
-    (full ? t("Complete reference edition") : t("Guided edition")) +
-    "\n\n## " + t("Open your project") + "\n\n" +
+  const copy = mentor[language];
+  const { quick } = answers;
+  const gettingStarted = quick
+    ? [
+        copy.setup,
+        "> " + copy.prompt + " " + (quick.mode === "existing" ? copy.existing : copy.fresh) + " " + workingMode(language, quick),
+        "[PRODUCT_SPEC.md](PRODUCT_SPEC.md) · [FIRST_CHECK.md](FIRST_CHECK.md)",
+      ].join("\n\n")
+    : "## " + t("Open your project") + "\n\n" +
     builderCopy(locale).steps.map((step, i) => (i + 1) + ". " + step).join("\n") +
     "\n\n> " + localHandoff(locale) + "\n\n" +
     "[" + t("I already have an app. What can I test?") + "](FIRST_CHECK.md)\n\n" +
@@ -112,7 +116,15 @@ export function skillFiles(rows, full = false, answers = {}, locale = "en", inte
       ? mentor[language].hint
       : stackAdvice(answers, locale) +
         "\n\n" + t("Read PRODUCT_SPEC.md and its linked skills. Prepare a disposable preview for FIRST_CHECK.md and use fictional data. Record observations in VERIFICATION.md.")) +
-    "\n\n[" + t("Account setup and allowances") + "](FREE_ACCOUNTS.md)\n\n## " + t("Technical library") + "\n\n" +
+    "\n\n[" + t("Account setup and allowances") + "](FREE_ACCOUNTS.md)";
+  files["START_HERE.md"] =
+    "# " + t("Before You Vibe starter kit") + "\n\n" + t("Catalog") + " " +
+    VERSION + " · " + (full ? t("Complete reference edition") : t("Guided edition")) +
+    "\n\n" + gettingStarted +
+    "\n\n## " + copy.resume + "\n\n> " + copy.restart +
+    "\n\n[" + copy.state + "](PROJECT_STATE.md)" +
+    "\n\n## " + t("Technical library") + "\n\n" +
+    (quick ? buildDecisionsLink(locale) + " · [VERIFICATION.md](VERIFICATION.md)\n\n" : "") +
     selection + "\n\n" + "[reference/data-store.md](reference/data-store.md)\n\n" + index.join("\n") +
     "\n";
   return files;

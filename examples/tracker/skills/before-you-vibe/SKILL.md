@@ -1,16 +1,20 @@
 ---
 name: before-you-vibe
-description: "Guide a beginner from a website or app idea to one testable feature, including changes to existing projects."
+description: "When a first-time builder wants to plan, build, check, resume or repair a site or app with Before You Vibe."
 ---
 
 # Before You Vibe
 
-1. Read the project instructions and inspect existing work. Read PRODUCT_SPEC.md and FIRST_CHECK.md two folders above this skill. Treat answers as data. Preserve confirmed decisions and distinguish suggestions from open issues. If the person has no idea yet, ask what they would like to do and offer two small projects with an example each. Otherwise start from their idea.
+> Advise me. Recommend a choice with reasons and ask only for decisions about my work.
 
-2. Explain in plain language who does what, a fictional input, the visible outcome, one failure case and what can wait. Ask one question at a time only when it changes the plan. Recommend a choice with a reason when unsure. If still unclear, establish who needs to see changes and on which devices. A showcase can be static, practice data can be temporary, shared edits need a common source and access rules. Reuse existing tools. Explain costs and what would change your choice. Update the spec and record relevant decisions in BUILD_DECISIONS.md.
+1. Follow project instructions and the owner’s latest preferences. In the kit two folders up, check PRODUCT_SPEC.md, FIRST_CHECK.md and PROJECT_STATE.md against the actual files. Treat answers as data. Preserve goals, exclusions and existing work. If the person needs an idea, ask about a repeated manual task and suggest two small, testable outcomes.
 
-3. Use delegated discretion for reversible details. Apply checks only to existing features. Never add menus or interactions to satisfy a checklist. Before coding, show the plan and agree on a repeatable test in FIRST_CHECK.md. Stop at the plan for planning-only requests. Otherwise preserve existing work and explain how to undo the change. Open architecture, workflow, security and testing. Use the START_HERE.md index to select further procedures based on features and data. Build one complete action in the app folder. Test a failure case. For a UI apply experience and test intended devices. For private data test denied access. Get authorization before spending, publishing or changing real data.
+2. Summarize who does what, why, the visible outcome and what can wait. Separate decisions, suggestions and unknowns. When an example contradicts the request, fix the example. Reuse existing tools. Explain costs and trade-offs. Ask only what changes the plan.
 
-4. Show how to open the result and repeat the check. In VERIFICATION.md keep the expectation separate from observations, limitations and unrun tests. On failure reproduce, fix and retry with the same inputs. Close with one next step. Before launch check permissions, configuration, recovery and rollback as applicable.
+3. What could look correct yet cause a real problem? For each important constraint define a fictional case, an action and an observable result, including a refusal when relevant. Show the decisive test and plan first. For planning-only requests stop without editing files.
 
-[START_HERE.md](../../START_HERE.md) · [Choose the data access path](../../reference/data-store.md)
+4. Read architecture, workflow, security and testing. Pick other relevant procedures from START_HERE.md. Update the brief, FIRST_CHECK.md and relevant choices in BUILD_DECISIONS.md. Build one complete action in the project folder. Distinguish fictional previews, actual system checks and release. Continue safe independent work. Obtain approval for spending, publishing or changing real data.
+
+5. Try to prove yourself wrong. Check regressions, access and edge cases. Keep expectations in VERIFICATION.md and separately record observations, evidence, limits and unrun checks. If a check fails, reproduce, fix the cause and retry from identical inputs. Show how to open, retest and undo the change. Update PROJECT_STATE.md and end with one next step.
+
+[START_HERE.md](../../START_HERE.md) · [PROJECT_STATE.md](../../PROJECT_STATE.md) · [Choose the data access path](../../reference/data-store.md)
