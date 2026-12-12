@@ -76,6 +76,11 @@ try {
         assert.ok(read("FIRST_CHECK.md").includes(result));
         assert.ok(read("skills/before-you-vibe/SKILL.md").includes("VERIFICATION.md"));
         assert.ok(read("START_HERE.md").includes("skills/before-you-vibe/SKILL.md"));
+        assert.ok(read("skills/before-you-vibe/SKILL.md").includes("../version-control/SKILL.md"));
+        assert.ok(read("skills/version-control/SKILL.md").includes("../../reference/collaboration.md"));
+        assert.ok(read("reference/collaboration.md").includes("GitHub Actions"));
+        assert.ok(read("reference/dependencies.md").includes("OWASP"));
+        assert.ok(read("VERIFICATION.md").includes("V-56a"));
       };
       await download(c.placeholder,"Test Ada 2");
       await page.locator("#flow .primary").last().click();
@@ -110,6 +115,7 @@ try {
       await page.selectOption("#mode","existing");
       await page.locator("#flow .primary").click();
       assert.ok((await page.locator("#flow").innerText()).includes(c.unpackExisting));
+      assert.ok((await page.locator("#agent-message").inputValue()).includes(c.upgrade));
       await download("Archivio Ada <b>1</b>", "B C");
       if (locale === "it" && width === 390) {
         await page.locator(".language-menu summary").click();

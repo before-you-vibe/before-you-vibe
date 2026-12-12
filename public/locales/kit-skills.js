@@ -1,5 +1,8 @@
+import { versionControl } from "./version-control.js";
+
 // Translated procedure fields in the same order as playbooks.js. Source links are shared.
 export const skillCopy = {
+  "version-control": versionControl,
   "architecture": {
     "it": [
       "Progettare la modifica più semplice",
@@ -153,31 +156,31 @@ export const skillCopy = {
   "performance": {
     "it": [
       "Prestazioni e risorse",
-      "Quando un’azione è lenta o prima di distribuire la prima versione.",
+      "Per attività lente, servizi a consumo o prima del rilascio.",
       "Scegli azione, dispositivo realistico, quantità tipica e massima prevista di dati. Motiva un obiettivo di tempo e risorse. Definisci una misura iniziale ripetibile.",
-      "Misura a freddo e a caldo. Separa interfaccia, CPU, memoria, byte di rete, chiamate ai dati e attese esterne. Sul web valuta LCP, INP e CLS dove misurabili, distinguendo dati reali e laboratorio. Intervieni prima sul ritardo maggiore misurato. Limita la cache e invalida le voci private al cambio dei permessi. Per servizi a consumo stima il mese normale e quello di punta. Includi canoni, spazio, richieste, trasferimenti e tentativi ripetuti. Cita data del listino e ipotesi. Concorda limite e alternativa.",
-      "Ripeti con gli stessi dati. Riporta campione, mediana, latenza di coda se significativa, memoria e costo prima e dopo. Confronta risultati e permessi. Segnala obiettivi mancati. Esegui carichi solo in ambienti di prova autorizzati."
+      "Misura a freddo e a caldo. Separa interfaccia, CPU, memoria, byte di rete, chiamate ai dati e attese esterne. Sul web valuta LCP, INP e CLS dove misurabili, distinguendo dati reali e laboratorio. Intervieni prima sul ritardo maggiore misurato. Limita la cache e invalida le voci private al cambio dei permessi. Per servizi a consumo stima il mese normale e quello di punta. Includi canoni, spazio, richieste, trasferimenti e tentativi ripetuti. Cita data del listino e ipotesi. Concorda limite e alternativa. Distingui avvisi e blocchi effettivi. Per una quota rigida prenota le unità in modo atomico prima di ogni tentativo a pagamento.",
+      "Ripeti con gli stessi dati. Riporta campione, mediana, latenza di coda se significativa, memoria e costo prima e dopo. Confronta risultati e permessi. Segnala obiettivi mancati. Esegui carichi solo in ambienti di prova autorizzati. Per quote rigide simula due richieste simultanee per l’ultima unità. Solo una raggiunge il fornitore simulato. I tentativi restano bloccati fino al rinnovo. Verifica la ripresa."
     ],
     "es": [
       "Rendimiento y recursos",
-      "Ante una tarea lenta o antes de distribuir la primera versión.",
+      "Para tareas lentas, servicios de pago por uso o antes de publicar.",
       "Elige acción, dispositivo, volumen habitual y máximo. Justifica objetivos de tiempo y recursos. Establece una medición inicial repetible.",
-      "Mide en frío y caliente. Separa interfaz, CPU, memoria, bytes de red, consultas y esperas externas. En web observa LCP, INP y CLS cuando sea posible. Distingue laboratorio y uso real. Optimiza la mayor demora medida. Limita la caché y borra entradas privadas al cambiar permisos. En servicios por consumo estima un mes normal y otro de máxima demanda. Incluye cuotas, almacenamiento, solicitudes, transferencias y reintentos. Cita fecha de precios y supuestos. Acuerda límite y alternativa.",
-      "Repite con los mismos datos. Registra muestra, mediana, latencia de cola si procede, memoria y coste antes y después. Compara resultados y permisos. Señala objetivos incumplidos. Prueba carga solo en entornos autorizados."
+      "Mide en frío y caliente. Separa interfaz, CPU, memoria, bytes de red, consultas y esperas externas. En web observa LCP, INP y CLS cuando sea posible. Distingue laboratorio y uso real. Optimiza la mayor demora medida. Limita la caché y borra entradas privadas al cambiar permisos. En servicios por consumo estima un mes normal y otro de máxima demanda. Incluye cuotas, almacenamiento, solicitudes, transferencias y reintentos. Cita fecha de precios y supuestos. Acuerda límite y alternativa. Distingue avisos y límites efectivos. Para una cuota estricta reserva unidades de forma atómica antes de cada intento facturable.",
+      "Repite con los mismos datos. Registra muestra, mediana, latencia de cola si procede, memoria y coste antes y después. Compara resultados y permisos. Señala objetivos incumplidos. Prueba carga solo en entornos autorizados. Para cuotas estrictas simula dos solicitudes simultáneas por la última unidad. Solo una llega al proveedor simulado. Los reintentos se bloquean hasta la renovación. Comprueba la reanudación."
     ],
     "pt-BR": [
       "Desempenho e recursos",
-      "Para tarefas lentas ou antes de distribuir a primeira versão.",
+      "Para tarefas lentas, serviços cobrados por uso ou antes do lançamento.",
       "Escolha ação, dispositivo, volume típico e máximo. Justifique metas de tempo e recursos. Registre uma medição inicial repetível.",
-      "Meça a frio e a quente. Separe interface, CPU, memória, bytes de rede, consultas e esperas externas. Na web observe LCP, INP e CLS quando possível. Diferencie laboratório e uso real. Otimize a maior demora medida. Limite o cache e limpe entradas privadas ao mudar permissões. Em serviços por uso estime um mês normal e um de pico. Inclua mensalidades, armazenamento, chamadas, transferências e novas tentativas. Cite data dos preços e premissas. Combine limite e alternativa.",
-      "Repita com os mesmos dados. Registre amostra, mediana, latência de cauda se aplicável, memória e custo antes e depois. Compare resultados e permissões. Indique metas perdidas. Só teste carga em ambientes autorizados."
+      "Meça a frio e a quente. Separe interface, CPU, memória, bytes de rede, consultas e esperas externas. Na web observe LCP, INP e CLS quando possível. Diferencie laboratório e uso real. Otimize a maior demora medida. Limite o cache e limpe entradas privadas ao mudar permissões. Em serviços por uso estime um mês normal e um de pico. Inclua mensalidades, armazenamento, chamadas, transferências e novas tentativas. Cite data dos preços e premissas. Combine limite e alternativa. Diferencie alertas de bloqueios efetivos. Para um limite rígido, reserve unidades de forma atômica antes de cada tentativa cobrada.",
+      "Repita com os mesmos dados. Registre amostra, mediana, latência de cauda se aplicável, memória e custo antes e depois. Compare resultados e permissões. Indique metas perdidas. Só teste carga em ambientes autorizados. Se houver limite rígido, simule dois pedidos simultâneos para a última unidade. Só um chega ao provedor simulado. Novas tentativas ficam bloqueadas até a renovação. Confira a retomada."
     ],
     "fr": [
       "Performances et ressources",
-      "Pour une tâche lente ou avant une première distribution.",
+      "Pour une tâche lente, un service facturé à l’usage ou avant une première publication.",
       "Choisis action, appareil, volume habituel et maximal. Justifie les objectifs de durée et de ressources. Établis une mesure initiale reproductible.",
-      "Mesure à froid et à chaud. Sépare interface, CPU, mémoire, octets réseau, requêtes et attentes externes. Sur le web observe LCP, INP et CLS si possible. Distingue mesures réelles et laboratoire. Optimise le plus grand retard mesuré. Limite le cache et invalide les entrées privées lors des changements de droits. Pour les services à l’usage estime un mois normal et un mois de pointe. Inclus abonnements, stockage, requêtes, transferts et nouvelles tentatives. Cite date du tarif et hypothèses. Conviens d’un plafond et d’une solution de repli.",
-      "Répète avec les mêmes données. Note échantillon, médiane, latences élevées si pertinentes, mémoire et coût avant et après. Compare résultats et droits. Signale les objectifs manqués. Réserve les tests de charge aux environnements autorisés."
+      "Mesure à froid et à chaud. Sépare interface, CPU, mémoire, octets réseau, requêtes et attentes externes. Sur le web observe LCP, INP et CLS si possible. Distingue mesures réelles et laboratoire. Optimise le plus grand retard mesuré. Limite le cache et invalide les entrées privées lors des changements de droits. Pour les services à l’usage estime un mois normal et un mois de pointe. Inclus abonnements, stockage, requêtes, transferts et nouvelles tentatives. Cite date du tarif et hypothèses. Conviens d’un plafond et d’une solution de repli. Distingue alertes et blocages effectifs. Pour un quota strict, réserve les unités de façon atomique avant chaque tentative facturable.",
+      "Répète avec les mêmes données. Note échantillon, médiane, latences élevées si pertinentes, mémoire et coût avant et après. Compare résultats et droits. Signale les objectifs manqués. Réserve les tests de charge aux environnements autorisés. Pour un quota strict, simule deux demandes simultanées pour la dernière unité. Une seule atteint le fournisseur simulé. Les nouvelles tentatives restent bloquées jusqu’au renouvellement. Vérifie la reprise."
     ]
   },
   "localization": {
@@ -545,59 +548,59 @@ export const skillCopy = {
       "Ripristina e riprova",
       "Per stabilire gli obiettivi di recupero o provare il ripristino dell’archivio esistente.",
       "Scegli il backup dell’archivio approvato e concorda indisponibilità e dati persi accettabili.",
-      "Proteggi backup indipendenti, ripristina una copia usa e getta con gli strumenti nativi e riapplica le eliminazioni prima di riaprire.",
-      "Confronta dati fittizi prima e dopo, riprova un salvataggio e misura il tempo di recupero."
+      "Proteggi backup indipendenti. Prima di ripristinare una copia usa e getta con gli strumenti nativi, isolala dai servizi reali. Se presenti, sospendi le code e simula email, webhook e pagamenti. Riapplica le eliminazioni prima di riaprire.",
+      "Confronta dati fittizi prima e dopo, riprova un salvataggio e misura il tempo di recupero. Se usi code, confronta con il fornitore simulato un’attività completata e una in attesa. Riavvia in isolamento. Si esegue solo quella in attesa, una volta, senza effetti reali."
     ],
     "es": [
       "Restaurar y reintentar",
       "Para definir objetivos de recuperación o ensayar la restauración del almacenamiento existente.",
       "Elige la copia del almacenamiento aprobado y acuerda inactividad y pérdida aceptables.",
-      "Protege copias independientes, restaura una copia desechable con herramientas propias y reaplica las eliminaciones antes de reabrir.",
-      "Compara registros ficticios antes y después, reintenta un guardado y mide la recuperación."
+      "Protege las copias independientes. Antes de restaurar una copia desechable con herramientas nativas, aíslala de los servicios reales. Si procede, pausa las colas y simula correos, webhooks y pagos. Reaplica las eliminaciones antes de reabrir.",
+      "Compara registros ficticios antes y después, reintenta un guardado y mide la recuperación. Si hay colas, contrasta una tarea terminada y otra pendiente con el proveedor simulado. Reanuda en aislamiento. Solo se ejecuta la pendiente, una vez y sin efectos reales."
     ],
     "pt-BR": [
       "Restaure e tente novamente",
       "Para definir metas de recuperação ou ensaiar a restauração do armazenamento existente.",
       "Escolha o backup do armazenamento aprovado e combine indisponibilidade e perda aceitáveis.",
-      "Proteja backups independentes, restaure uma cópia descartável com ferramentas nativas e reaplique exclusões antes de reabrir.",
-      "Compare dados fictícios antes e depois, repita um salvamento e meça a recuperação."
+      "Proteja backups independentes. Antes de restaurar uma cópia descartável com ferramentas nativas, isole o ambiente dos serviços reais. Se houver, pause as filas e simule e-mails, webhooks e pagamentos. Reaplique as exclusões antes de reabrir.",
+      "Compare dados fictícios antes e depois, repita um salvamento e meça a recuperação. Se houver filas, confira com o provedor simulado uma tarefa concluída e outra pendente. Retome em isolamento. Só a pendente é executada, uma vez, sem efeitos reais."
     ],
     "fr": [
       "Restaurer puis réessayer",
       "Pour fixer des objectifs de reprise ou tester la restauration du stockage existant.",
       "Choisis la méthode de sauvegarde du stockage approuvé et conviens de la perte et de l’arrêt admissibles.",
-      "Protège les sauvegardes indépendantes, restaure une copie jetable avec les outils du projet et réapplique les suppressions avant de rouvrir.",
-      "Compare les données fictives avant et après, réessaie un enregistrement et mesure le temps de restauration."
+      "Protège les sauvegardes indépendantes. Avant de restaurer une copie jetable avec les outils du projet, isole-la des services réels. Si nécessaire, suspends les files et simule e-mails, webhooks et paiements. Réapplique les suppressions avant de rouvrir.",
+      "Compare les données fictives avant et après, réessaie un enregistrement et mesure le temps de restauration. Pour les files, compare une tâche terminée et une en attente avec le fournisseur simulé. Relance en isolation. Seule la tâche en attente s’exécute, une fois, sans effet réel."
     ]
   },
   "hosting": {
     "it": [
       "Pubblica sull’host approvato",
-      "Per pubblicare un’app server o provarne il rollback sull’host scelto.",
+      "Per pubblicare un sito o servizio sull’host scelto o provarne il ripristino.",
       "Trova procedura di distribuzione e rollback, ambiente, budget e responsabile.",
       "Controlla progetto, regione e impostazioni di anteprima e produzione dell’host scelto. Separa le credenziali, configura readiness e allarmi sugli errori. Se cambiano i dati applica la migrazione revisionata una volta e mantieni la versione precedente compatibile con lo schema esteso. Annota limite d’uso e destinatario degli avvisi.",
-      "Apri l’anteprima HTTPS e completa il primo compito. In staging ripristina la revisione precedente dell’app e leggi un record esistente se l’app conserva dati. Conferma revisione e destinatario di un avviso di prova."
+      "Apri l’anteprima HTTPS e completa il primo compito. In staging ripristina la revisione precedente dell’app e leggi un record esistente se l’app conserva dati. Conferma revisione e destinatario di un avviso di prova. Dopo il rilascio autorizzato controlla URL e revisione online in una nuova sessione. Ripeti un passo in sola lettura senza dati reali. Se fallisce, segui i criteri di ripristino concordati e ricontrolla."
     ],
     "es": [
       "Desplegar en el proveedor aprobado",
-      "Para publicar una aplicación de servidor o ensayar su reversión en el proveedor elegido.",
+      "Para publicar un sitio o servicio en el alojamiento elegido o ensayar la reversión.",
       "Busca el proceso de despliegue y reversión, entorno, presupuesto y responsable.",
       "Revisa proyecto, región y configuración de vista previa y producción en el proveedor elegido. Aísla credenciales y configura disponibilidad y alertas de errores. Si cambian datos aplica la migración revisada una vez y conserva la versión anterior compatible con el esquema ampliado. Anota límite de uso y destinatario de avisos.",
-      "Abre la vista previa HTTPS y completa la primera tarea. Restaura en pruebas la revisión anterior de la aplicación y lee un registro existente si guarda datos. Confirma revisión y destinatario de una alerta de prueba."
+      "Abre la vista previa HTTPS y completa la primera tarea. Restaura en pruebas la revisión anterior de la aplicación y lee un registro existente si guarda datos. Confirma revisión y destinatario de una alerta de prueba. Tras la publicación autorizada verifica URL y versión en producción en una sesión nueva. Repite un paso de solo lectura sin datos reales. Si falla, aplica los criterios de reversión acordados y comprueba de nuevo."
     ],
     "pt-BR": [
       "Publique no host aprovado",
-      "Para publicar um app de servidor ou ensaiar a reversão na hospedagem escolhida.",
+      "Para publicar um site ou serviço na hospedagem escolhida ou testar a reversão.",
       "Encontre processo de deploy e rollback, ambiente, orçamento e responsável.",
       "Confira projeto, região e configurações de prévia e produção da hospedagem escolhida. Isole credenciais e configure prontidão e alertas de erro. Se os dados mudarem, aplique a migração revisada uma vez e mantenha a versão anterior compatível com o esquema ampliado. Anote limite de uso e destinatário de alertas.",
-      "Abra a prévia HTTPS e complete a primeira tarefa. Em homologação restaure a revisão anterior do app e leia um registro existente caso o app armazene dados. Confirme a revisão e quem recebe um alerta de teste."
+      "Abra a prévia HTTPS e complete a primeira tarefa. Em homologação restaure a revisão anterior do app e leia um registro existente caso o app armazene dados. Confirme a revisão e quem recebe um alerta de teste. Após a publicação autorizada, confira URL e versão em produção em nova sessão. Repita um passo somente de leitura sem dados reais. Se falhar, siga os critérios de reversão acordados e confira de novo."
     ],
     "fr": [
       "Déployer sur l’hébergeur approuvé",
-      "Pour déployer une application serveur ou répéter son retour arrière chez l’hébergeur choisi.",
+      "Pour publier un site ou service chez l’hébergeur choisi ou tester un retour arrière.",
       "Retrouve procédure de déploiement et de retour arrière, environnement, budget et responsable.",
       "Vérifie projet, région et paramètres des environnements de prévisualisation et de production du fournisseur choisi. Isole les secrets et configure les contrôles de disponibilité et les alertes d’erreur. En cas de changement des données, applique une fois la migration relue en conservant la compatibilité de la version précédente. Note plafond d’usage et destinataire des alertes.",
-      "Ouvre l’aperçu HTTPS et termine la première tâche. Rétablis en préproduction la révision précédente de l’application et lis une fiche existante si l’application stocke des données. Confirme la révision et le destinataire d’une alerte de test."
+      "Ouvre l’aperçu HTTPS et termine la première tâche. Rétablis en préproduction la révision précédente de l’application et lis une fiche existante si l’application stocke des données. Confirme la révision et le destinataire d’une alerte de test. Après publication autorisée, vérifie l’URL et la version en production dans une nouvelle session. Répète une étape en lecture seule sans données réelles. En cas d’échec, suis les critères de retour arrière convenus et vérifie à nouveau."
     ]
   },
   "operations": {

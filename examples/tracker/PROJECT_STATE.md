@@ -28,6 +28,8 @@ Update this local sheet at session end and when a decision changes. If you canno
 
 For repairs keep the original failure. For changes record before and after, identify affected checks and repeat them. Before sharing or publishing review access, spending, recovery and who will maintain the project.
 
+Extract an updated kit separately. Compare the versions and preserve decisions, this sheet and prior results in VERIFICATION.md. Repeat affected checks.
+
 ## To resume in a new chat
 
 > Read byv-kit/START_HERE.md and byv-kit/PROJECT_STATE.md. Check what changed in the files, repeat the last relevant test and continue from the open step.

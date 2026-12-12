@@ -2,7 +2,11 @@
 
 **Make vibe coding a craft people can trust.** A first-time builder should be able to explain who can read a record, show what happens when a request is repeated, and recover someone's work after a mistake. We make those habits teachable, free to practise and easy to share.
 
-## New in version 1.1
+## New in version 1.2
+
+An agent can rehearse undoing a change while preserving work in progress. Version control guidance includes an offline path and optional Git hosting. Guided kits use the agreed action and expected result alongside the original idea. See [the review and the two recovery trials](RELEASE-1.2.md).
+
+## Available since version 1.1
 
 The [guided start](https://beforeyouvibe.app/) now creates a first test from the person's task, including changes to existing projects. The kit records how to repeat the test and what still needs checking before launch. See [the release notes](RELEASE-1.1.md) and [ten-person pilot plan](PILOT.md).
 

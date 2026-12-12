@@ -1,4 +1,5 @@
 import { normalizeLocale } from "./i18n.js";
+import { dependencyLink } from "./locales/dependencies.js";
 
 // Link only to procedures selected for this export. The full library offers all alternatives.
 const topics = [
@@ -11,7 +12,7 @@ const topics = [
   ["records", "payments", "workflow"],
   ["recovery", "indexeddb"],
   ["hosting", "performance"],
-  ["testing", "operations", "hosting"],
+  ["version-control", "testing", "operations", "hosting"],
 ];
 
 const copy = {
@@ -114,6 +115,7 @@ export function buildDecisions(files, locale) {
       .filter(path => Object.hasOwn(files, path))
       .map(path => "[" + path.split("/")[1] + "](" + path + ")");
     if (index === 0) links.push("[reference/data-store.md](reference/data-store.md)", "[FREE_ACCOUNTS.md](FREE_ACCOUNTS.md)");
+    if (index === 5) links.push(dependencyLink(locale));
     if (index === 1) links.push("[reference/privacy-review.md](reference/privacy-review.md)");
     if (index === 3) links.push("[reference/international-values.md](reference/international-values.md)");
     if (index === 4) links.push("[FIRST_CHECK.md](FIRST_CHECK.md)");

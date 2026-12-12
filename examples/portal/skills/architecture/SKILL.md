@@ -9,6 +9,8 @@ Linked requirements: REQ-50.
 
 [Choose the data access path](../../reference/data-store.md)
 
+Before installing or updating dependencies, read [Check project dependencies](../../reference/dependencies.md).
+
 ## Prepare
 
 Read project instructions, manifests, tests and pending changes. Map the first user action from input to output and identify who owns each piece of state. On an existing project, run the current workflow first. Identify its callers and saved formats. Keep a reproducible baseline and a list of behaviors to preserve.

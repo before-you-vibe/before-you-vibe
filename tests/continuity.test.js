@@ -57,7 +57,7 @@ test("a fresh session can find the state worksheet and supporting evidence offli
       assert.ok(state.includes("](" + path + ")") && files[path]);
     }
     assert.ok(files["BUILD_DECISIONS.md"].includes("](PROJECT_STATE.md)"));
-    assert.equal(Object.keys(files).filter(name => name.endsWith("/SKILL.md")).length, 22);
+    assert.equal(Object.keys(files).filter(name => name.endsWith("/SKILL.md")).length, 23);
     assert.ok(files["skills/workflow/SKILL.md"].includes(copy.browser));
     for (const name of ["ownership", "api", "rls"]) {
       assert.ok(files["skills/" + name + "/SKILL.md"].includes("PRODUCT_SPEC.md"));

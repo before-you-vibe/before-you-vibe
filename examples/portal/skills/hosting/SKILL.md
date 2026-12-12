@@ -1,6 +1,6 @@
 ---
 name: hosting
-description: "Use when releasing a server application or rehearsing rollback on the selected host."
+description: "Use when publishing a site or service on the chosen host or rehearsing rollback."
 ---
 
 # Deploy on the approved host
@@ -17,7 +17,7 @@ Read the host’s preview and production settings for the chosen project and reg
 
 ## Verify
 
-Open the preview over HTTPS and complete the first task. Restore the previous application revision in staging and read the existing test record if the app stores data. Confirm the revision and the recipient of a test alert.
+Open the preview over HTTPS and complete the first task. Restore the previous application revision in staging and read the existing test record if the app stores data. Confirm the revision and the recipient of a test alert. After authorized release, check the live URL and revision in a fresh session. Repeat a read-only step without real data. On failure follow the agreed rollback criteria and recheck.
 
 ## Official references
 

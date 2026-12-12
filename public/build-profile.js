@@ -77,6 +77,7 @@ export const device = {
     "Validate input type and size. Render untrusted values as text. Never embed privileged secrets. Keep private content out of logs, telemetry and requests. Restrict third-party scripts.",
     "Use fictional input. Inspect network activity, then reopen in the same and a second profile. Verify the agreed retention, isolation and deletion. Check exported files if supported.",
     "https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
   ],
   privacy: [
     "Review local data handling",
@@ -91,11 +92,20 @@ export const device = {
     "Use for a local preview or an approved static deployment of the browser app.",
     "Open a local preview for the first check.",
     "If publication is needed, use the approved static host and review traffic logs and usage limits. Keep private records on the device.",
-    "Open the preview in a second browser profile. It should start with no private records.",
+    "Open the preview in a second browser profile. It should start with no private records. After authorized publication check the live URL and revision there. Repeat a local task with fictional data. If it fails, follow the agreed rollback criteria and recheck.",
     "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Your_first_website/Publishing_your_website",
   ],
 };
+const nativeBackup = [
+  "Restore local files or an embedded database",
+  "When a local app persists records on one device.",
+  "Identify the data path and consistent backup method. Agree on tolerable data loss and downtime.",
+  "Use fictional records and a separate protected backup. Restore into an empty folder using the store’s own tools. Point a test copy of the app to it. Reapply deletions before use.",
+  "Reopen offline. Compare IDs, values and counts, save a new entry and time recovery. Verify that the original files remain unchanged.",
+  "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
+];
 export function scopedSkill(key, original, a) {
+  if (key === "recovery" && a.store === "Yes" && nativePlan(a)) return nativeBackup;
   const local = browserOnly(a) || isDevicePlan(a);
   return (local && device[key]) || original;
 }

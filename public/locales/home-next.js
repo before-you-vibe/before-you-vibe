@@ -1,4 +1,11 @@
 // Each row follows en, it, es, pt-BR, fr. Keep visible labels and handoff instructions together.
+const copyChecks = [
+  "Remove personal data and credentials, including from attachments.",
+  "Rimuovi dati personali e credenziali anche dagli allegati.",
+  "Elimina datos personales y credenciales también de los adjuntos.",
+  "Remova dados pessoais e credenciais também dos anexos.",
+  "Retire les données personnelles et les codes d’accès, y compris des pièces jointes.",
+];
 const labels = {
   idea: ["What would you like to build or change?", "Cosa vuoi creare o migliorare?", "¿Qué quieres crear o mejorar?", "O que quer criar ou melhorar?", "Que veux-tu créer ou améliorer ?"],
   find: ["What would make your day easier?", "Da cosa vuoi partire nella tua giornata?", "¿Qué te haría el día más fácil?", "O que facilitaria seu dia?", "Que voudrais-tu simplifier au quotidien ?"],
@@ -12,13 +19,26 @@ const labels = {
   question: ["Discuss with your agent", "Da chiarire con l’agente", "Para aclarar con tu agente", "Para esclarecer com o agente", "À clarifier avec ton agent"],
   mode: ["Where are you starting?", "Da dove parti?", "¿Cuál es tu punto de partida?", "De onde você parte?", "Quel est ton point de départ ?"],
   autonomy: ["How should your agent help?", "Come vuoi farti aiutare?", "¿Cómo quieres que te ayude el agente?", "Como seu agente deve ajudar?", "Comment ton agent doit-il t’aider ?"],
-  unpackExisting: ["Use a working copy of the project. Extract the ZIP into byv-kit without replacing any work. Open the project in your coding agent.", "Usa una copia di lavoro del progetto. Estrai lo ZIP in byv-kit senza sovrascrivere file esistenti. Apri il progetto nell’agente di coding.", "Usa una copia de trabajo del proyecto. Extrae el ZIP en byv-kit sin sobrescribir archivos y abre el proyecto en tu agente.", "Use uma cópia de trabalho do projeto. Extraia o ZIP em byv-kit sem sobrescrever arquivos. Abra o projeto no agente.", "Utilise une copie de travail du projet. Extrais le ZIP dans byv-kit sans écraser de fichiers et ouvre le projet dans ton agent."],
+  unpackExisting: [
+    "Open a working copy of the project in your coding agent. Extract the ZIP into byv-kit. If that folder exists, use byv-kit-new instead.",
+    "Apri una copia di lavoro del progetto nel tuo agente. Estrai lo ZIP in byv-kit. Se la cartella esiste già, scegli byv-kit-new.",
+    "Abre una copia de trabajo en tu agente. Extrae el ZIP en byv-kit. Si la carpeta ya existe, elige byv-kit-new.",
+    "Abra uma cópia de trabalho no agente. Extraia o ZIP em byv-kit. Se a pasta já existir, use byv-kit-new.",
+    "Ouvre une copie de travail dans ton agent. Extrais le ZIP dans byv-kit. Si le dossier existe déjà, choisis byv-kit-new."
+  ],
+  upgrade: [
+    "If you find byv-kit-new, compare the two kits first. Preserve decisions, records and pending edits. Ask if they conflict.",
+    "Se trovi byv-kit-new, confronta prima i due kit. Conserva decisioni, esiti e modifiche in corso. Chiedimi se sono in conflitto.",
+    "Si encuentras byv-kit-new, compara primero los dos kits. Conserva decisiones, resultados y cambios pendientes. Pregúntame si hay conflictos.",
+    "Se encontrar byv-kit-new, compare primeiro os dois kits. Preserve decisões, resultados e alterações pendentes. Pergunte se houver conflitos.",
+    "Si tu trouves byv-kit-new, compare les deux kits. Préserve décisions, résultats et modifications en cours. Consulte-moi en cas de conflit."
+  ],
   message: [
-    "Read byv-kit/START_HERE.md and use the before-you-vibe skill. If the kit is unavailable, plan from the brief below and tell me how to attach it.",
-    "Leggi byv-kit/START_HERE.md e usa la skill before-you-vibe. Se non vedi il kit, inizia dal riepilogo qui sotto e spiegami come allegarlo.",
-    "Lee byv-kit/START_HERE.md y usa la skill before-you-vibe. Si no ves el kit, empieza con el resumen de abajo y dime cómo adjuntarlo.",
-    "Leia byv-kit/START_HERE.md e use a skill before-you-vibe. Se não encontrar o kit, comece pelo resumo abaixo e explique como anexá-lo.",
-    "Lis byv-kit/START_HERE.md et utilise la compétence before-you-vibe. Si tu ne vois pas le kit, commence avec le résumé ci-dessous et dis-moi comment le joindre."
+    "Read byv-kit/START_HERE.md and use the before-you-vibe skill. If the kit is unavailable, start from this summary and ask only for the necessary excerpts with fictional data.",
+    "Leggi byv-kit/START_HERE.md e usa la skill before-you-vibe. Se non vedi il kit, inizia dal riepilogo qui sotto e chiedi solo gli estratti necessari con dati fittizi.",
+    "Lee byv-kit/START_HERE.md y usa la skill before-you-vibe. Si no ves el kit, empieza con este resumen y pide solo los fragmentos necesarios con datos ficticios.",
+    "Leia byv-kit/START_HERE.md e use a skill before-you-vibe. Se não encontrar o kit, comece pelo resumo abaixo e peça só os trechos necessários com dados fictícios.",
+    "Lis byv-kit/START_HERE.md et utilise la compétence before-you-vibe. Si tu ne vois pas le kit, commence avec ce résumé et demande seulement les extraits utiles avec des données fictives."
   ],
   boundary: [
     "Separate a fictional preview from checks for real use. Get approval before spending money, publishing or changing real data.",
@@ -181,6 +201,7 @@ const prerequisites = {
 export function extendHome(copy) {
   for (const [i, locale] of ["en","it","es","pt-BR","fr"].entries()) {
     const c = copy[locale];
+    c.paste = copyChecks[i] + " " + c.paste;
     const column = table => Object.fromEntries(Object.entries(table).map(([id,row]) => [id, row[i]]));
     Object.assign(c, column(labels), {
       modes: column(modes), autonomies: column(autonomies), tasks: column(tasks),

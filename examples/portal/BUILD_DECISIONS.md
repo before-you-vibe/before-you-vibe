@@ -48,7 +48,7 @@ Write the actor, fictional input, visible result and one failure case. Put postp
 
 Map each private operation to an allowed role. Use environment-scoped credentials, record who owns updates and keep private data out of logs. For a browser-only tool, inspect network traffic during the first task. For a service, compare signed-out, ordinary and privileged sessions.
 
-[security](skills/security/SKILL.md) · [identity](skills/identity/SKILL.md) · [api](skills/api/SKILL.md)
+[security](skills/security/SKILL.md) · [identity](skills/identity/SKILL.md) · [api](skills/api/SKILL.md) · Before installing or updating dependencies, read [Check project dependencies](reference/dependencies.md).
 
 > …
 
@@ -80,6 +80,6 @@ Agree a representative input size and acceptable wait for the slowest important 
 
 Record the revision, reproducible run command and expected outcome. For a hosted service, name who responds to failures, what signal they see and when to roll back. Rehearse a failed task and recovery in staging. For a local tool, reopen the distributed build in a fresh profile and repeat the first check.
 
-[testing](skills/testing/SKILL.md) · [operations](skills/operations/SKILL.md) · [hosting](skills/hosting/SKILL.md) · [VERIFICATION.md](VERIFICATION.md) · [PROJECT_STATE.md](PROJECT_STATE.md)
+[version-control](skills/version-control/SKILL.md) · [testing](skills/testing/SKILL.md) · [operations](skills/operations/SKILL.md) · [hosting](skills/hosting/SKILL.md) · [VERIFICATION.md](VERIFICATION.md) · [PROJECT_STATE.md](PROJECT_STATE.md)
 
 > …

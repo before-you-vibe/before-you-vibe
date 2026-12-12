@@ -92,7 +92,7 @@ export function agentMessage(locale, answers, task = "start", detail = "") {
   const c = homeCopy[locale];
   const q = answers.quick;
   const text = [
-    c.message, c.tasks[task][1],
+    c.message, ...(q.mode === "existing" ? [c.upgrade] : []), c.tasks[task][1],
     task === "start" ? c.modes[q.mode][1] : c.modes.existing[1],
     c.autonomies[q.autonomy][1], c.boundary, c.context,
   ];

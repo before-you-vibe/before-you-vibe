@@ -1,5 +1,12 @@
 // Verifiable outcomes are independent of the steps that produce them.
 const outcomes = {
+  "version-control": [
+    "Only the intended change is included. The previous behavior can be restored on a copy, with unrelated work and private files untouched.",
+    "È inclusa solo la modifica prevista. Su una copia si recupera il comportamento precedente. Il lavoro altrui e i file privati restano intatti.",
+    "Solo se incluye el cambio previsto. En una copia se recupera el comportamiento anterior sin alterar el trabajo ajeno ni los archivos privados.",
+    "Só a alteração prevista foi incluída. Em uma cópia é possível recuperar o comportamento anterior sem alterar o trabalho alheio nem os arquivos privados.",
+    "Seule la modification prévue est incluse. Une copie permet de retrouver le comportement précédent en gardant intacts le travail des autres et les fichiers privés."
+  ],
   architecture: [
     "A clean copy starts with the documented steps. Undoing this change preserves earlier work.",
     "Una copia pulita si avvia con i passi documentati. Annullando la modifica, il lavoro precedente rimane intatto.",

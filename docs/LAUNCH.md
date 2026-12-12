@@ -1,4 +1,4 @@
-# Before You Vibe 1.1
+# Before You Vibe 1.2
 
 **Come spiegare a un agente AI cosa costruire e capire se funziona**
 
@@ -22,7 +22,7 @@ Scegli **Aiutami a trovare un’idea** e **Risparmiare tempo su attività ripeti
 
 ## Come usarlo
 
-Estrai lo ZIP nella cartella `byv-kit` del progetto e incolla il messaggio proposto nell’agente di coding che preferisci. Una skill guida il lavoro e 21 procedure aiutano l’agente a scegliere le verifiche pertinenti. Puoi anche [scaricare tutte le skill in italiano](https://beforeyouvibe.app/it/downloads/starter.zip).
+Estrai lo ZIP nella cartella `byv-kit` del progetto e incolla il messaggio proposto nell’agente di coding che preferisci. Una skill guida il lavoro e 22 procedure aiutano l’agente a scegliere le verifiche pertinenti. L’agente verifica anche come tornare alla versione precedente. Se lavori con GitHub, ti aiuta a controllare quali file stai condividendo e quali verifiche devono passare. Puoi anche [scaricare tutte le skill in italiano](https://beforeyouvibe.app/it/downloads/starter.zip).
 
 La guida pubblica è gratuita, funziona nel browser e non richiede un account. L’agente di coding ha condizioni e costi propri. Le verifiche proposte aiutano a trovare errori e non certificano la sicurezza dell’app.
 

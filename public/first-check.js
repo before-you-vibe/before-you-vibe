@@ -80,7 +80,7 @@ function rehearsalSteps(lesson, a, locale) {
   const lab = "https://beforeyouvibe.app" + localPath("/learning-lab", locale);
   if (customRehearsal(lesson, a)) {
     return [
-      t("Ask your agent for a preview, the fictional input for your customized workflow and a clean starting screen."),
+      t("Ask your agent for fictional inputs, a repeatable starting state and the steps or command to run this task."),
       (a.workflow && answer("workflow")) ||
         t("Agree one action with your agent and write it here before building."),
       (a.success && answer("success")) ||
@@ -163,12 +163,12 @@ export function checkMarkdown([setup, action, expected], id, locale = "en", noti
   return (
     "# " + t("Your first check") + "\n\n" +
     (notice ? notice + "\n\n" : "") +
-    t("After the first working build, ask your agent to open a disposable preview, prepare the following fictional data and label each test window with its user. Keep your real records out of the rehearsal.") +
+    t("Once the first version runs, ask your agent to prepare an isolated test with fictional data. If several people take part, identify each session. Keep real records out.") +
     "\n\n1. " + t("Set up") + ": " + setup +
     "\n2. " + t("In the preview") + ": " + action +
     "\n3. " + t("Compare what you see") + ": " + expected +
     "\n4. " + builderCopy(locale).record.replace("{id}", id) +
-    "\n\n" + observationFields(locale) + "\n" + correctionMarkdown(locale) + "\n" +
+    "\n\n" + correctionMarkdown(locale, "VERIFICATION.md · " + id) + "\n" +
     t("This checks one workflow. Review the remaining implementation and release checks with your agent.") + "\n"
   );
 }

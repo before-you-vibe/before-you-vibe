@@ -1,6 +1,6 @@
 # Product specification
 
-Catalog 1.1.0 · Brief revision 4b4c91e7
+Catalog 1.2.0 · Brief revision 05c6ecac
 
 ## Start here
 
@@ -287,6 +287,15 @@ What outcomes will show that it works?
 > The saved title and date appear after reopening the log.
 
 Guidance: skills/testing/SKILL.md
+
+### REQ-56 — Save, review and undo a change
+
+Suggested inputs awaiting owner confirmation
+
+What should that person accomplish on their first visit?
+> Add a book with a title and reading date.
+
+Guidance: skills/version-control/SKILL.md
 
 ### REQ-52 — Internationalization and localization
 

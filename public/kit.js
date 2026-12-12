@@ -1,4 +1,5 @@
 import { previewKit, dataExpectations } from "./quick-kit.js";
+import { recoveryTrial } from "./locales/version-control.js";
 import { quality } from "./locales/quality.js";
 import { approvedPlan } from "./project-plan.js";
 import { approvedTurns } from "./interview-state.js";
@@ -16,7 +17,7 @@ import { skillFiles, translatedProcedure } from "./starter.js";
 import { browserOnly, stackAdvice, editorAdvice } from "./build-profile.js";
 import { firstCheck, checkMarkdown, customRehearsal } from "./first-check.js";
 import { dashboardModes, isDashboard, invoiceCSV } from "./dashboard.js";
-import { localPath } from "./i18n.js";
+import { localPath, normalizeLocale } from "./i18n.js";
 import { kitMessage, kitText, localizedLesson, localHandoff } from "./kit-copy.js";
 import { plannerAnswer, plannerText } from "./planner-copy.js";
 
@@ -427,6 +428,10 @@ export function buildKit(input, locale = "en") {
   }
   procedure("50", "architecture", ["workflow"]);
   procedure("51", "testing", ["workflow", "success"]);
+  const [versionTitle] = translatedProcedure("version-control", playbooks["version-control"], locale);
+  add("56", versionTitle, ["workflow"], "version-control", [
+    check(...recoveryTrial[normalizeLocale(locale)], q("version-control")),
+  ]);
   if (!unresolved("languages")) procedure("52", "localization", ["languages"]);
   if (!planning) {
     if (a.store === "Yes") procedure("53", "data-access", ["store", "access"]);

@@ -1,7 +1,8 @@
 import { homeCopy } from "./locales/home.js";
 import { quality } from "./locales/quality.js";
 import { skillFiles, translatedProcedure } from "./starter.js";
-import { dataTopics } from "./storage-guides.js";
+import { quickIntent } from "./quick-intent.js";
+import { recoveryTrial } from "./locales/version-control.js";
 import { kitText } from "./kit-copy.js";
 import { checkMarkdown } from "./first-check.js";
 import { invoiceCSV } from "./dashboard.js";
@@ -102,14 +103,15 @@ export function previewKit(answers, locale, stamp, quote) {
   const {quick, idea, workflow, success} = answers;
   const {key, mode, later, question} = quick;
   const original = c.examples[key];
-  // An owner who rewrites a task takes precedence over the associated sample and its fixtures.
-  const sample = original && original[1] === workflow && original[2] === success ? key : "custom";
+  // Changing the expected result retires the fixtures, not the guidance for an unchanged action.
+  const action = original && original[1] === workflow ? key : "custom";
+  const sample = original && original[2] === success ? action : "custom";
   const invoices = ["invoice","correction"].includes(sample);
   const setup = [
     mode === "existing" && q("before"),
     invoices && "fixtures/invoices.csv · fixtures/invoices.xlsx",
     Object.hasOwn(preparation, sample) ? phrase(sample) :
-      c.prerequisites[sample] || t("Ask your agent for a preview, the fictional input for your customized workflow and a clean starting screen.")
+      c.prerequisites[sample] || t("Ask your agent for fictional inputs, a repeatable starting state and the steps or command to run this task.")
   ].filter(Boolean).join(" ");
   const rehearsal = [setup, workflow, success];
   const rows = [];
@@ -118,22 +120,24 @@ export function previewKit(answers, locale, stamp, quote) {
     rows.push({id, title, skill, keys: ["idea","workflow","success"], missing: [], checks: [{start,action,expected}]});
   };
   add("40","workflow", ...rehearsal);
+  add("56","version-control",...recoveryTrial[lang],q("version-control"));
   if (mode === "existing") add("30","architecture",idea,q("before"),q("existing"));
-  const skills = new Set(["architecture", "testing", "security", "experience", ...(guidance[sample] || [])]);
-  const text = idea.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
-  const topics = dataTopics({}, text);
-  const shared = /\b(multi[- ]?tenant|workspaces|clienti separati|sedi|salons|saloes|saloni|clinics|sucursales|filiais|equipes|entreprises|aziende|empresas|organisations?|organizations?)\b/.test(text);
+  const {topics, shared, multilingual, skills: relevant, skipIdentity} = quickIntent(answers);
+  const skills = new Set(["architecture", "testing", "security", "experience", ...(guidance[action] || []), ...relevant]);
+  if (skipIdentity) skills.delete("identity");
   if (shared) {
     skills.add("privacy");
     add("07","ownership",idea,phrase("separation"),phrase("isolated"));
-    if (sample === "booking") add("08","workflow",setup,phrase("resource"),phrase("conflict"));
+    if (action === "booking") add("08","workflow",setup,phrase("resource"),phrase("conflict"));
   }
-  if (/\b(multiling\w*|i18n|languages|lingue|langues|idiomas|traduzion\w*|translations?|biling\w*)\b/.test(text) ||
-    new Set(text.match(/\b(italian\w*|franc\w*|french|ingles\w*|english|anglais|espanol|spagnolo|spanish|portugu\w*|allemand|tedesco|deutsch|german)\b/g)).size > 1) {
+  if (multilingual) {
     const [,,start,,action] = translatedProcedure("localization",playbooks.localization,lang);
     add("52","localization",start,action,q("localization"));
   }
   if (topics.some(id => !["baseline","other"].includes(id))) {
+    if (topics.includes("browser")) skills.add("indexeddb");
+    if (topics.includes("neon")) skills.add("neon");
+    if (topics.includes("postgres") && shared) skills.add("rls");
     skills.add("records");
     skills.add("recovery");
     const [,,start,,action] = translatedProcedure("data-access",playbooks["data-access"],lang);

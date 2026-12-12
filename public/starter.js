@@ -1,4 +1,6 @@
 import { mentor, mentorSkill, projectState, routing, workingMode } from "./locales/mentor.js";
+import { dependencyGuide, dependencyLink } from "./locales/dependencies.js";
+import { collaborationGuide, collaborationLink } from "./locales/collaboration.js";
 import { recipeLessons } from "./teaching.js";
 import { license } from "./license.js";
 import { localizedPrivacyReview } from "./privacy-review.js";
@@ -41,6 +43,8 @@ export function skillFiles(rows, full = false, answers = {}, locale = "en", inte
   const files = {
     LICENSE: license,
     "PROJECT_STATE.md": projectState(language),
+    "reference/collaboration.md": collaborationGuide(language),
+    "reference/dependencies.md": dependencyGuide(language),
     "FREE_ACCOUNTS.md": accountMarkdown(locale),
     ...storageLibrary(language, answers),
     "reference/international-values.md": internationalValuesGuide(language),
@@ -48,7 +52,7 @@ export function skillFiles(rows, full = false, answers = {}, locale = "en", inte
   };
   const [selection, ...headings] = routing[language];
   const groups = [
-    ["architecture", "workflow", "security", "testing"],
+    ["architecture", "workflow", "version-control", "security", "testing"],
     ["experience", "performance", "localization"],
     ["identity", "ownership", "api"],
     ["records", "data-access", "rls", "neon", "indexeddb"],
@@ -61,7 +65,7 @@ export function skillFiles(rows, full = false, answers = {}, locale = "en", inte
   const index = ["- [Before You Vibe](skills/before-you-vibe/SKILL.md)"];
   for (const [key, original] of Object.entries(playbooks)) {
     const linked = rows.filter(row => row.skill === key).map(row => "REQ-" + row.id);
-    const selected = linked.length > 0 || interviewSkills.includes(key);
+    const selected = key === "version-control" || linked.length > 0 || interviewSkills.includes(key);
     const primary = !full && selected ? scopedSkill(key, original, answers) : original;
     const entry = translatedProcedure(key, primary, language);
     const [title, when] = entry;
@@ -74,10 +78,10 @@ export function skillFiles(rows, full = false, answers = {}, locale = "en", inte
     if (linked.length) instructions.push(t("Linked requirements") + ": " + linked.join(", ") + ".");
     if (["indexeddb", "neon", "records", "rls", "ownership", "data-access", "architecture", "files", "recovery"].includes(key)) instructions.push(dataStoreLink(language, path));
     if (key === "records" || key === "localization") instructions.push(internationalValuesLink(language, path));
-    if (key === "privacy") {
-      const prefix = path.startsWith("reference/") ? "../../" : "../../reference/";
-      instructions.push("[reference/privacy-review.md](" + prefix + "privacy-review.md)");
-    }
+    const prefix = path.startsWith("reference/") ? "../../" : "../../reference/";
+    if (key === "privacy") instructions.push("[reference/privacy-review.md](" + prefix + "privacy-review.md)");
+    if (key === "version-control") instructions.push(collaborationLink(language, prefix));
+    if (key === "security" || key === "architecture") instructions.push(dependencyLink(language, prefix));
     if (full) {
       const alternatives = [];
       function addReference(localFile, label, alternative) {
@@ -120,7 +124,7 @@ export function skillFiles(rows, full = false, answers = {}, locale = "en", inte
   files["START_HERE.md"] =
     "# " + t("Before You Vibe starter kit") + "\n\n" + t("Catalog") + " " +
     VERSION + " · " + (full ? t("Complete reference edition") : t("Guided edition")) +
-    "\n\n" + gettingStarted +
+    "\n\n" + copy.sharing + "\n\n" + gettingStarted +
     "\n\n## " + copy.resume + "\n\n> " + copy.restart +
     "\n\n[" + copy.state + "](PROJECT_STATE.md)" +
     "\n\n## " + t("Technical library") + "\n\n" +

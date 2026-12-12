@@ -1,5 +1,12 @@
+import { versionControl } from "./locales/version-control.js";
+
 // Title, trigger, preparation, implementation, verification, then source links. IDs are stable for saved interviews.
 export const playbooks = {
+  "version-control": [
+    ...versionControl.en,
+    "https://git-scm.com/docs/gitignore",
+    "https://git-scm.com/docs/git-revert",
+  ],
   "architecture": [
     "Design the smallest viable change",
     "Use before choosing tools or changing a project's structure.",
@@ -23,6 +30,7 @@ export const playbooks = {
     "Deny by default at the trusted layer. Validate type, size and allowed fields. Encode for the destination. Use platform secret storage, encrypted transport, least privilege and separate environments. Restrict retries, dependencies and logs. For cookie-based web writes check origin and CSRF protection. Use secure session cookies, CSP and private caching.",
     "Verify permitted and denied cases per action, including another owner. Inspect error logs and build outputs for secrets. Review dependency updates, rotation, logout and cached data. Record residual risks before release.",
     "https://asvs.owasp.org/",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
     "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
   ],
   "experience": [
@@ -43,11 +51,12 @@ export const playbooks = {
   ],
   "performance": [
     "Performance and resource use",
-    "For slow tasks or before distributing a first version.",
+    "For slow tasks, metered services or before a first release.",
     "Choose a user action, realistic device, typical and largest expected data volume. Set a time and resource target with a reason. Establish a repeatable baseline.",
-    "Measure cold and warm runs. Separate rendering, CPU, memory, network bytes, storage calls and external waits. On the web inspect LCP, INP and CLS where measurable. Distinguish field from lab data. Optimize the largest measured delay first. Bound caches and clear private entries on access changes. For metered services compare normal and peak monthly usage. Include recurring fees, storage, requests, transfers and retries. Cite pricing date and assumptions. Agree on a cap and fallback.",
-    "Repeat with the same inputs. Report sample size, median, tail latency if supported, memory and cost before and after. Compare outputs and permissions. Flag missed targets. Use only authorized test environments for load.",
+    "Measure cold and warm runs. Separate rendering, CPU, memory, network bytes, storage calls and external waits. On the web inspect LCP, INP and CLS where measurable. Distinguish field from lab data. Optimize the largest measured delay first. Bound caches and clear private entries on access changes. For metered services compare normal and peak monthly usage. Include recurring fees, storage, requests, transfers and retries. Cite pricing date and assumptions. Agree on a cap and fallback. Distinguish alerts from enforced limits. For a strict quota reserve units atomically before each billable attempt.",
+    "Repeat with the same inputs. Report sample size, median, tail latency if supported, memory and cost before and after. Compare outputs and permissions. Flag missed targets. Use only authorized test environments for load. For strict quotas, simulate two simultaneous requests for the last unit. Only one reaches the mock provider. Retries stay blocked until renewal. Check that service resumes.",
     "https://web.dev/articles/vitals",
+    "https://docs.cloud.google.com/billing/docs/how-to/budgets",
     "https://sre.google/sre-book/monitoring-distributed-systems/"
   ],
   "localization": [
@@ -163,16 +172,16 @@ export const playbooks = {
     "Restore and retry",
     "Use when planning recovery targets or rehearsing restoration of the existing data store.",
     "Choose the approved storage system's backup method and agree on acceptable downtime and data loss.",
-    "Protect independent backups. Restore a disposable copy with the native tools. Reapply deletion decisions before reopening it.",
-    "Compare fictional records before and after restore, retry a save and record the actual recovery time.",
+    "Protect independent backups. Before restoring a disposable copy with native tools, isolate it from live services. Pause any queues and simulate email, webhooks and payments. Reapply deletion decisions before reopening.",
+    "Compare fictional records before and after restore, retry a save and record the actual recovery time. For queued work, reconcile one completed and one pending job with the simulated provider. Resume in isolation. Only the pending job runs once, with no live effects.",
     "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
   ],
   "hosting": [
     "Deploy on the approved host",
-    "Use when releasing a server application or rehearsing rollback on the selected host.",
+    "Use when publishing a site or service on the chosen host or rehearsing rollback.",
     "Find the existing deployment and rollback procedure, environment, budget and owner.",
     "Read the host’s preview and production settings for the chosen project and region. Isolate credentials and configure readiness and ongoing error alerts. When data changes, apply the reviewed migration once and keep the previous app version compatible with the expanded schema. Record the usage limit and alert recipient.",
-    "Open the preview over HTTPS and complete the first task. Restore the previous application revision in staging and read the existing test record if the app stores data. Confirm the revision and the recipient of a test alert.",
+    "Open the preview over HTTPS and complete the first task. Restore the previous application revision in staging and read the existing test record if the app stores data. Confirm the revision and the recipient of a test alert. After authorized release, check the live URL and revision in a fresh session. Repeat a read-only step without real data. On failure follow the agreed rollback criteria and recheck.",
     "https://vercel.com/docs/deployments/rollback-production-deployment",
     "https://render.com/docs/deploys",
     "https://docs.railway.com/deployments/healthchecks"

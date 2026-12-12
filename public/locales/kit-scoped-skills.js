@@ -96,28 +96,58 @@ export const scopedSkillCopy = {
       "Per l’anteprima locale o la pubblicazione statica approvata dell’app browser.",
       "Apri un’anteprima locale per il primo controllo.",
       "Se pubblichi, usa l’host statico approvato e controlla log di traffico e limiti. Mantieni i dati privati sul dispositivo.",
-      "Apri l’anteprima in un secondo profilo. Deve partire senza dati privati."
+      "Apri l’anteprima in un secondo profilo. Deve partire senza dati privati. Dopo la pubblicazione autorizzata controlla lì URL e revisione online. Ripeti un compito locale con dati fittizi. Se fallisce, segui i criteri di ripristino concordati e ricontrolla."
     ],
     [
       "Vista previa y alojamiento estático opcional",
       "Para la vista previa local o la publicación estática aprobada de la aplicación web.",
       "Abre una vista previa local para la primera comprobación.",
       "Si publicas, usa el proveedor estático aprobado y revisa registros de tráfico y límites. Mantén datos privados en el dispositivo.",
-      "Abre la vista previa en otro perfil. Debe empezar sin datos privados."
+      "Abre la vista previa en otro perfil. Debe empezar sin datos privados. Tras la publicación autorizada comprueba allí la URL y versión en producción. Repite una tarea local con datos ficticios. Si falla, sigue los criterios de reversión acordados y comprueba de nuevo."
     ],
     [
       "Prévia e hospedagem estática opcional",
       "Para a prévia local ou a publicação estática aprovada do app de navegador.",
       "Abra uma prévia local para a primeira verificação.",
       "Se publicar, use a hospedagem aprovada e confira logs de tráfego e limites. Mantenha dados privados no dispositivo.",
-      "Abra a prévia em outro perfil. Deve iniciar sem dados privados."
+      "Abra a prévia em outro perfil. Deve iniciar sem dados privados. Após a publicação autorizada, confira nesse perfil a URL e a versão em produção. Repita uma tarefa local com dados fictícios. Se falhar, siga os critérios de reversão acordados e confira de novo."
     ],
     [
       "Aperçu et hébergement statique facultatif",
       "Pour l’aperçu local ou la publication statique approuvée de l’application navigateur.",
       "Ouvre un aperçu local pour la première vérification.",
       "En cas de publication, utilise l’hébergeur statique approuvé et vérifie journaux et limites. Garde les données privées sur l’appareil.",
-      "Ouvre l’aperçu dans un second profil. Il doit commencer sans données privées."
+      "Ouvre l’aperçu dans un second profil. Il doit commencer sans données privées. Après publication autorisée, vérifie dans ce profil l’URL et la version en production. Répète une tâche locale avec des données fictives. En cas d’échec, suis les critères de retour arrière convenus et vérifie à nouveau."
+    ]
+  ],
+  "Restore local files or an embedded database": [
+    [
+      "Ripristinare file locali o un database integrato",
+      "Quando un programma locale salva dati su un solo dispositivo.",
+      "Individua il percorso dei dati e il metodo di backup coerente. Concorda perdita di dati e tempi di fermo accettabili.",
+      "Usa dati fittizi e una copia di sicurezza separata e protetta. Ripristina in una cartella vuota con gli strumenti dell’archivio. Collega una copia di prova del programma a quella cartella. Riapplica le cancellazioni prima dell’uso.",
+      "Riapri offline. Confronta ID, valori e conteggi, salva una nuova voce e misura il tempo di ripristino. Verifica che i file originali siano invariati."
+    ],
+    [
+      "Restaurar archivos locales o una base de datos integrada",
+      "Cuando un programa local guarda datos en un solo dispositivo.",
+      "Identifica la ruta de los datos y el método de copia coherente. Acuerda la pérdida de datos y el tiempo de inactividad admisibles.",
+      "Usa datos ficticios y una copia de seguridad independiente y protegida. Restaura en una carpeta vacía con las herramientas del sistema de almacenamiento. Dirige allí una copia de prueba de la aplicación. Vuelve a aplicar las eliminaciones antes del uso.",
+      "Abre sin conexión. Compara los ID, valores y recuentos, guarda un nuevo registro y mide la recuperación. Verifica que los archivos originales sigan intactos."
+    ],
+    [
+      "Restaurar arquivos locais ou banco de dados integrado",
+      "Quando um programa local salva dados em um só dispositivo.",
+      "Identifique o caminho dos dados e o método de backup consistente. Combine perda de dados e tempo de indisponibilidade aceitáveis.",
+      "Use dados fictícios e um backup separado e protegido. Restaure em uma pasta vazia com as ferramentas do armazenamento. Direcione uma cópia de teste do app a essa pasta. Reaplique as exclusões antes do uso.",
+      "Reabra offline. Compare IDs, valores e contagens, salve um novo registro e meça o tempo de recuperação. Confira se os arquivos originais continuam intactos."
+    ],
+    [
+      "Restaurer des fichiers locaux ou une base intégrée",
+      "Quand une application locale enregistre les données sur un seul appareil.",
+      "Identifie le chemin des données et la méthode de sauvegarde cohérente. Conviens de la perte de données et de la durée d’interruption acceptables.",
+      "Utilise des données fictives et une sauvegarde séparée et protégée. Restaure dans un répertoire vide avec les outils du système de stockage. Relie une copie de test de l’application à ce répertoire. Réapplique les suppressions avant usage.",
+      "Rouvre hors ligne. Compare identifiants, valeurs et décomptes, enregistre une nouvelle fiche et mesure le délai de reprise. Vérifie que les fichiers d’origine sont intacts."
     ]
   ],
   "Device backup": [

@@ -15,11 +15,11 @@ Choose the approved storage system's backup method and agree on acceptable downt
 
 ## Implement
 
-Protect independent backups. Restore a disposable copy with the native tools. Reapply deletion decisions before reopening it.
+Protect independent backups. Before restoring a disposable copy with native tools, isolate it from live services. Pause any queues and simulate email, webhooks and payments. Reapply deletion decisions before reopening.
 
 ## Verify
 
-Compare fictional records before and after restore, retry a save and record the actual recovery time.
+Compare fictional records before and after restore, retry a save and record the actual recovery time. For queued work, reconcile one completed and one pending job with the simulated provider. Resume in isolation. Only the pending job runs once, with no live effects.
 
 ## Official references
 

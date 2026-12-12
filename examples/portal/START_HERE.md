@@ -1,6 +1,8 @@
 # Before You Vibe starter kit
 
-Catalog 1.1.0 · Guided edition
+Catalog 1.2.0 · Guided edition
+
+Share only the relevant excerpt. Replace names, email addresses, codes and keys in messages, logs and screenshots with fictional values. Check the copy before sending.
 
 ## Open your project
 
@@ -42,6 +44,7 @@ Choose from the index below only what this project needs. Confirm the engine, ve
 
 - [Design the smallest viable change](skills/architecture/SKILL.md) — REQ-50
 - [First useful action](skills/workflow/SKILL.md) — REQ-01, REQ-04, REQ-40
+- [Save, review and undo a change](skills/version-control/SKILL.md) — REQ-56
 - [Security and trust boundaries](skills/security/SKILL.md) — REQ-23
 - [Regression tests and evidence](skills/testing/SKILL.md) — REQ-51
 

@@ -1,6 +1,6 @@
 # Product specification
 
-Catalog 1.1.0 · Brief revision 6b8fca81
+Catalog 1.2.0 · Brief revision 2f74b2c6
 
 ## Start here
 
@@ -320,6 +320,15 @@ What outcomes will show that it works?
 > The correct company document opens and its title matches the selected record.
 
 Guidance: skills/testing/SKILL.md
+
+### REQ-56 — Save, review and undo a change
+
+Suggested inputs awaiting owner confirmation
+
+What should that person accomplish on their first visit?
+> Open a document belonging to the selected company.
+
+Guidance: skills/version-control/SKILL.md
 
 ### REQ-52 — Internationalization and localization
 

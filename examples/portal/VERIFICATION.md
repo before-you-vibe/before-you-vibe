@@ -1,6 +1,6 @@
 # Verification log
 
-Catalog 1.1.0 · Brief revision 6b8fca81
+Catalog 1.2.0 · Brief revision 2f74b2c6
 
 Begin with FIRST_CHECK.md in your preview. Use the other checks with your agent. Keep the original expected results. For each run record Passed, Failed, Blocked or Not run, the implementation revision and redacted evidence. Recheck affected scenarios after changing the brief.
 
@@ -354,6 +354,23 @@ Action
 
 Expected
 > The expected result stays unchanged. The test catches the original defect or a deliberately wrong example and passes with the correct behavior.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Suggested inputs awaiting review
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-56a · REQ-56
+
+Setup
+> Identify a working version and one unrelated file to preserve.
+
+Action
+> On a separate copy undo only the last task. Repeat the earlier check and compare the unrelated file with the original.
+
+Expected
+> Only the intended change is included. The previous behavior can be restored on a copy, with unrelated work and private files untouched.
 
 Method: Manual rehearsal or equivalent automated scenario
 Eligibility: Suggested inputs awaiting review

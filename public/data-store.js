@@ -1,4 +1,5 @@
 import {storageNotes, dataTopics} from "./storage-guides.js";
+import { quickIntent } from "./quick-intent.js";
 // Ordered sections and shared official links keep all five editions on the same procedures.
 const references = [
   [],
@@ -90,7 +91,7 @@ export function storageLibrary(locale, answers) {
   });
   const [title, intro] = editions[locale][0];
   // A mention in the short brief changes reading order only. It never grants approval or enables a requirement.
-  const relevant = !answers.stack && !answers.storage && answers.idea
+  const relevant = answers.quick ? quickIntent(answers).topics : !answers.stack && !answers.storage && answers.idea
     ? dataTopics(answers, answers.idea)
     : dataTopics(answers);
   const rest = Object.keys(links).filter(id => !relevant.includes(id));
