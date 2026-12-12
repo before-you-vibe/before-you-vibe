@@ -241,3 +241,41 @@ test("authorized diagnostics contain only failure categories and numeric provide
     assert.equal(sends, 1);
   }
 });
+
+import { createHash } from "node:crypto";
+test("ten personal invitations have independent UTC quotas, survive rotation and fail closed", async () => {
+  const tokens = Array.from({length:10}, (_,i) => "fictional-test-invitation-" + i);
+  const digest = value => createHash("sha256").update(value).digest("hex");
+  const seats = tokens.map(digest);
+  const env = {...keys, BYV_PRIVATE_LINKS:"true", BYV_AI_DAILY_LIMIT:"30"};
+  const db = new DatabaseSync(":memory:");
+  let sends = 0, now = Date.UTC(2026,11,12,23,59);
+  const handler = createTutor(env, {sponsored:true, clock:()=>now,
+    reserve:sqliteTutorBudget((sql,...values)=>db.prepare(sql).all(...values)),
+    send: () => { sends++; return miniReply(); }});
+  const send = token => call(handler, miniQuestion, {"x-byv-pilot":token});
+  try {
+    for (const invalid of [undefined,"", "[]", JSON.stringify([...seats,seats[0]]),JSON.stringify(seats.map(()=>seats[0]))]) {
+      env.BYV_PILOT_HASHES=invalid;
+      assert.equal((await send(code)).status,503);
+    }
+    env.BYV_PILOT_HASHES=JSON.stringify(seats);
+    assert.equal((await send(code)).status,401);
+    for(const token of tokens) {
+      for(let i=0;i<30;i++) assert.equal((await send(token)).status,200);
+      assert.equal((await send(token)).status,429);
+    }
+    assert.equal(sends,300);
+    seats[0]=null;
+    seats[9]=digest("rotated");
+    env.BYV_PILOT_HASHES=JSON.stringify(seats);
+    assert.equal((await send(tokens[0])).status,401);
+    assert.equal((await send(tokens[9])).status,401);
+    assert.equal((await send("rotated")).status,429);
+    now+=60_000;
+    assert.equal((await send("rotated")).status,200);
+    assert.equal((await send(tokens[1])).status,200);
+    assert.equal(sends,302);
+    assert.equal(db.prepare("SELECT count(*) n FROM tutor_usage").get().n,10);
+  } finally { db.close(); }
+});

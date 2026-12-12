@@ -5,10 +5,10 @@ export function exploreNav(world, locale, guide = false) {
   const links = [
     ["Blog", "/blog"],
     ["App kits", "/" + (world || "bakery") + "#presets"],
-    ["Choose a world", "/#world-heading"],
+    ["Choose a world", "/explore#world-heading"],
     ["Free developer tools", world ? "/accounts?world=" + world : "/accounts"],
     ["Connect your AI", world ? "/" + world + "/connect" : "/connect.html"],
-    ["Contribute", "/#community"],
+    ["Contribute", "/explore#community"],
     ["Partners", "/partners"],
     ["How BYV works", "/trust"],
     ...(world ? [["GitHub", "https://github.com/before-you-vibe/before-you-vibe"]] : []),

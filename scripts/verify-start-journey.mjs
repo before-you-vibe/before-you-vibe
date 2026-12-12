@@ -11,6 +11,7 @@ import { questions } from "../public/catalog.js";
 import { localPath, locales } from "../public/i18n.js";
 import { plannerText } from "../public/planner-copy.js";
 import { builderCopy } from "../public/locales/builder-handoff.js";
+import { discoveryCopy } from "../public/locales/discovery.js";
 import { connectorText } from "../public/locales/connector.js";
 import { startCopy } from "../src/locales/start.js";
 import { siteHandler } from "../src/site-handler.js";
@@ -186,13 +187,13 @@ async function checkRoute(browser, origin, world, locale, viewport) {
     assert.equal(heading.trim(), startCopy[locale].question);
     const choice = name => page.locator('[data-start-choice="' + name + '"]');
     const choices = page.locator("main [data-start-choice]");
-    await choices.nth(3).waitFor();
-    assert.equal(await choices.count(), 4);
+    await choices.nth(2).waitFor();
+    assert.equal(await choices.count(), 3);
     assert.equal(await page.locator("[data-guide-stage]:visible").count(), 0);
     await checkLayout(page, "[data-start-choice]", viewport);
     if (locale === "it") await screenshot(page, id + "-start");
-    currentStep = "four choices";
-    for (const key of ["guide", "pilot", "assistant", "kit"]) {
+    currentStep = "three choices";
+    for (const key of ["guide", "assistant", "kit"]) {
       const link = choice(key);
       const label = await link.innerText();
       for (const part of startCopy[locale][key]) assert.ok(label.includes(part));
@@ -217,12 +218,7 @@ async function checkRoute(browser, origin, world, locale, viewport) {
     });
     assert.equal(copied, startCopy[locale].prompt);
     await page.goBack(domReady);
-    currentStep = "pilot";
-    await choice("pilot").click();
-    await page.waitForURL(url => url.pathname === base + "/guide" && url.searchParams.get("pilot") === "1", domReady);
-    await page.locator(".tutor-panel input[type=password]").waitFor();
-    assert.equal(await page.locator("[data-guide-stage]").count(), 0);
-    await page.goBack(domReady);
+    assert.equal(await choice("pilot").count(), 0);
     currentStep = "guided stage selector";
     await choice("guide").click();
     const stageSelector = page.locator("main [data-guide-stage]");
@@ -249,11 +245,30 @@ async function checkRoute(browser, origin, world, locale, viewport) {
       const title = await page.locator("#stage-title").innerText();
       assert.ok(title.trim());
       prompts.push(title);
-      if (stage !== "prototype") {
+      if (stage === "discover") {
+        const concreteProblem = "Ho riletto tre messaggi per capire cosa mancava per cena.";
+        const workaround = "Controllo la chat di casa prima di fare la spesa.";
+        assert.equal(title, discoveryCopy[locale].problemTitle);
+        await page.locator("#own-answer").fill(concreteProblem);
+        await page.locator(".dock-next").click();
+        await page.locator("#discovery-workaround").fill(workaround);
+        await page.locator('input[name="existing"][value="insufficient"]').check();
+        await page.locator(".dock-next").click();
+        await page.locator('input[name="frequency"][value="repeat"]').check();
+        await page.locator('input[name="impact"][value="material"]').check();
+        await page.locator(".dock-next").click();
+        await page.locator('#discovery-result[data-recommendation="prototype"]').waitFor();
+        await page.reload(domReady);
+        await page.locator('#discovery-result[data-recommendation="prototype"]').waitFor();
+        await page.getByRole("button", { name: discoveryCopy[locale].plan }).click();
+        await page.locator("#own-answer").waitFor();
+        const carried = await page.locator(".discovery-summary").innerText();
+        assert.ok(carried.includes(concreteProblem) && carried.includes(workaround));
+      }
+      if (stage === "idea") {
         await page.locator("#own-answer").fill("INV-102");
         await page.locator(".dock-next").click();
-        const nextTitle = stage === "discover" ? "Which part of that task would you like an app to handle?"
-          : questions.flat().find(question => question.key === "audience").title;
+        const nextTitle = questions.flat().find(question => question.key === "audience").title;
         await page.getByRole("heading", {level: 1, name: plannerText(locale, nextTitle), exact: true}).waitFor();
       }
       if (stage === "prototype") {

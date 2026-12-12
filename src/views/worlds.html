@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#f8f4eb" />
-  <meta name="description" content="Tell us what you want to build. We’ll help you choose the tools, give your AI a plan to follow, and show you what to test before you share your app." />
-  <title>Build your app like a pro · Before You Vibe</title>
+  <meta name="description" content="Start with an everyday task, see what slows you down, and choose a small test to decide whether it’s worth building an app." />
+  <title>Is it worth building an app? · Before You Vibe</title>
   <link rel="icon" href="/assets/byv.svg" />
   <link rel="stylesheet" href="/worlds.css" />
   <link rel="stylesheet" href="/editorial.css" />
@@ -19,34 +19,130 @@
   </header>
   <main id="main">
     <section class="introduction">
-      <h1><span>Build your app like a pro.</span> <span>Even if it’s your first.</span></h1>
-      <div class="intro-action">
-        <p>Tell us what you want to build. We’ll help you choose the tools, give your AI a plan to follow, and show you what to test before you share your app.</p>
-        <a class="plan-link" data-start-journey href="/bakery/start">Start your journey <span aria-hidden="true">→</span></a>
+      <h1>Is there something you often do by hand?</h1>
+      <p>See what slows you down and choose a small test to decide whether it’s worth building an app.</p>
+      <div class="intro-actions">
+        <a class="plan-link" data-start-journey href="/bakery/guide?start=1&amp;stage=discover">Start with a problem <span aria-hidden="true">→</span></a>
+        <a href="#example-heading">See an example</a>
         <a data-resume-journey href="/bakery/guide?start=1" hidden>Resume your journey</a>
-        <a href="/downloads/starter.zip" download>Download the full kit</a>
-        <a href="/bakery/guide?start=1#journeys">Recover my journey</a>
-        <a href="/bakery#presets">I already have an app. What can I test?</a>
       </div>
     </section>
-    {{pilotEntry}}
-    <section class="invoice-demo" aria-labelledby="invoice-heading">
+    <section class="home-demo" id="chore-heading" data-example="chores" aria-labelledby="example-heading">
       <div class="demo-story">
-        <h2 id="invoice-heading" tabindex="-1">Does your app need a database?</h2>
-        <p>This invoice dashboard runs in your browser. Switch months to check the totals using three fictional invoices from the Excel kit.</p>
-        <details><summary>What changes if my team needs access?</summary>
-          <p>When two people edit the same invoice, they need shared storage and sign-in. The team recipe checks that both see the same total after a correction.</p>
-          <a href="/bakery/guide?sample=dashboard&amp;scope=team&amp;start=1">Plan a shared dashboard</a>
+        <h2 id="example-heading" tabindex="-1">Whose turn is it today?</h2>
+        <p>Anna is out tonight. Swap her turn to wash the dishes with Luca’s and see who does it today and next time.</p>
+        <details>
+          <summary>Would a shared calendar be enough?</summary>
+          <p>For two weeks, put your turns in a shared calendar. The next time someone is out, swap two turns. If everyone can tell whose turn it is without asking in the group chat, the calendar is enough. If people keep missing swaps, try a small app that lets them request and confirm one.</p>
         </details>
-        <a href="/bakery/guide?sample=dashboard&amp;start=1">Try the Excel recipe</a>
       </div>
-      <div class="demo-sheet">
-        <div class="sheet-toolbar"><strong>Invoice workbook</strong><label>Month <select id="demo-month" disabled>{{demo_months}}</select></label></div>
-        <table><thead><tr><th scope="col">Invoice</th><th scope="col">Contractor</th><th scope="col">Amount</th></tr></thead><tbody>{{demo_rows}}</tbody></table>
-        <p id="demo-empty" hidden>No invoices this month.</p>
-        <div class="sheet-result" role="status" aria-atomic="true"><span>Invoice count</span> <b id="demo-count">{{demo_count}}</b> <span>Total</span> <b id="demo-total">{{demo_total}}</b></div>
+      <div class="demo-widget">
+        <div role="status">
+          <dl>
+            <div><dt>Today</dt><dd id="chore-today">Anna</dd></div>
+            <div><dt>Next turn</dt><dd id="chore-next">Luca</dd></div>
+          </dl>
+        </div>
+        <button id="swap-chores" type="button" disabled>
+          <span>Swap turns</span><span hidden>Undo the swap</span>
+        </button>
+        <noscript><p>After the swap, Luca takes today’s turn and Anna takes the next one.</p></noscript>
       </div>
     </section>
+
+    <template data-home-example="freezer">
+      <div class="demo-story">
+        <h2 id="example-heading" tabindex="-1">What’s left in the freezer?</h2>
+        <p>There are two portions of soup. Take one out and check how many are left for another meal.</p>
+        <details>
+          <summary>Would a shared note be enough?</summary>
+          <p>Keep a short list for a week. Ask everyone to update the number when they take something out. If the list keeps falling out of date, try making each change a single tap.</p>
+        </details>
+      </div>
+      <div class="demo-widget">
+        <div role="status">
+          <dl><div><dt>Portions of soup</dt><dd id="freezer-portions">2</dd></div></dl>
+          <p id="freezer-empty" hidden>No portions left.</p>
+        </div>
+        <div class="demo-actions">
+          <button id="take-portion" type="button">Take one portion</button>
+          <button id="undo-portion" type="button" class="demo-secondary" disabled>Undo</button>
+        </div>
+      </div>
+    </template>
+
+    <template data-home-example="finder">
+      <div class="demo-story">
+        <h2 id="example-heading" tabindex="-1">Where did we put it?</h2>
+        <p>Choose an item and see where someone at home last put it.</p>
+        <details>
+          <summary>Would a few labels be enough?</summary>
+          <p>Give three things a named place. Ask someone at home to find one without asking you. A shared list is worth trying if things still move around and people keep looking in the wrong place.</p>
+        </details>
+      </div>
+      <div class="demo-widget">
+        <label for="find-item">What are you looking for?</label>
+        <select id="find-item">
+          <option value="batteries">Spare batteries</option>
+          <option value="tape">Tape measure</option>
+          <option value="bag">Reusable shopping bags</option>
+        </select>
+        <div role="status">
+          <dl>
+            <div><dt>Last seen</dt><dd data-place="batteries">Top kitchen drawer</dd><dd data-place="tape" hidden>Toolbox by the door</dd><dd data-place="bag" hidden>Hook beside the door</dd></div>
+          </dl>
+        </div>
+      </div>
+    </template>
+
+    <template data-home-example="bag">
+      <div class="demo-story">
+        <h2 id="example-heading" tabindex="-1">Is the bag ready?</h2>
+        <p>Someone else started packing for your outing. Check what’s already in the bag and mark what you add.</p>
+        <details>
+          <summary>Would a checklist by the door be enough?</summary>
+          <p>Use the same list for the next three outings. If one person starts packing and another finishes, see whether both can tell what’s missing without unpacking the bag.</p>
+        </details>
+      </div>
+      <div class="demo-widget">
+        <fieldset class="demo-checklist">
+          <legend>Going-out bag</legend>
+          <label><input type="checkbox" checked> Keys</label>
+          <label><input type="checkbox"> Water bottle</label>
+          <label><input type="checkbox"> Snack</label>
+        </fieldset>
+        <div role="status">
+          <p><b id="bag-count">1</b> / <span id="bag-total">3</span> <span>packed</span></p>
+          <p id="bag-ready" hidden>Ready to go.</p>
+        </div>
+      </div>
+    </template>
+
+    <template data-home-example="reminder">
+      <div class="demo-story">
+        <h2 id="example-heading" tabindex="-1">When did we last do it?</h2>
+        <p>Choose how often you want to change the sheets. Mark them changed today and see when the next reminder falls.</p>
+        <details>
+          <summary>Would a recurring reminder be enough?</summary>
+          <p>Try a calendar reminder for one task. If doing it early or late makes the next reminder misleading, base it on the date you actually did the task.</p>
+        </details>
+      </div>
+      <div class="demo-widget">
+        <label for="repeat-days">Repeat every</label>
+        <select id="repeat-days">
+          <option value="7">7 days</option>
+          <option value="14">14 days</option>
+          <option value="30">30 days</option>
+        </select>
+        <div role="status">
+          <dl>
+            <div><dt>Last changed</dt><dd><time id="last-change"></time></dd></div>
+            <div><dt>Next reminder</dt><dd><time id="next-change"></time></dd></div>
+          </dl>
+        </div>
+        <button id="mark-changed" type="button">Mark as done today</button>
+      </div>
+    </template>
     <section id="presets" aria-labelledby="world-heading">
       <h2 id="world-heading" tabindex="-1">Choose your world</h2>
       <p class="world-hint">Every world offers the same app kits, questions and AI connection.</p>
@@ -55,6 +151,12 @@
       <label><input type="radio" name="depth" value="detailed"> Detailed · lessons and trade-offs</label></fieldset>
       <div class="world-grid">{{worldCards}}</div>
     </section>
+    <nav class="journey-links" aria-label="More ways to start">
+      <a href="/bakery/guide?start=1&amp;stage=idea">I have an idea</a>
+      <a href="/bakery#presets">I already have an app. What can I test?</a>
+      <a href="/downloads/starter.zip" download>Download the full kit</a>
+      <a href="/bakery/guide?start=1#journeys">Recover my journey</a>
+    </nav>
     {{editorialBoard}}
     <p><a href="/learning-lab">Practice five checks in the Learning Portal demo</a></p>
     <section id="community" aria-labelledby="community-heading">

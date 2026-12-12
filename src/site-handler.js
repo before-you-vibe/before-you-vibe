@@ -55,7 +55,7 @@ export const siteLab = (rooms) => learningLab({
   },
 });
 
-const sitemapPaths = ["/", "/bakery", "/shelter", "/accounts", "/partners", "/trust", "/learning-lab",
+const sitemapPaths = ["/", "/explore", "/bakery", "/shelter", "/accounts", "/partners", "/trust", "/learning-lab",
   "/bakery/start", "/shelter/start", "/bakery/guide", "/shelter/guide", "/bakery/connect", "/shelter/connect",
   ...blogPaths,
 ];
@@ -103,7 +103,7 @@ export function siteHandler({ lab, connector, readAsset }) {
       const localized = splitLocale(decodeURIComponent(url.pathname));
       const path = localized.path;
       locale = localized.locale;
-      const finalize = (body, options) => localizedPage(body, { path, locale, search: url.search, ...options });
+      const finalize = (body, options) => localizedPage(body, { path, locale, search: url.search, indexable: !url.searchParams.has("pilot"), ...options });
       if (/^\/learning-lab(?:\/|$)/.test(path)) {
         url.pathname = path;
         if (!path.endsWith(".css")) res.setHeader("Content-Language", locale);

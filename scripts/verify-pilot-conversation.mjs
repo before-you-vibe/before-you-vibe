@@ -50,13 +50,16 @@ async function conversation(browser, origin, startInPlanner) {
       if (posts.length === 2) return route.fulfill({ status: 503, json: { error: "unavailable" } });
       return route.fulfill({ json: posts.length === 1 ? first : second });
     });
-    await page.goto(origin + "/it/bakery/guide?start=1&pilot=1");
+    const token = "z".repeat(43);
+    await page.goto(origin + "/it/bakery/guide?start=1&pilot=1#invite=" + token);
+    await page.waitForURL(url => !url.hash);
+    assert.ok(!page.url().includes(token));
     const panel = page.locator(".tutor-panel");
     const btn = (name) => panel.getByRole("button", { name: t(name), exact: true });
     const code = panel.getByLabel(t("Pilot access code"), { exact: true });
     const consent = panel.getByRole("checkbox", { name: t("I agree to share this context with {provider} for this request."), exact: true });
     const composer = panel.getByRole("textbox", { name: t("Your first message"), exact: true });
-    await code.fill("local-fixture");
+    assert.ok(await code.isHidden());
     if (startInPlanner) await page.locator("#own-answer").fill(idea);
     else await composer.fill(idea);
     assert.ok(await btn("Start conversation").isDisabled());
@@ -87,7 +90,7 @@ async function conversation(browser, origin, startInPlanner) {
       assert.ok(await panel.getByText(t("Assistant"), { exact: true }).isVisible(), "The old provider is unknown");
       assert.ok(await reply.isVisible());
       assert.equal(await code.inputValue(), "");
-      await code.fill("local-fixture");
+      assert.ok(await code.isHidden());
       assert.equal(posts.length, 1, "Reload must not start a new interview");
     }
 
@@ -110,7 +113,7 @@ async function conversation(browser, origin, startInPlanner) {
       assert.equal(await code.inputValue(), "");
       assert.ok(!(await consent.isChecked()));
       assert.equal(posts.length, 2, "Reload cannot retry a failed provider call");
-      await code.fill("local-fixture");
+      assert.ok(await code.isHidden());
     }
     await consent.check();
     await btn("Send reply").click();
@@ -121,7 +124,8 @@ async function conversation(browser, origin, startInPlanner) {
     assert.equal(posts.length, 3);
     assert.deepEqual(posts[1], posts[2], "Retry must send exactly the failed message and its existing history");
     for (const { body, code } of posts) {
-      assert.equal(code, "local-fixture");
+      assert.equal(code, token);
+      assert.ok(!JSON.stringify(body).includes(token));
       assert.equal(body.provider, "minimax");
       assert.deepEqual(body.consent, { provider: "minimax", scope: "interview" });
     }

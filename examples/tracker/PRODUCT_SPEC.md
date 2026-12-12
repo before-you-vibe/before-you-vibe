@@ -1,10 +1,10 @@
 # Product specification
 
-Catalog 1.0.2 · Brief revision db2893ee
+Catalog 1.0.3 · Brief revision 9cb04749
 
 ## Start here
 
-Work in the open application folder. Read PRODUCT_SPEC.md and BUILD_DECISIONS.md beside this START_HERE.md. Keep the app’s README, license, stack and database. Use the linked skills and respect who may see and change the data. Build one agreed task with fictional data. Ask me about any decision blocking it. Open a test preview or run the app’s usual command and show me how to repeat FIRST_CHECK.md myself. Keep the expected result and record observations separately in VERIFICATION.md.
+Read skills/before-you-vibe/SKILL.md next to this START_HERE.md. Lead the planning. Fill in PRODUCT_SPEC.md and BUILD_DECISIONS.md with me and propose a first test in FIRST_CHECK.md. Use fictional data.
 
 ## Owner context
 

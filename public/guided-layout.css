@@ -73,6 +73,29 @@
 .check-task { font-weight: 650; white-space: pre-wrap; }
 .dock-inner a.dock-back { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .guide-page:has(.guided-opening) > .guide-scroll .guide-depth { display: none; }
+.guide-page:has(.discovery) :is(.model-help, #draft) { display: none; }
+.discovery { max-width: 43rem; margin-inline: auto; }
+#discovery-form textarea {
+  display: block;
+  width: 100%;
+  padding: .75rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  font: inherit;
+  resize: vertical;
+}
+#discovery-form fieldset { min-width: 0; margin: 1rem 0 0; padding: .5rem; border: 1px solid var(--line); border-radius: .45rem; }
+#discovery-form legend { padding-inline: .35rem; font-weight: 650; }
+#discovery-form label { display: flex; align-items: center; min-height: 2.75rem; gap: .65rem; padding: .25rem .45rem; cursor: pointer; }
+#discovery-form label:has(input:checked) { background: var(--dock-surface); border-radius: .3rem; }
+#discovery-form input { flex: 0 0 auto; margin: 0; accent-color: var(--step-accent); }
+.discovery-summary { margin-block: 1.15rem; padding-inline-start: 1rem; border-inline-start: 2px solid var(--step-accent); }
+.discovery-summary dt { font-weight: 650; }
+.discovery-summary dd { margin: 0 0 .65rem; white-space: pre-wrap; }
+.discovery-dock .dock-inner { display: flex; flex-wrap: wrap; column-gap: .55rem; row-gap: .35rem; }
+.discovery-dock a.primary { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
 @media (max-width:720px) {
   .guide-page .guided-opening-art { display: none; }
   .guided-opening { width: 100%; }

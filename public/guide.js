@@ -1,11 +1,13 @@
 import { guideCounter } from "./usage-client.js";
 import { mountJourneys } from "./journeys.js";
 import { guideStage, cleanCheck, revisePrototypeCheck, stageOpening, prototypeSheet } from "./guided-stage.js";
+import { cleanDiscovery, discoveryPage, discoverySteps, discoverySummary, recoverDiscoveryStep } from "./discovery.js";
+import { discoveryCopy } from "./locales/discovery.js";
 import { recordJourneyRoute, safeJourneySearch } from "./journey-resume.js";
 import { journeyText } from "./locales/journeys.js";
 import { addTurn, acceptTurn } from "./interview.js";
 import { firstCheck } from "./first-check.js";
-import { showTutor } from "./tutor.js";
+import { showTutor, invited } from "./tutor.js";
 import { editorAdvice, stackAdvice } from "./build-profile.js";
 import { changeDashboardMode, dashboardModes } from "./dashboard.js";
 import { decision, signature } from "./decisions.js";
@@ -96,6 +98,7 @@ let answers = Object.hasOwn(samples, sample)
 let cursor =
   Object.hasOwn(samples, sample) && !params.has("start") ? reviewKey : "idea";
 if (stage === "prototype") cursor = "workflow";
+if (stage === "discover") cursor = discoverySteps[0];
 const teamDemo = sample === "dashboard" && params.get("scope") === "team";
 if (teamDemo) {
   answers = changeDashboardMode(answers, dashboardModes[1]);
@@ -112,6 +115,7 @@ function tabKey() {
     url.searchParams.has("start") || !Object.hasOwn(samples, recipe),
     recipe === "dashboard" && url.searchParams.get("scope") === "team",
     ...(stage ? [stage] : []),
+    ...(params.get("pilot") === "1" ? ["pilot"] : []),
   ]);
 }
 let tutorMessage = "";
@@ -128,7 +132,7 @@ const idleTab = restored && !restored.started && !restored.progressed && !restor
 if (!languageDraft && (!restored || idleTab && (resumeSaved || !imported))) {
   try {
     const saved = JSON.parse(savedVersion);
-    const sameRoute = saved?.search ? saved.search === safeJourneySearch(location.search) : !imported && !stage;
+    const sameRoute = saved?.search ? saved.search === safeJourneySearch(location.search) : !imported && !stage && !params.has("pilot");
     if (sameRoute && saved?.answers && !externalKey) restored = {...saved, save:true};
   } catch {}
 }
@@ -142,18 +146,24 @@ if (resumeSaved) {
 if (restored?.answers) {
   tutorMessage = restored.tutorMessage || "";
   answers = cleanAnswers(restored.answers);
-  cursor = restoreCursor(restored, answers);
+  if (stage === "discover" && discoverySteps.includes(restored.cursor)) {
+    cursor = recoverDiscoveryStep(restored.cursor, cleanDiscovery(restored.discovery));
+  } else if (stage !== "discover" || !idleTab) {
+    cursor = restoreCursor(restored, answers);
+  }
   if (restored.save && savedVersion) {
     try {
       const kept = JSON.parse(savedVersion);
       save.checked = kept.cursor === restored.cursor && (kept.tutorMessage || "") === tutorMessage &&
         (kept.stage || null) === stage && JSON.stringify(kept.check) === JSON.stringify(restored.check) &&
+        JSON.stringify(kept.discovery) === JSON.stringify(restored.discovery) &&
         JSON.stringify(kept.answers) === JSON.stringify(restored.answers);
     } catch {}
   }
 }
 if (stage === "prototype" && cursor !== "success") cursor = "workflow";
 let check = cleanCheck(restored?.check);
+let discovery = cleanDiscovery(restored?.discovery);
 let progressed = restored?.progressed === true;
 let started = restored?.started === true || progressed;
 let countedStart = restored?.countedStart === true;
@@ -170,7 +180,8 @@ function guideSteps() {
   if (shortReview) return recipeReviewSteps(sample, answers);
   const steps = sequence(answers);
   if (!stage || stage === "prototype") return steps;
-  const first = stage === "discover" ? ["idea","workflow","audience","success"] : ["idea","audience","workflow","success"];
+  const first = stage === "discover" && !discovery.problem
+    ? ["idea", "workflow", "audience", "success"] : ["idea", "audience", "workflow", "success"];
   return [...first.map(key => steps.find(step => step.q.key === key)), ...steps.filter(step => !first.includes(step.q.key))];
 }
 function fullInterview() {
@@ -193,9 +204,12 @@ function journeySnapshot() {
   return {version:1, world:worldId, locale, answers, initialValues, cursor, sample, short:shortReview,
     depth:depth.value, pilot:params.get("pilot") === "1", tutorMessage, ...stageSnapshot(), ...progressFlags()};
 }
-function stageSnapshot() { return stage ? {stage, ...(stage === "prototype" && {check})} : {}; }
+function stageSnapshot() {
+  return stage ? {stage, ...(stage === "prototype" && {check}), ...(stage === "discover" && {discovery})} : {};
+}
 function restoreJourney(s) {
-  if (!ready || (Object.keys(answers).length && !confirm(journeyText(locale, "Replace the open journey with this copy?")))) return false;
+  const hasWork = Object.keys(answers).length || stage === "discover" && discovery.problem?.trim();
+  if (!ready || (hasWork && !confirm(journeyText(locale, "Replace the open journey with this copy?")))) return false;
   const target = new URL(localPath("/"+s.world+"/guide", s.locale), location.origin);
   target.searchParams.set("start","1");
   if (s.sample) target.searchParams.set("sample",s.sample);
@@ -220,6 +234,7 @@ function restoreJourney(s) {
   externalKey = null;
   stage = s.stage || null;
   check = cleanCheck(s.check);
+  discovery = cleanDiscovery(s.discovery);
   sample = s.sample; answers = s.answers; initialValues = s.initialValues;
   shortReview = s.short && Object.hasOwn(presets,sample);
   if (shortReview && s.cursor !== reviewKey && !guideSteps().some(step => step.q.key === s.cursor)) fullInterview();
@@ -291,7 +306,8 @@ function rememberTab() {
   showDraftState();
 }
 function persist(confirmReplace = false) {
-  if (ready && (progressed || tutorMessage.trim() || Object.keys(visibleAnswers(answers)).length)) started = true;
+  if (ready && (progressed || tutorMessage.trim() || Object.keys(visibleAnswers(answers)).length ||
+    stage === "discover" && discovery.problem?.trim())) started = true;
   if (!save.checked) {
     rememberTab();
     return;
@@ -721,9 +737,53 @@ function previousIdea() {
   } catch {}
   return "";
 }
+function stageSelectorLink() {
+  const link = el("a", t("Back"), "dock-back secondary");
+  const paramsWithDetail = depth.value === "detailed" ? "&detail=detailed" : "";
+  link.href = localPath("/" + worldId + "/start?path=guide" + paramsWithDetail, locale);
+  return link;
+}
+
+function renderDiscovery() {
+  const copy = discoveryCopy[locale];
+  const step = discoverySteps.indexOf(cursor);
+  const { title, body, form, canPlan } = discoveryPage(cursor, locale, discovery, persist);
+  const content = el("div", undefined, "question-content guided-opening discovery");
+  const heading = el("h1", title);
+  heading.id = "stage-title";
+  heading.tabIndex = -1;
+  content.append(heading, body);
+  screen.append(content);
+
+  if (form) {
+    controls.append(step === 0 ? stageSelectorLink() : button(t("Back"), () => go(discoverySteps[step - 1]), "dock-back secondary"));
+    const next = el("button", t("Continue"), "dock-next primary");
+    next.type = "submit";
+    next.setAttribute("form", form.id);
+    form.addEventListener("submit", (event) => {
+      if (event.defaultPrevented) return;
+      event.preventDefault();
+      go(discoverySteps[step + 1]);
+    });
+    controls.append(next);
+    return;
+  }
+
+  controls.append(button(copy.reconsider, () => go(discoverySteps[0]), "dock-back secondary"));
+  if (canPlan) {
+    controls.append(button(copy.plan, () => go("idea"), "dock-next primary"));
+  } else {
+    controls.append(button(copy.plan, () => go("idea"), "secondary"));
+    const finish = el("a", copy.finish, "dock-next primary");
+    finish.href = localPath("/", locale);
+    controls.append(finish);
+  }
+}
+
 function stagedPage() {
   const isSheet = stage === "prototype" && cursor === "success";
   const answerKey = stage === "prototype" ? "workflow" : "idea";
+  const fromDiscovery = stage === "discover" && Boolean(discovery.problem?.trim());
   const update = (key, value) => {
     if (answers[key] === value) return false;
     const archived = stage === "prototype" && revisePrototypeCheck(check, answers, key);
@@ -734,12 +794,15 @@ function stagedPage() {
   };
   const page = isSheet
     ? prototypeSheet(locale, answers, check, value => update("success",value), persist)
-    : stageOpening(stage, locale, answers[answerKey], value => update(answerKey,value));
+    : stageOpening(fromDiscovery ? "idea" : stage, locale, answers[answerKey], value => update(answerKey,value),
+      fromDiscovery ? discoveryCopy[locale].prototypeAdvice : undefined);
   const content = el("div", undefined, "question-content guided-opening");
   const heading = el("h1", page.title);
   heading.id = "stage-title";
   heading.tabIndex = -1;
-  content.append(heading, page.body);
+  content.append(heading);
+  if (fromDiscovery) content.append(discoverySummary(locale, discovery));
+  content.append(page.body);
   if (stage === "idea" && !answers.idea) {
     const idea = previousIdea();
     if (idea) {
@@ -765,14 +828,8 @@ function stagedPage() {
   layout.append(content, scene);
   screen.append(layout);
 
-  let back;
-  if (isSheet) back = button(t("Back"), () => go("workflow"), "dock-back secondary");
-  else {
-    back = el("a", t("Back"), "dock-back secondary");
-    const returnTo = new URL(localPath("/" + worldId + "/start?path=guide", locale), location.origin);
-    if (params.get("detail") === "detailed") returnTo.searchParams.set("detail", "detailed");
-    back.href = returnTo.href;
-  }
+  const back = isSheet ? button(t("Back"), () => go("workflow"), "dock-back secondary")
+    : fromDiscovery ? button(t("Back"), () => go(discoverySteps.at(-1)), "dock-back secondary") : stageSelectorLink();
   if (isSheet) {
     const download = button(t("Download my check"), page.download, "dock-next primary");
     download.id = "download-check";
@@ -792,6 +849,12 @@ function render() {
   screen.replaceChildren();
   controls.replaceChildren();
   dock.hidden = false;
+  const isDiscovery = stage === "discover" && discoverySteps.includes(cursor);
+  dock.classList.toggle("discovery-dock", isDiscovery);
+  if (isDiscovery) {
+    renderDiscovery();
+    return;
+  }
   if (stage && (cursor === "idea" || stage === "prototype")) {
     stagedPage();
     return;
@@ -833,7 +896,7 @@ function render() {
   progress.setAttribute("aria-label", t("Planner progress"));
   const title = el(
     "h1",
-    isReview ? t("Review your plan and download the kit.") : stage === "discover" && cursor === "workflow"
+    isReview ? t("Review your plan and download the kit.") : stage === "discover" && !discovery.problem && cursor === "workflow"
       ? t("Which part of that task would you like an app to handle?") : t(path[index].q.title),
   );
   title.id = "stage-title";
@@ -875,7 +938,7 @@ function render() {
   }, "dock-back secondary");
   back.disabled = !isReview && index === 0;
   controls.append(back);
-  if (params.get("pilot") === "1") {
+  if (params.get("pilot") === "1" && (invited || ["localhost", "127.0.0.1"].includes(location.hostname))) {
     const getRecipe = () => Object.keys(presets).find(key =>
       [presets[key].title, presets[key].answers.idea].includes(answers.idea));
     stopTutor = showTutor(content, { locale, question: isReview ? "idea" : path[index].q.key, isReview, getRecipe,

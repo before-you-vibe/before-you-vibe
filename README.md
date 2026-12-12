@@ -1,27 +1,17 @@
 # Before You Vibe 1.0
 
-[Full starter ZIP](https://beforeyouvibe.app/downloads/starter.zip) · [Choose your world](https://beforeyouvibe.app/) · [Eleven app kits](https://beforeyouvibe.app/bakery#presets) · [Step-by-step planner](https://beforeyouvibe.app/guide?start=1) · [Connect your AI](https://beforeyouvibe.app/connect.html) · [Explore a client portal](https://beforeyouvibe.app/guide?sample=portal) · [Try a personal reading log](https://beforeyouvibe.app/guide?sample=tracker)
+[Start a project](https://beforeyouvibe.app/) · [Italiano](https://beforeyouvibe.app/it/) · [Full skill pack](https://beforeyouvibe.app/downloads/starter.zip) · [Explore more guides](https://beforeyouvibe.app/explore#world-heading)
 
-MiniMax is the first sponsor of Before You Vibe and powers the optional, invite-only [interview pilot](https://beforeyouvibe.app/bakery/guide?start=1&pilot=1). BYV retains editorial control of the guide. Participants preview the context before sending a question.
+Before You Vibe helps a first-time builder plan a website or small app with a coding agent. You can describe your own idea or pick an interest and compare two concrete examples. The free home page uses local rules and examples, with no model call or account. Answers stay in the tab until you download or share them.
 
-Before You Vibe is a free, open-source field guide for people defining a small web app with a coding agent. Describe a real task, decide who can do what, and leave with a kit you can edit in any text editor.
+## Try it
 
-Choose The Morning Bakery or Signal Shelter for the same interview, technical library and AI connection. Every world offers eleven app kits. Start with the [Excel invoice dashboard](https://beforeyouvibe.app/bakery/guide?sample=dashboard&start=1). Its ZIP includes a fictional workbook. Each guided kit includes a first check for the owner to run in a preview. [Contribute a world, an example or a skill improvement](CONTRIBUTING.md).
+1. Try “A site with my band’s next concerts.” Check the suggested first action and test. Change any wording before choosing **Use this plan**.
+2. Download the ZIP. Create an application folder and extract the contents into its **byv-kit** subfolder. Open the application folder in your coding agent and paste the message shown on screen.
+3. The **before-you-vibe** skill guides the agent through the decisions that matter, supported by 14 technical skills. The agent plans the smallest useful change, preserves existing tools and demonstrates a repeatable check. The kit is a plan and instructions. Your agent runs separately and may have its own costs.
+4. For this example, add three fictional dates. Yesterday should be hidden and tomorrow should precede next week. Keep the expected result separate from the observed outcome in VERIFICATION.md.
 
-**Make vibe coding a craft people can trust.** [Practice five checks in the Learning Portal](https://beforeyouvibe.app/learning-lab) or explore the [community roadmap and upcoming Hall of Fame](docs/ROADMAP.md).
-
-## First-time setup
-
-Read the [free developer tools guide](https://beforeyouvibe.app/accounts) on the web or open `FREE_ACCOUNTS.md` in any kit. Open `BUILD_DECISIONS.md` to settle the decisions that affect the first release. The data-store guide is in `reference/data-store.md` and the legal worksheet is in `reference/privacy-review.md`. The [14-skill review](docs/SKILL-REVIEW.md) records the download checks, PostgreSQL rehearsal, Italian offline trial and French trial on an existing SQLite app. The [international test cases](examples/portal/reference/international-values.md) give expected results for dates, money and language fallback. Guided interviews offer editable recommendations on multiple-choice steps.
-
-## Try the handoff
-
-1. Start with an idea or a fictional example. Work through purpose, people, data, distribution, and technical fit. Leave uncertain answers open.
-2. Review the decision log and preview every file. Download the ZIP, including a draft at any point.
-3. Extract the ZIP into a new folder inside the application workspace. Open the application project in your coding agent and point it to the extracted `START_HERE.md`. Follow the starting instruction in the kit’s `PRODUCT_SPEC.md`. Your selected procedures live in `skills/<name>/SKILL.md`; record repeatable results in `VERIFICATION.md`.
-4. Change an access decision, generate a fresh kit, and compare requirement IDs. Every new verification log starts at **Not run**.
-
-The web interview runs in the browser and shows one question at a time. Answers stay in the browser during the standard interview. In the optional adaptive interview, each explicit send shares the previewed planning context with the selected provider. Working drafts recover after a refresh in the same tab. Keeping a draft on the device across sessions is optional. AI review links remain isolated. An explicitly approved MCP handoff shares the selected snapshot with the connected client. The standard planner works with usage counts switched off. In **My journeys**, save or delete individual copies on your device, or export a private recovery code to reopen the same question on another device. An encrypted file with a separate key is available for longer interviews. BYV has no server-side recovery vault. [Guide statistics and privacy](https://beforeyouvibe.app/trust#usage) explains the opt-in counters. The [hosted MiniMax pilot](docs/AI-PILOT.md) provides optional help with the current question. The standard interview also works during provider or quota outages. The separate Learning Portal lab stores temporary fictional classrooms in SQLite. Exported briefs may contain what you typed; review them before sharing. A fresh hobby project with relational data receives a proposed Neon option. A single-device tracker can use IndexedDB. The guide explains export, eviction and the limits of using one browser profile. Existing stacks stay in the brief.
+The full starter works without the website. Start with START_HERE.md and tell the agent your idea. The extended planner, sample apps, articles and MCP connector remain available from Explore. MiniMax sponsors an independent [private pilot](docs/AI-PILOT.md). It requires a personal invitation and consent for each submission. BYV retains editorial control.
 
 ## Run locally
 

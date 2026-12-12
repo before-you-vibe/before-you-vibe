@@ -8,7 +8,22 @@ import { hasKitProposal, turnLimit } from "./interview-state.js";
 
 const names = { anthropic: "Anthropic", openai: "OpenAI", minimax: "MiniMax" };
 let preferred = "";
+// The invitation fragment never reaches the HTTP server. Keep it out of saved drafts.
 let accessCode = "";
+if (typeof location !== "undefined" && new URLSearchParams(location.search).get("pilot") === "1") {
+  const invite = new URLSearchParams(location.hash.slice(1)).get("invite");
+  if (invite !== null) {
+    history.replaceState(null, "", location.pathname + location.search);
+    if (/^[A-Za-z0-9_-]{43}$/.test(invite)) accessCode = invite;
+    try {
+      if (accessCode) sessionStorage.setItem("byv.private-invite", accessCode);
+      else sessionStorage.removeItem("byv.private-invite");
+    } catch {}
+  } else {
+    try { accessCode = sessionStorage.getItem("byv.private-invite") || ""; } catch {}
+  }
+}
+export const invited = Boolean(accessCode);
 let adaptive = true;
 let reopen = false;
 let firstVisit = true;
@@ -47,7 +62,7 @@ export function showTutor(parent, { locale, question, getRecipe, getAnswers, onT
   const code = element("input");
   code.type = "password";
   code.autocomplete = "off";
-  code.value = accessCode;
+  code.value = invited ? "" : accessCode;
   code.oninput = () => { accessCode = code.value; consent.checked = false; updateActions(); };
   const codeField = field("Pilot access code", code);
   const mode = element("input");
@@ -237,12 +252,13 @@ export function showTutor(parent, { locale, question, getRecipe, getAnswers, onT
     try {
       const response = await fetch("/api/tutor", { method: "POST",
         signal: AbortSignal.any([active.signal, AbortSignal.timeout(adaptive ? 65000 : 35000)]),
-        headers: { "content-type": "application/json", ...(!codeField.hidden && { "x-byv-pilot": code.value }) },
+        headers: { "content-type": "application/json", ...((invited || !codeField.hidden) && { "x-byv-pilot": invited ? accessCode : code.value }) },
         body: JSON.stringify({ ...data, consent: {provider: data.provider, scope: adaptive ? "interview" : "question"} }),
       });
       if (active.signal.aborted || !panel.isConnected) return;
       if (response.status === 401) {
         status.textContent = t("Check the invitation code to continue.");
+        if (invited) return;
         invite.append(codeField);
         code.focus();
         code.select();
@@ -305,7 +321,7 @@ export function showTutor(parent, { locale, question, getRecipe, getAnswers, onT
     for (const id of enabled) provider.append(new Option(names[id], id));
     provider.value = enabled.includes(preferred) ? preferred : enabled.includes("minimax") ? "minimax" : enabled[0];
     providerField.hidden = enabled.length === 1;
-    codeField.hidden = !config.requiresCode;
+    codeField.hidden = invited || !config.requiresCode;
     loaded = true;
     availability.textContent = "";
     form.hidden = false;

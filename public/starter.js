@@ -1,3 +1,4 @@
+import { mentor, mentorSkill } from "./locales/mentor.js";
 import { recipeLessons, technologyNotes } from "./teaching.js";
 import { license } from "./license.js";
 import { localizedPrivacyReview } from "./privacy-review.js";
@@ -58,7 +59,8 @@ export function skillFiles(rows, full = false, answers = {}, locale = "en", inte
     "reference/international-values.md": internationalValuesGuide(language),
     "reference/privacy-review.md": localizedPrivacyReview(locale),
   };
-  const index = [];
+  files["skills/before-you-vibe/SKILL.md"] = mentorSkill(language);
+  const index = ["- [Before You Vibe](skills/before-you-vibe/SKILL.md)"];
   for (const [key, original] of Object.entries(playbooks)) {
     const linked = rows.filter(row => row.skill === key).map(row => "REQ-" + row.id);
     const selected = linked.length > 0 || interviewSkills.includes(key);
@@ -112,7 +114,7 @@ export function skillFiles(rows, full = false, answers = {}, locale = "en", inte
     "## " + t("Build the first workflow") + "\n\n" +
     buildDecisionsLink(locale) + "\n\n" +
     (full
-      ? t("Fill in PRODUCT_SPEC.md with the first action and its visible result. Give that file to your agent. Use FIRST_CHECK.md to pick a rehearsal and open the skills needed for that task. Review the legal worksheet before enabling a feature with real users.")
+      ? mentor[language].hint
       : stackAdvice(answers, locale) +
         "\n\n" + t("Read PRODUCT_SPEC.md and its linked skills. Prepare a disposable preview for FIRST_CHECK.md and use fictional data. Record observations in VERIFICATION.md.")) +
     "\n\n[" + t("Account setup and allowances") + "](FREE_ACCOUNTS.md)\n\n## " + t("Technical library") + "\n\n" +
@@ -151,7 +153,7 @@ export function fullStarter(locale = "en") {
   files["PRODUCT_SPEC.md"] =
     "# " + t("Product worksheet") + "\n\n" +
     localHandoff(locale) + "\n\n" +
-    t("This edition supplies the complete technical library. Use these blanks for your own app, or download a filled-in preset from the website.") + "\n\n" +
+    mentor[language].hint + "\n\n" +
     buildDecisionsLink(locale) + "\n\n" +
     ["Primary user", "First action", "Observable result", "Data and ownership", "Failure case", "Deferred scope", "Existing constraints"]
       .map((label) => "## " + t(label) + "\n\n> …\n").join("\n");

@@ -1,6 +1,6 @@
 # Before You Vibe starter kit
 
-Catalog 1.0.2 · Guided edition
+Catalog 1.0.3 · Guided edition
 
 ## Open your project
 
@@ -8,7 +8,7 @@ Catalog 1.0.2 · Guided edition
 2. Extract the ZIP into a new subfolder of that folder, for example byv-kit. Open the application folder in your coding agent using Open Folder or Open Project. In its file list, check that you can see byv-kit/START_HERE.md.
 3. Attach START_HERE.md from that subfolder to the agent chat, or type its path. Send the message below.
 
-> Work in the open application folder. Read PRODUCT_SPEC.md and BUILD_DECISIONS.md beside this START_HERE.md. Keep the app’s README, license, stack and database. Use the linked skills and respect who may see and change the data. Build one agreed task with fictional data. Ask me about any decision blocking it. Open a test preview or run the app’s usual command and show me how to repeat FIRST_CHECK.md myself. Keep the expected result and record observations separately in VERIFICATION.md.
+> Read skills/before-you-vibe/SKILL.md next to this START_HERE.md. Lead the planning. Fill in PRODUCT_SPEC.md and BUILD_DECISIONS.md with me and propose a first test in FIRST_CHECK.md. Use fictional data.
 
 [I already have an app. What can I test?](FIRST_CHECK.md)
 
@@ -26,6 +26,7 @@ Read PRODUCT_SPEC.md and its linked skills. Prepare a disposable preview for FIR
 
 ## Technical library
 
+- [Before You Vibe](skills/before-you-vibe/SKILL.md)
 - [IndexedDB for a single-device app](reference/skills/indexeddb/SKILL.md) — optional reference
 - [First workflow & scope](skills/workflow/SKILL.md) — REQ-01, REQ-04, REQ-40
 - [Neon Postgres & connection setup](reference/skills/neon/SKILL.md) — optional reference

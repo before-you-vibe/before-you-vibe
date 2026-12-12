@@ -4,6 +4,7 @@ import { documentLocale, locales } from "./i18n.js";
 import { startingPoints } from "./presets.js";
 import { journeyText } from "./locales/journeys.js";
 import { cleanCheck, guideStage } from "./guided-stage.js";
+import { cleanDiscovery, discoverySteps, recoverDiscoveryStep } from "./discovery.js";
 
 const t = key => journeyText(documentLocale(), key);
 const prefix = "byv.journey.v1:";
@@ -14,9 +15,12 @@ export function checkedSnapshot(s) {
   const answers = cleanAnswers(s.answers);
   const sample = Object.hasOwn(startingPoints,s.sample) ? s.sample : null;
   const stage = !sample && !s.pilot ? guideStage(s.stage) : null;
-  const cursor = stage === "prototype" ? (s.cursor === "success" ? "success" : "workflow") : restoreCursor(s, answers);
+  const discovery = stage === "discover" ? cleanDiscovery(s.discovery) : null;
+  const cursor = stage === "prototype" ? (s.cursor === "success" ? "success" : "workflow")
+    : discovery && discoverySteps.includes(s.cursor) ? recoverDiscoveryStep(s.cursor, discovery) : restoreCursor(s, answers);
   return { version:1, world:s.world, locale:s.locale, answers, cursor,
     initialValues:cleanAnswers(s.initialValues), sample, ...(stage && {stage}), ...(stage === "prototype" && {check:cleanCheck(s.check)}),
+    ...(discovery && {discovery}),
     short:s.short === true, depth:s.depth === "detailed" ? "detailed" : "concise", pilot:s.pilot === true,
     tutorMessage:typeof s.tutorMessage === "string" ? s.tutorMessage.slice(0,800) : "",
     progressed:s.progressed === true, countedStart:s.countedStart === true, countedFinish:s.countedFinish === true };
@@ -69,7 +73,10 @@ export function mountJourneys(snapshot, restore) {
         if (!Number.isFinite(+date)) continue;
         const when = document.createElement("time");
         let title = "";
-        try { title = JSON.parse(localStorage.getItem(key))?.answers?.idea?.slice(0,60) || ""; } catch {}
+        try {
+          const saved = JSON.parse(localStorage.getItem(key));
+          title = (saved?.answers?.idea || saved?.discovery?.problem || "").slice(0,60);
+        } catch {}
         when.textContent = [title, date.toLocaleString(documentLocale())].filter(Boolean).join(" · ");
         row.append(when, " ");
         for (const [label, action] of [["Reopen", async () => {

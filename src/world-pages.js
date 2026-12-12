@@ -1,3 +1,4 @@
+import { homeCopy } from "../public/locales/home.js";
 import { toolSummary } from "./locales/tool-comparison.js";
 import { exploreNav } from "./explore-nav.js";
 import { recipeLessons } from "../public/teaching.js";
@@ -12,7 +13,6 @@ import { templates as templateNames } from "./content-files.js";
 import { appExamples, presets } from "../public/presets.js";
 import { codingIntro } from "../public/coding-plans.js";
 import { accountArtAlt } from "../public/account-art.js";
-import { sampleInvoices } from "../public/dashboard.js";
 import { worlds } from "../public/worlds.js";
 
 import { blogPage, editorialBoard } from "./blog.js";
@@ -59,7 +59,6 @@ function startFields(id, locale, params) {
   const paths = guided ? ["discover", "idea", "prototype"].map(stage =>
     [stage, base + "/guide?start=1&stage=" + stage + detail]) : [
     ["guide", base + "/start?path=guide" + detail],
-    ["pilot", base + "/guide?start=1&pilot=1" + detail],
     ["assistant", base + "/connect"],
     ["kit", "/downloads/starter.zip"],
   ];
@@ -90,7 +89,7 @@ function appCards(base, locale) {
         return `<article class="kit-card">
     <div class="app-type-row"><h3>${title}</h3><app-example data-title="${title}">${escape(plannerText(locale, appExamples[id]))}</app-example></div><p>${escape(plannerText(locale, kit.summary))}</p>
     <details class="recipe-check"><summary>${t("Read the steps")}</summary><p>${escape(action)}</p>
-      ${id === "dashboard" ? `<p><a href="/#invoice-heading">${t("Try it with three invoices")}</a></p>` : ""}
+      ${id === "dashboard" ? `<p><a href="/blog/excel-dashboard-from-pc-to-team#invoice-heading">${t("Try it with three invoices")}</a></p>` : ""}
       <a download href="/downloads/checks/${id}.md">${t("Download the check sheet")}</a></details>
     <p class="kit-outcome"><strong>${t("Expected result")}</strong> · ${escape(expected)}</p>
     <div class="kit-links"><a class="download" download href="/downloads/${id}.zip" aria-label="${locale === "en" ? "Download ZIP for " : t("Download ZIP") + ": "}${title}">${t("Download ZIP")}</a>
@@ -100,21 +99,6 @@ function appCards(base, locale) {
     )
     .join("\n");
 }
-function invoiceDemo(locale) {
-  const date = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" });
-  const money = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
-  const march = "2026-03";
-  const rows = sampleInvoices.filter((row) => row.date.startsWith(march));
-  return {
-    months: ["2026-02", march, "2026-04"].map((month) =>
-      `<option value="${month}"${month === march ? " selected" : ""}>${escape(date.format(new Date(month + "-01T00:00:00Z")))}</option>`).join(""),
-    rows: sampleInvoices.map((row) =>
-      `<tr data-month="${row.date.slice(0, 7)}" data-amount="${row.amount}"${row.date.startsWith(march) ? "" : " hidden"}><td>${escape(row.id)}</td><td>${escape(row.contractor)}</td><td>${escape(money.format(row.amount))}</td></tr>`).join(""),
-    count: String(rows.length),
-    total: escape(money.format(rows.reduce((total, row) => total + row.amount, 0))),
-  };
-}
-
 function worldCards(locale) {
   const t = (message) => escape(editorial(locale, message));
   return Object.entries(worlds)
@@ -165,24 +149,23 @@ function renderAccounts(world, locale) {
   return editorialMarkup(locale, templates.accounts).replace(/{{(\w+)}}/g, (_, key) => fields[key]);
 }
 
-function pilotEntry(locale, world = "bakery") {
-  const t = message => escape(editorial(locale, message));
-  return `<div class="pilot-entry"><a href="/${world}/guide?start=1&amp;pilot=1">${t("Open the AI interview with your invitation")}</a> <span>${t("MiniMax is our first sponsor.")}</span> <a href="/trust#participate">${t("Request an invitation")}</a></div>`;
-}
-
 export function renderPage(page, id, locale = "en", params = new URLSearchParams()) {
   locale = normalizeLocale(locale);
   if (page === "trust") return editorialMarkup(locale, templates.trust)
     .replace("{{count}}", String(Object.keys(presets).length)).replace("{{exploreNav}}", exploreNav(undefined, locale));
   if (page === "partners") return editorialMarkup(locale, templates.partners)
-    .replace("{{exploreNav}}", exploreNav(undefined, locale)).replace("{{pilotEntry}}", pilotEntry(locale));
+    .replace("{{exploreNav}}", exploreNav(undefined, locale));
   if (page === "accounts") return renderAccounts(id ?? "bakery", locale);
+  if (page === "home") {
+    const copy = homeCopy[locale];
+    const fields = { ...copy, preview: siteOrigin + "/assets/home-" + locale + ".png", title: copy.headline + " · Before You Vibe",
+      resume: editorial(locale, "Resume your journey"), explore: editorial(locale, "Explore BYV"),
+      tools: editorial(locale, "Free developer tools") };
+    return templates.home.replace(/{{(\w+)}}/g, (_, key) => escape(fields[key]));
+  }
   if (page === "worlds") {
-    const demo = invoiceDemo(locale);
     return editorialMarkup(locale, templates.worlds)
       .replace("{{exploreNav}}", exploreNav(undefined, locale))
-      .replace("{{pilotEntry}}", pilotEntry(locale))
-      .replace(/{{demo_(months|rows|count|total)}}/g, (_, key) => demo[key])
       .replace("{{worldCards}}", worldCards(locale))
       .replace("{{editorialBoard}}", editorialBoard(locale));
   }
@@ -204,7 +187,7 @@ export function renderPage(page, id, locale = "en", params = new URLSearchParams
     ...(page === "connect" ? connectionFields(locale) : {}),
     ...(page === "guide" ? Object.fromEntries(["copy", "copied", "select"].map(key => [key, escape(startCopy[locale][key])])) : {}),
     ...(page === "start" ? startFields(id, locale, params) : {}),
-    ...(page === "portal" ? { editorialBoard: editorialBoard(locale), pilotEntry: pilotEntry(locale, id) } : {}),
+    ...(page === "portal" ? { editorialBoard: editorialBoard(locale) } : {}),
     style: world.stylesheet
       ? `<link rel="stylesheet" href="/${escape(world.stylesheet)}" />`
       : "",
@@ -220,7 +203,8 @@ export function serveWorld(req, res, path, search, locale = "en", finalize = (bo
   )?.[1];
   const blog = blogPage(path, locale);
   let page;
-  if (path === "/" || path === "/index.html") page = "worlds";
+  if (path === "/" || path === "/index.html") page = "home";
+  else if (path === "/explore" || path === "/explore/") page = "worlds";
   else if (path === "/partners" || path === "/partners/") page = "partners";
   else if (blog) page = "blog";
   else if (path === "/trust" || path === "/trust/") page = "trust";

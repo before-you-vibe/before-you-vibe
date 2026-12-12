@@ -1,28 +1,19 @@
-# Launch kit
+# Before You Vibe 1.0
 
-**Project** — Before You Vibe
+**Per chi vuole creare un sito o una piccola app e non sa come partire**
 
-**Creator** — Roberto Buonanno, [Kiarity](https://www.kiarity.com)
+[Prova Before You Vibe in italiano](https://beforeyouvibe.app/it/)
 
-**Website** — https://beforeyouvibe.app
+Hai in mente un progetto? Descrivilo in una frase. Se cerchi un’idea, scegli cosa ti interessa e confronta due esempi. Before You Vibe propone una prima funzione e una prova per capire se funziona. Puoi correggere il piano e scaricare il kit da usare con un agente di coding come Codex o Claude Code.
 
-**Source** — https://github.com/before-you-vibe/before-you-vibe
+La guida pubblica è gratuita e non richiede un account. Usa regole ed esempi nel browser. Il kit contiene una skill di pianificazione e 14 procedure tecniche. Il codice del progetto viene realizzato con l’agente che scegli, alle condizioni del relativo servizio.
 
-## Short announcement
+## Una prova da mostrare
 
-When I returned to programming, I wanted someone to ask questions like this: if a consultant works with two clients and leaves one, which files should still open?
+Scrivi «Vorrei un sito per il mio gruppo musicale con le prossime date dei concerti». La prima versione mostra luogo e data in ordine cronologico. Inserisci un evento di ieri, uno di domani e uno della prossima settimana. Quello di ieri deve sparire e il primo evento visibile deve essere quello di domani.
 
-I built Before You Vibe to make those decisions visible before the first prompt. Bring a small web app idea. Leave with a product specification, instructions for your coding agent, and checks you can run yourself. The guide is free, open source and works without an account.
+Per il secondo percorso scegli «Aiutami a trovare un’idea» e «Semplificare il mio lavoro». Confronta il riepilogo delle fatture con il registro di magazzino. Nel registro, togliendo 2 pezzi da 5, ne devono restare 3. Prova a prelevarne altri 4.
 
-[Try the client portal example](https://beforeyouvibe.app/guide?sample=portal).
+## Trasparenza
 
-## Demo script
-
-1. Open the client portal example. Preview VERIFICATION.md. Find the checks for Alex, Acme and Birch.
-2. Edit People & access. Change membership from several simultaneous workspaces to one. Return to Review and show the new expected result.
-3. Open the personal reading log. Point out the smaller skills folder and the proposed hobby database.
-4. Download the kit and show the first agent instruction. Invite the audience to try their own idea and report one unclear question.
-
-## Distribution
-
-Publish the alpha on Railway and GitHub first. Use the worked example for a founder post after pilot feedback. Invite specific communities only with permission and a relevant example. Track voluntary reports of first agent use and repeat use. Keep private participant notes outside the public repository.
+Il progetto è di Roberto Buonanno. MiniMax sostiene un test separato su invito. Le scelte editoriali restano a Before You Vibe. Il percorso pubblico funziona senza inviare le risposte a MiniMax. Le prove tecniche non misurano il successo dei principianti e il kit non certifica la sicurezza di un’app.

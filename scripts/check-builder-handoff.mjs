@@ -21,7 +21,7 @@ export async function verifyBuilderHandoff(browser, origin, viewport) {
     } }), mobile);
     const failures = [];
     page.on("pageerror", e => failures.push(e.message));
-    await page.goto(origin);
+    await page.goto(origin + "/blog/excel-dashboard-from-pc-to-team");
     await page.locator(".invoice-demo summary").press("Enter");
     await page.locator("a[href*='sample=dashboard'][href*='scope=team']").first().click();
     if (!mobile) {

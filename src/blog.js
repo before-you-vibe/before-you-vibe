@@ -2,6 +2,7 @@ import { content } from "#site-content";
 import { editorial, editorialMarkup } from "./locales/editorial.js";
 import { exploreNav } from "./explore-nav.js";
 import { normalizeLocale } from "../public/i18n.js";
+import { sampleInvoices } from "../public/dashboard.js";
 import { plannerText } from "../public/planner-copy.js";
 
 const plannerLabels = ["Just me and a workbook", "My team shares corrections", "Keep an existing stack"];
@@ -66,6 +67,21 @@ function layout(title, description, body, locale) {
 </body></html>`);
 }
 
+function invoiceDemo(locale) {
+  const date = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" });
+  const money = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+  const march = "2026-03";
+  const rows = sampleInvoices.filter((row) => row.date.startsWith(march));
+  return {
+    months: ["2026-02", march, "2026-04"].map((month) =>
+      `<option value="${month}"${month === march ? " selected" : ""}>${date.format(new Date(month + "-01T00:00:00Z"))}</option>`).join(""),
+    rows: sampleInvoices.map((row) =>
+      `<tr data-month="${row.date.slice(0, 7)}" data-amount="${row.amount}"${row.date.startsWith(march) ? "" : " hidden"}><td>${row.id}</td><td>${row.contractor}</td><td>${money.format(row.amount)}</td></tr>`).join(""),
+    count: String(rows.length),
+    total: money.format(rows.reduce((total, row) => total + row.amount, 0)),
+  };
+}
+
 function makePages(locale) {
   const cards = [];
   const result = new Map();
@@ -73,6 +89,10 @@ function makePages(locale) {
     const post = localPost(original, locale);
     const url = "/blog/" + post.slug;
     let story = content["blog/" + post.slug + ".html"];
+    if (post.slug === "excel-dashboard-from-pc-to-team") {
+      const demo = invoiceDemo(locale);
+      story = story.replace(/{{demo_(months|rows|count|total)}}/g, (_, key) => demo[key]);
+    }
     for (const label of plannerLabels) {
       story = story.replace(`<strong>${label}</strong>`, `<strong>${plannerText(locale, label)}</strong>`);
     }

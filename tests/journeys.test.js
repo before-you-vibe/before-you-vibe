@@ -11,6 +11,7 @@ import { nodeResponse } from "../src/worker-response.js";
 import { renderPage } from "../src/world-pages.js";
 import { locales } from "../public/i18n.js";
 import { journeyText } from "../public/locales/journeys.js";
+import { discoveryRecommendation } from "../public/discovery.js";
 
 test("the recovery form precedes saved copies and creation tools in both planners and every language", () => {
   for (const locale of Object.keys(locales)) {
@@ -61,6 +62,33 @@ test("a portable prototype journey preserves the test sheet and reopens at the r
   assert.deepEqual(invalid.check, {observed:"",outcome:"not-run"});
   assert.equal(checkedSnapshot({...snapshot,pilot:true}).stage, undefined);
   assert.equal(checkedSnapshot({...snapshot,sample:"portal"}).stage, undefined);
+});
+
+test("a discovery recommends a proportionate next step based on current tools and impact", () => {
+  assert.equal(discoveryRecommendation({existing:"works", frequency:"repeat", impact:"material"}), "reuse");
+  assert.equal(discoveryRecommendation({existing:"insufficient", frequency:"rare", impact:"small"}), "pause");
+  assert.equal(discoveryRecommendation({existing:"unsure", frequency:"repeat", impact:"material"}), "verify");
+  assert.equal(discoveryRecommendation({existing:"insufficient", frequency:"rare", impact:"material"}), "verify");
+  assert.equal(discoveryRecommendation({existing:"insufficient", frequency:"repeat", impact:"material"}), "prototype");
+});
+
+test("a portable discovery restores the result and keeps already-started planner drafts", async () => {
+  const discovery = {problem:"Dimentico cosa manca per cena", workaround:"Rileggo la chat",
+    existing:"insufficient", frequency:"repeat", impact:"material"};
+  const snapshot = {version:1, world:"shelter", locale:"it", stage:"discover", cursor:"discover-result", answers:{}, discovery};
+  const afterTransfer = checkedSnapshot(await readCode((await makeCode(snapshot)).code));
+  assert.equal(afterTransfer.cursor, "discover-result");
+  assert.deepEqual(afterTransfer.discovery, discovery);
+  assert.deepEqual(afterTransfer.answers, {});
+  const incomplete = checkedSnapshot({...snapshot, discovery:{...discovery, impact:"unsupported"}});
+  assert.equal(incomplete.cursor, "discover-cost");
+  assert.equal(incomplete.discovery.impact, undefined);
+  const legacy = checkedSnapshot({...snapshot, cursor:"workflow", discovery:undefined, answers:{idea:"Una lista per la spesa"}});
+  assert.equal(legacy.cursor, "workflow");
+  assert.equal(legacy.answers.idea, "Una lista per la spesa");
+  const handedOff = checkedSnapshot({...snapshot, cursor:"idea"});
+  assert.equal(handedOff.cursor, "idea");
+  assert.deepEqual(handedOff.discovery, discovery);
 });
 
 test("only opted-in fixed events persist as daily aggregates, with suppressed low counts", async () => {

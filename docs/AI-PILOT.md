@@ -4,7 +4,7 @@ MiniMax sponsors optional AI help for invited Before You Vibe testers. The same 
 
 ## A tester’s first question
 
-1. Open the [Bakery pilot](https://beforeyouvibe.app/bakery/guide?start=1&pilot=1) or [Shelter pilot](https://beforeyouvibe.app/shelter/guide?start=1&pilot=1). Enter your invitation code in the MiniMax panel.
+1. Use the private link supplied to you. Each link grants access to one seat. Keep it private. The browser removes the invitation from the address bar and keeps it in this tab’s session storage, separate from exportable drafts. Use the original link again after closing the tab.
 2. Write a first message. “I don’t know what to make” is enough. If you have already described your idea in the planner, you can start with that draft. Read the sharing notice, check the consent box and select **Start conversation**.
 3. Read MiniMax’s question and type in **Your reply to MiniMax**. Check the consent box for this message and select **Send reply**. MiniMax receives the recent exchange so you can build on your answer. Opening **Earlier messages** shows the preceding turns.
 4. Open **Kit suggestions** when you want to review a proposal or ask for a summary. A proposal changes the brief when you confirm it. For help with just the current planner question, open **Conversation settings** and turn off **Personalized interview**.
@@ -13,17 +13,21 @@ Opening the panel or checking available providers makes no inference request. Th
 
 ## Operator settings
 
-The production Worker accepts MiniMax only. In Cloudflare, keep the two required values as encrypted Worker secrets. Enter the invitation code and the API credential separately.
+The production Worker accepts MiniMax only. In Cloudflare, keep the two required values as encrypted Worker secrets. Store the digest list separately from the API credential.
 
 | Setting | Effect |
 | --- | --- |
 | `MINIMAX_API_KEY` | Server-side key for the sponsored, international API account. Verify that the account covers this hosted multi-user use and its agreed billing conditions. |
-| `BYV_PILOT_CODE` | Random invitation code of at least 16 characters. Distribute it privately. Replace it to invalidate the old code. |
-| `BYV_AI_DAILY_LIMIT` | BYV allows 30 submitted upstream attempts per UTC day by default, shared by all participants. Zero or an invalid value blocks new attempts. The application cap counts requests. The provider account controls token charges and any monetary ceiling. |
-| `BYV_AI_MAX_CONCURRENT` | Two simultaneous upstream requests by default for the eight-person pilot. Additional sends receive a busy response before consuming quota. |
+| `BYV_PILOT_HASHES` | JSON array of ten unique SHA-256 digests of random invitation tokens. Use null to disable a seat. Production sets `BYV_PRIVATE_LINKS=true` to reject the legacy shared code even when hashes are missing. |
+| `BYV_AI_DAILY_LIMIT` | BYV allows 30 submitted upstream attempts per seat per UTC day, up to 300 across ten seats. Zero or an invalid value blocks new attempts. The application cap counts requests. The provider account controls token charges and any monetary ceiling. |
+| `BYV_AI_MAX_CONCURRENT` | Two simultaneous upstream requests by default across all ten invitations. Additional sends receive a busy response before consuming quota. |
 | `BYV_AI_ENABLED` | Set to `false` to stop new inference requests. The planner continues to work. |
 | `BYV_AI_ENDS_AT` | Optional UTC cutoff, in the form `YYYY-MM-DDTHH:mm:ssZ`. With no setting the pilot stays open until the operator disables it. A malformed value or a reached cutoff closes admission. |
 | `MINIMAX_MODEL` | Optional override for an account-approved model on the same Messages endpoint. The pilot uses `MiniMax-M3.1-Flash` by default. |
+
+### Manage private links
+
+Run `node scripts/pilot-seats.mjs create` once from this checkout. It writes one private file per seat in a new directory beside the repository. Distribute each original link to one tester over a private channel. Anyone holding a copy shares that seat’s quota. Keep these files out of version control and public folders. Use `node scripts/pilot-seats.mjs revoke 4` or `node scripts/pilot-seats.mjs rotate 4` to disable or replace seat 4 locally. After creation or any change, publish only the hashes with `node scripts/pilot-seats.mjs hashes | wrangler secret put BYV_PILOT_HASHES` from the correct checkout. Always verify the deployment. Rotation preserves the current day’s usage. If publishing fails the previously deployed links still work.
 
 The Worker routes every tutor request to one SQLite-backed Durable Object. It reserves quota with one conditional SQL write before the network call. Restarting the object or deploying the Worker preserves spent attempts. Failed upstream calls count. An available place in the daily quota is spent only by an admitted request. The next UTC day starts a new allowance. The counter is independent of optional guide statistics. [Cloudflare Durable Object storage](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/)
 
@@ -57,6 +61,6 @@ For local Anthropic use `ANTHROPIC_MODEL` to override `claude-haiku-4-5-20251001
 
 ## A personalized interview on the web or through MCP
 
-Open the [personalized interview](https://beforeyouvibe.app/bakery/guide?pilot=1&interview=1&start=1), or ask a connected assistant to start one. Describe your situation, answer a follow-up in your own words, or select **Ask for my skill pack** for a conclusion. The transcript travels with the draft. Each interview supports up to 32 successful turns. Review the exact proposal before confirming. Confirmed catalog answers update conditional requirements. Project-specific decisions, selected catalog skills, supplementary instructions and checks appear in your own export. The catalog in the repository stays versioned. Baseline checks remain in the kit. Proposed tests start as unrun.
+Open the personal link, or ask a connected assistant to start one. Describe your situation, answer a follow-up in your own words, or select **Ask for my skill pack** for a conclusion. The transcript travels with the draft. Each interview supports up to 32 successful turns. Review the exact proposal before confirming. Confirmed catalog answers update conditional requirements. Project-specific decisions, selected catalog skills, supplementary instructions and checks appear in your own export. The catalog in the repository stays versioned. Baseline checks remain in the kit. Proposed tests start as unrun.
 
 The MCP client supplies its own reasoning. Call `adaptive_interview` with `action=context` and empty answers, optionally with a preset. Use the returned route, teaching material and skill catalog to ask one question. Call `propose` with the owner's actual message and the structured proposal. Return the preview to the owner. After explicit approval call `confirm` with the returned answers. Carry those answers forward on each turn. To finish, use `get_kit_file` or, with permission, `open_plan_review`. Use `request_browser_draft` and the one-use receipt to resume in a client. The browser approval preview includes the transcript. No sponsor key or second inference call is required by MCP.

@@ -2,7 +2,7 @@ import { interviewContext, checkProposal, interviewRules } from "../public/inter
 import { cleanAnswers, visibleAnswers } from "../public/planner.js";
 import { answerSchema } from "./exchange.js";
 import { proposalSchema } from "./interview-schema.js";
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { questions } from "../public/catalog.js";
 import { locales } from "../public/i18n.js";
@@ -110,12 +110,12 @@ async function askProvider(env, request, send, signal) {
 // fixed row is compatible with the original Worker counter and survives upgrades.
 export function sqliteTutorBudget(run) {
   run("CREATE TABLE IF NOT EXISTS tutor_usage (id INTEGER PRIMARY KEY, day TEXT NOT NULL, attempts INTEGER NOT NULL)");
-  return (day, cap) => run(
-    `INSERT INTO tutor_usage (id, day, attempts) VALUES (1, ?, 1)
+  return (day, cap, slot = 1) => run(
+    `INSERT INTO tutor_usage (id, day, attempts) VALUES (?, ?, 1)
      ON CONFLICT(id) DO UPDATE SET
        day = excluded.day, attempts = CASE WHEN day = excluded.day THEN attempts + 1 ELSE 1 END
      WHERE day < excluded.day OR (day = excluded.day AND attempts < ?)
-     RETURNING attempts`, day, cap,
+     RETURNING attempts`, slot, day, cap,
   ).length === 1;
 }
 
@@ -123,6 +123,17 @@ function withinPilotPeriod(end, now) {
   if (end === undefined) return true;
   const timestamp = Date.parse(end);
   return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 19) + "Z" === end && now < timestamp;
+}
+
+// A slot survives rotation of its private link. Row 1 belongs to the old shared counter.
+function pilotSeats(raw) {
+  try {
+    const seats = JSON.parse(raw);
+    if (!Array.isArray(seats) || seats.length !== 10 ||
+        seats.some(value => value !== null && !/^[a-f0-9]{64}$/.test(value))) return [];
+    const active = seats.filter(Boolean);
+    return active.length && new Set(active).size === active.length ? seats : [];
+  } catch { return []; }
 }
 
 export function createTutor(env, { local = false, sponsored = false, reserve, send = fetch, timeout = 30000, clock = Date.now }) {
@@ -134,7 +145,10 @@ export function createTutor(env, { local = false, sponsored = false, reserve, se
       ...headers,
     }).end(JSON.stringify(data));
     const pilotCode = env.BYV_PILOT_CODE || "";
-    const enabled = env.BYV_AI_ENABLED !== "false" && (local || pilotCode.trim().length >= 16) && withinPilotPeriod(env.BYV_AI_ENDS_AT, clock());
+    const individual = !local && (env.BYV_PRIVATE_LINKS === "true" || env.BYV_PILOT_HASHES !== undefined);
+    const seats = individual ? pilotSeats(env.BYV_PILOT_HASHES) : [];
+    const hasAccess = individual ? seats.length > 0 : local || pilotCode.trim().length >= 16;
+    const enabled = env.BYV_AI_ENABLED !== "false" && hasAccess && withinPilotPeriod(env.BYV_AI_ENDS_AT, clock());
     const permitted = sponsored ? ["minimax"] : Object.keys(providers);
     const configured = permitted.filter(p => enabled && env[p.toUpperCase() + "_API_KEY"]?.trim());
     if (req.method === "GET") return finish(200, { providers: configured, requiresCode: !local });
@@ -143,7 +157,14 @@ export function createTutor(env, { local = false, sponsored = false, reserve, se
     const origin = (req.socket.encrypted ? "https://" : "http://") + req.headers.host;
     if (req.headers.origin !== origin || !/^application\/json(?:\s*;|$)/i.test(req.headers["content-type"] ?? ""))
       return finish(403, { error: "origin" });
-    if (!local) {
+    let slot = 1;
+    if (individual) {
+      const digest = createHash("sha256").update(req.headers["x-byv-pilot"] || "").digest();
+      for (const [index, hash] of seats.entries()) {
+        if (hash && timingSafeEqual(digest, Buffer.from(hash, "hex"))) slot = index + 2;
+      }
+      if (slot === 1) return finish(401, { error: "code" });
+    } else if (!local) {
       const actual = Buffer.from(req.headers["x-byv-pilot"] || "");
       const expected = Buffer.from(pilotCode);
       if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return finish(401, { error: "code" });
@@ -183,7 +204,7 @@ export function createTutor(env, { local = false, sponsored = false, reserve, se
     if (!withinPilotPeriod(env.BYV_AI_ENDS_AT, now)) return finish(503, { error: "unavailable" });
     if (req.signal?.aborted) return finish(408, { error: "cancelled" });
     try {
-      if (!reserve(new Date(now).toISOString().slice(0, 10), cap))
+      if (!reserve(new Date(now).toISOString().slice(0, 10), cap, slot))
         return finish(429, { error: "limit" }, { "Retry-After": String(Math.ceil((86400000 - now % 86400000) / 1000)) });
     } catch { return finish(503, { error: "unavailable" }); }
     inFlight++;

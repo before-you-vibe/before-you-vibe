@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf8f1">
+  <title>{{title}}</title>
+  <meta name="description" content="{{intro}}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{intro}}">
+  <meta property="og:image" content="{{preview}}">
+  <link rel="icon" href="/assets/byv.svg">
+  <link rel="stylesheet" href="/home.css">
+  <script type="module" src="/home.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><img src="/assets/byv.svg" alt="" width="42" height="32">Before You Vibe</a>
+  </header>
+  <main>
+    <section id="entrance">
+      <h1 tabindex="-1">{{headline}}</h1>
+      <p class="lead">{{intro}}</p>
+      <div class="paths">
+        <a data-path="idea" href="/bakery/guide?start=1&amp;stage=idea">
+          <svg viewBox="0 0 96 76" aria-hidden="true">
+            <g transform="rotate(-9 42 39)">
+              <rect x="14" y="12" width="57" height="58" rx="6" fill="#f3b343"/>
+              <rect x="10" y="7" width="57" height="58" rx="6" fill="#fffdf8"/>
+              <path d="M22 22h28M22 32h19M22 42h10M22 53h14"/>
+            </g>
+            <path fill="#ffc056" d="M41 57l4-15L78 9q4-4 9 1t1 9L55 52z"/>
+            <path fill="#fffdf8" d="M41 57l4-15 10 10z"/>
+            <path d="M43 52l3 3m26-40 10 10M16 8l-3-5M8 16l-6-2"/>
+          </svg>
+          <strong>{{known}}</strong>
+          <span>{{knownHint}}</span>
+          <b aria-hidden="true">→</b>
+        </a>
+        <a data-path="find" href="/bakery/guide?start=1&amp;stage=discover">
+          <svg viewBox="0 0 96 76" aria-hidden="true">
+            <circle cx="49" cy="8" r="6" fill="#b9ddc9"/>
+            <circle cx="52" cy="43" r="30" fill="#77baa2"/>
+            <circle cx="48" cy="40" r="30" fill="#fffdf8"/>
+            <path d="M48 15v4m0 42v4M23 40h4m42 0h4"/>
+            <path fill="#ffc056" d="M33 56l10-21 20-11-9 22z"/>
+            <path fill="#77baa2" d="M33 56l10-21 11 11z"/>
+            <circle cx="48" cy="40" r="3" fill="#fffdf8"/>
+            <path d="M12 19v-9m-5 5h10m67 47v-8m-4 4h8"/>
+          </svg>
+          <strong>{{unknown}}</strong>
+          <span>{{unknownHint}}</span>
+          <b aria-hidden="true">→</b>
+        </a>
+      </div>
+      <p class="shortcut"><a data-resume-journey href="/bakery/guide?start=1" hidden>{{resume}}</a>
+      <a href="/downloads/starter.zip" download>{{skills}} <span aria-hidden="true">↓</span></a></p>
+    </section>
+    <section id="flow" hidden></section>
+  </main>
+  <footer><a href="/explore#world-heading">{{explore}}</a> <a href="/accounts">{{tools}}</a></footer>
+  <script type="module" src="/portal-resume.js"></script>
+</body>
+</html>

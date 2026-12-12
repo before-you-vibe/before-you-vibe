@@ -1,3 +1,6 @@
+import { documentLocale, localPath } from "./i18n.js";
+import { mountHomeExample } from "./home-examples.js";
+
 // Older shared catalog links point to /#presets. Carry that destination through the world choice.
 const picker = document.querySelector(".detail-picker");
 try {
@@ -22,31 +25,17 @@ function updateLinks() {
         (location.hash === "#presets" ? "#presets" : ""),
     );
 }
-updateLinks();
-window.addEventListener("hashchange", updateLinks);
+function updateDestination() {
+  if (location.hash === "#invoice-heading") {
+    location.replace(localPath("/blog/excel-dashboard-from-pc-to-team#invoice-heading", documentLocale()));
+    return;
+  }
+  updateLinks();
+}
+
+updateDestination();
+window.addEventListener("hashchange", updateDestination);
 
 picker.onchange = updateLinks;
 
-const month = document.querySelector("#demo-month");
-const sheet = document.querySelector(".demo-sheet");
-const rows = [...sheet.querySelectorAll("tbody tr")];
-const currency = new Intl.NumberFormat(document.documentElement.lang, {
-  style: "currency", currency: "EUR", maximumFractionDigits: 0,
-});
-function updateInvoiceDemo() {
-  let count = 0;
-  let total = 0;
-  for (const row of rows) {
-    row.hidden = row.dataset.month !== month.value;
-    if (!row.hidden) {
-      count++;
-      total += Number(row.dataset.amount);
-    }
-  }
-  sheet.querySelector("#demo-count").textContent = String(count);
-  sheet.querySelector("#demo-total").textContent = currency.format(total);
-  sheet.querySelector("#demo-empty").hidden = count > 0;
-}
-month.addEventListener("change", updateInvoiceDemo);
-month.disabled = false;
-updateInvoiceDemo();
+if (location.hash !== "#invoice-heading") mountHomeExample();

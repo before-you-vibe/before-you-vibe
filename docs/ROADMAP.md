@@ -4,7 +4,7 @@
 
 ## Available in version 1.0
 
-Browse the [live recipe catalog](https://beforeyouvibe.app/bakery#presets) in either illustrated world. The [verification page](https://beforeyouvibe.app/trust#checks) counts the current recipes and records the scope of each trial. Version 1.0 also includes the developer tools guide, an MCP handoff and downloadable skills and checks. Try the [Learning Portal lab](https://beforeyouvibe.app/learning-lab). The five exercises use fictional people and display the result of each action.
+Start with [your idea or an interest](https://beforeyouvibe.app/). The before-you-vibe skill guides planning and verification. Browse the [live recipe catalog](https://beforeyouvibe.app/bakery#presets) in either illustrated world. The [verification page](https://beforeyouvibe.app/trust#checks) counts the current recipes and records the scope of each trial. Version 1.0 also includes the developer tools guide, an MCP handoff and downloadable skills and checks. Try the [Learning Portal lab](https://beforeyouvibe.app/learning-lab). The five exercises use fictional people and display the result of each action.
 
 ## Community roadmap review
 
@@ -26,7 +26,7 @@ Place a quiet invitation on the last page of the downloaded kit, after the first
 
 ## Completed journeys and private recovery
 
-**Implemented in 0.10.0.** My journeys in both guides saves independent snapshots in device storage. The home page links directly to recovery. A copy captures the question, recipe, baseline, confirmations, interview proposals, unsent message and explanation mode. Deleting a local entry or clearing browser data removes that copy. The agent kit ZIP is a separate deliverable.
+**Implemented in 0.10.0.** My journeys in both guides saves independent snapshots in device storage. Recovery remains available from Explore. A copy captures the question, recipe, baseline, confirmations, interview proposals, unsent message and explanation mode. Deleting a local entry or clearing browser data removes that copy. The agent kit ZIP is a separate deliverable.
 
 For cross-device recovery the maker carries the encrypted data. A full code contains the key and the ciphertext. For a longer interview, download a .byv file and store its key separately. AES-256-GCM uses a fresh key and nonce for each export. These portable copies do not expire. BYV cannot revoke copies or replace a lost key. Recovery does not make a network request with the code, file or answers. The maker controls where they transfer and store them.
 

@@ -2,6 +2,25 @@
 <p>That €10 correction is a good way to decide what to build. Start with a dashboard that reads one Excel file on your PC. When you can trust its totals, give two people a way to see the same correction. The sample workbook has only three invoices, so you can check every result yourself.</p>
 <p><a href="/downloads/dashboard.zip" download>Download the starter ZIP with the sample workbook</a>.</p>
 
+    <section class="invoice-demo" aria-labelledby="invoice-heading">
+      <div class="demo-story">
+        <h2 id="invoice-heading" tabindex="-1">Does your app need a database?</h2>
+        <p>This invoice dashboard runs in your browser. Switch months to check the totals using three fictional invoices from the Excel kit.</p>
+        <details><summary>What changes if my team needs access?</summary>
+          <p>When two people edit the same invoice, they need shared storage and sign-in. The team recipe checks that both see the same total after a correction.</p>
+          <a href="/bakery/guide?sample=dashboard&amp;scope=team&amp;start=1">Plan a shared dashboard</a>
+        </details>
+        <a href="/bakery/guide?sample=dashboard&amp;start=1">Try the Excel recipe</a>
+      </div>
+      <div class="demo-sheet">
+        <div class="sheet-toolbar"><strong>Invoice workbook</strong><label>Month <select id="demo-month" disabled>{{demo_months}}</select></label></div>
+        <table><thead><tr><th scope="col">Invoice</th><th scope="col">Contractor</th><th scope="col">Amount</th></tr></thead><tbody>{{demo_rows}}</tbody></table>
+        <p id="demo-empty" hidden>No invoices this month.</p>
+        <div class="sheet-result" role="status" aria-atomic="true"><span>Invoice count</span> <b id="demo-count">{{demo_count}}</b> <span>Total</span> <b id="demo-total">{{demo_total}}</b></div>
+      </div>
+    </section>
+<script type="module" src="/invoice-demo.js"></script>
+
 <section><h2>Start with a number you already know</h2>
 <p>Download and unzip the kit into a new folder on your PC. Inside it, open <code>fixtures/invoices.xlsx</code> in Excel or LibreOffice. The <em>Invoices</em> sheet contains these fictional records.</p>
 <table class="invoice-sample">

@@ -68,11 +68,11 @@ function editor(id, value, change) {
   return input;
 }
 
-export function stageOpening(stage, locale, value, update) {
+export function stageOpening(stage, locale, value, update, context) {
   const [title, example] = stages[stage].map(text => plannerText(locale, text));
   const body = element("div");
   body.className = "custom-answer stage-opening";
-  const hint = element("p", example);
+  const hint = element("p", context || example);
   hint.id = "stage-example";
   const input = editor("own-answer", value, update);
   input.required = true;
