@@ -6,7 +6,7 @@
 
 Hai in mente un progetto? Descrivilo in una frase. Se cerchi un’idea, scegli cosa ti interessa e confronta due esempi. Before You Vibe propone una prima funzione e una prova per capire se funziona. Puoi correggere il piano e scaricare il kit da usare con un agente di coding come Codex o Claude Code.
 
-La guida pubblica è gratuita e non richiede un account. Usa regole ed esempi nel browser. Il kit contiene una skill di pianificazione e 14 procedure tecniche. Il codice del progetto viene realizzato con l’agente che scegli, alle condizioni del relativo servizio.
+La guida pubblica è gratuita e non richiede un account. Usa regole ed esempi nel browser. Il kit contiene una skill di pianificazione e 21 procedure tecniche. L’agente sceglie quelle che servono al progetto e adatta le verifiche al linguaggio, alla piattaforma e all’archivio scelti. Il codice del progetto viene realizzato con l’agente che scegli, alle condizioni del relativo servizio.
 
 ## Una prova da mostrare
 

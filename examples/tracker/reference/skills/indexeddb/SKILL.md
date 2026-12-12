@@ -5,8 +5,6 @@ description: "Use for private single-device collections without server-side shar
 
 # IndexedDB for a single-device app
 
-Use for private single-device collections without server-side sharing or account recovery.
-
 [Choose the data access path](../../data-store.md)
 
 ## Prepare

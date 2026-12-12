@@ -1,16 +1,15 @@
-import { mentor, mentorSkill } from "./locales/mentor.js";
-import { recipeLessons, technologyNotes } from "./teaching.js";
+import { mentor, mentorSkill, routing } from "./locales/mentor.js";
+import { recipeLessons } from "./teaching.js";
 import { license } from "./license.js";
 import { localizedPrivacyReview } from "./privacy-review.js";
 import { accountMarkdown } from "./accounts.js";
 import { VERSION } from "./catalog.js";
 import { playbooks } from "./playbooks.js";
-import { recipes } from "./recipes.js";
 import { buildDecisions, buildDecisionsLink } from "./build-decisions.js";
-import { dataStoreGuide, dataStoreLink } from "./data-store.js";
+import { storageLibrary, dataStoreLink } from "./data-store.js";
 import { internationalValuesGuide, internationalValuesLink } from "./international-values.js";
 
-import { scopedSkill, editorAdvice, stackAdvice, portable, device } from "./build-profile.js";
+import { scopedSkill, editorAdvice, stackAdvice, device } from "./build-profile.js";
 import { checkMarkdown, correctionMarkdown, firstCheck } from "./first-check.js";
 import { invoiceCSV } from "./dashboard.js";
 import { presets } from "./presets.js";
@@ -21,19 +20,7 @@ import { normalizeLocale } from "./i18n.js";
 import { skillCopy } from "./locales/kit-skills.js";
 import { scopedSkillCopy } from "./locales/kit-scoped-skills.js";
 
-// Keys are stable archive paths. The provider label tells the agent when to open the worked example.
-const providerExamples = {
-  rls: ["PostgreSQL · node-postgres", "postgres-server"],
-  records: ["PostgreSQL · Drizzle", "postgres-drizzle"],
-  identity: ["Next.js · Better Auth", "better-auth"],
-  hosting: ["Railway", "railway"],
-  experience: ["Next.js · next-intl", "next-intl"],
-  recovery: ["PostgreSQL · pg_dump", "postgres-backup"],
-  files: ["S3", "s3"],
-  payments: ["Stripe Checkout", "stripe"],
-};
-
-function translatedProcedure(key, entry, language) {
+export function translatedProcedure(key, entry, language) {
   const column = ["it", "es", "pt-BR", "fr"].indexOf(language);
   const translated = entry === playbooks[key]
     ? skillCopy[key]?.[language]
@@ -48,35 +35,44 @@ function procedureBody(entry, t) {
     sources.map(url => "- " + url).join("\n")].join("\n\n") + "\n";
 }
 
-export function skillFiles(rows, full = false, answers = {}, locale = "en", interviewSkills = [], reviewingBoundary = false) {
+export function skillFiles(rows, full = false, answers = {}, locale = "en", interviewSkills = []) {
   const t = (message) => kitText(locale, message);
   const language = normalizeLocale(locale);
   const files = {
-    ...recipes,
     LICENSE: license,
     "FREE_ACCOUNTS.md": accountMarkdown(locale),
-    "reference/data-store.md": dataStoreGuide(language),
+    ...storageLibrary(language, answers),
     "reference/international-values.md": internationalValuesGuide(language),
     "reference/privacy-review.md": localizedPrivacyReview(locale),
   };
-  files["skills/before-you-vibe/SKILL.md"] = mentorSkill(language);
+  const [selection, ...headings] = routing[language];
+  const groups = [
+    ["architecture", "workflow", "security", "testing"],
+    ["experience", "performance", "localization"],
+    ["identity", "ownership", "api"],
+    ["records", "data-access", "rls", "neon", "indexeddb"],
+    ["files", "privacy", "payments"],
+    ["recovery", "hosting", "operations"],
+  ];
+  const paths = {};
+  const mentorPath = "skills/before-you-vibe/SKILL.md";
+  files[mentorPath] = mentorSkill(language) + "\n[START_HERE.md](../../START_HERE.md) · " + dataStoreLink(language, mentorPath) + "\n";
   const index = ["- [Before You Vibe](skills/before-you-vibe/SKILL.md)"];
   for (const [key, original] of Object.entries(playbooks)) {
     const linked = rows.filter(row => row.skill === key).map(row => "REQ-" + row.id);
     const selected = linked.length > 0 || interviewSkills.includes(key);
-    const primary = full ? (portable[key] ?? original) : selected ? scopedSkill(key, original, answers, reviewingBoundary) : original;
+    const primary = !full && selected ? scopedSkill(key, original, answers) : original;
     const entry = translatedProcedure(key, primary, language);
     const [title, when] = entry;
     const directory = (full || selected ? "skills/" : "reference/skills/") + key + "/";
     const path = directory + "SKILL.md";
     const applicability = full || selected ? t("apply when relevant") : t("optional reference");
-    index.push("- [" + title + "](" + path + ") — " + (linked.join(", ") || applicability));
+    paths[key] = "- [" + title + "](" + path + ") — " + (linked.join(", ") || applicability);
 
-    const instructions = ["---\nname: " + key + "\ndescription: " + JSON.stringify(when) + "\n---", "# " + title, when];
+    const instructions = ["---\nname: " + key + "\ndescription: " + JSON.stringify(when) + "\n---", "# " + title];
     if (linked.length) instructions.push(t("Linked requirements") + ": " + linked.join(", ") + ".");
-    if (["indexeddb", "neon", "records", "rls"].includes(key)) instructions.push(dataStoreLink(language, path));
-    if (key === "records" || key === "experience") instructions.push(internationalValuesLink(language, path));
-    if (key === "experience") instructions.push(t("For a web interface, open the menu at 320 and 390 CSS pixels. Check both edges and activate the first and last links. With the menu closed, tap the visible download or primary action and inspect the file or destination it opens. Use the keyboard to open and dismiss the menu, then check where focus returns. In the accessibility tree read the name and destination of any link whose text disappears on mobile. Record each observed result and mark any untested device or screen reader as not run.") + "\n\n[W3C · Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) · [W3C · Name, Role, Value](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html)");
+    if (["indexeddb", "neon", "records", "rls", "ownership", "data-access", "architecture", "files", "recovery"].includes(key)) instructions.push(dataStoreLink(language, path));
+    if (key === "records" || key === "localization") instructions.push(internationalValuesLink(language, path));
     if (key === "privacy") {
       const prefix = path.startsWith("reference/") ? "../../" : "../../reference/";
       instructions.push("[reference/privacy-review.md](" + prefix + "privacy-review.md)");
@@ -89,16 +85,15 @@ export function skillFiles(rows, full = false, answers = {}, locale = "en", inte
         alternatives.push("- [" + label + "](" + localFile + ")");
       }
       if (device[key]) addReference("references/browser.md", t("When the task runs entirely on the device"), device[key]);
-      if (providerExamples[key]) {
-        const [label, slug] = providerExamples[key];
-        addReference("references/" + slug + ".md", label, original);
-      }
       if (alternatives.length) {
         instructions.push(t("Use a linked procedure if it matches the project. Otherwise follow the steps below.") + "\n\n" + alternatives.join("\n"));
       }
     }
     instructions.push(procedureBody(entry, t));
     files[path] = instructions.join("\n\n");
+  }
+  for (const [i, keys] of groups.entries()) {
+    index.push("\n### " + headings[i] + "\n", ...keys.map(key => paths[key]));
   }
   files["BUILD_DECISIONS.md"] = buildDecisions(files, locale);
   files["START_HERE.md"] =
@@ -118,11 +113,8 @@ export function skillFiles(rows, full = false, answers = {}, locale = "en", inte
       : stackAdvice(answers, locale) +
         "\n\n" + t("Read PRODUCT_SPEC.md and its linked skills. Prepare a disposable preview for FIRST_CHECK.md and use fictional data. Record observations in VERIFICATION.md.")) +
     "\n\n[" + t("Account setup and allowances") + "](FREE_ACCOUNTS.md)\n\n## " + t("Technical library") + "\n\n" +
-    index.join("\n") +
-    (full || rows.some((r) => r.skill === "rls")
-      ? "\n\n## " + t("Optional PostgreSQL exercise") + "\n\n" + t("Use only an approved disposable PostgreSQL database. Apply reference/schema.sql and then reference/verify-isolation.sql. Record the result.")
-      : "") +
-    "\n\n## " + t("After your first verified build") + "\n\n" + t("Built something with BYV? The upcoming Hall of Fame will let you share your app and one check another maker can repeat. [See the roadmap](https://github.com/before-you-vibe/before-you-vibe/blob/main/docs/ROADMAP.md). The included MIT license covers BYV materials. Check the licenses of the dependencies and content you add.") + "\n";
+    selection + "\n\n" + "[reference/data-store.md](reference/data-store.md)\n\n" + index.join("\n") +
+    "\n";
   return files;
 }
 export function fullStarter(locale = "en") {
@@ -146,10 +138,6 @@ export function fullStarter(locale = "en") {
       .map(([id, lesson]) => "- [" + plannerText(locale, lesson[0]) + "](lessons/" + id + ".md)")
       .join("\n") +
     "\n\n" + correctionMarkdown(locale);
-  files["TECHNOLOGIES.md"] =
-    technologyNotes
-      .map(([name, text]) => "## " + plannerText(locale, name) + "\n\n" + plannerText(locale, text))
-      .join("\n\n") + "\n";
   files["PRODUCT_SPEC.md"] =
     "# " + t("Product worksheet") + "\n\n" +
     localHandoff(locale) + "\n\n" +
@@ -167,7 +155,7 @@ export function fullStarter(locale = "en") {
       .map(
         ([key, original]) =>
           "## " +
-          translatedProcedure(key, portable[key] ?? original, language)[0] +
+          translatedProcedure(key, original, language)[0] +
           "\n\n[" + t("Skill") + "](skills/" + key + "/SKILL.md)\n\n" +
           t("Expected") + ":" +
           "\n\n" + t("Status") + ": " + t("Not run") + "\n" + t("Evidence") + ":\n",

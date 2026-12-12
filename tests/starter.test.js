@@ -31,7 +31,7 @@ test("all worlds serve the same catalog of complete, distinct app kits", () => {
     revisions = new Set();
   for (const key of Object.keys(playbooks))
     assert.ok(full["skills/" + key + "/SKILL.md"]);
-  assert.match(full["reference/schema.sql"], /FORCE ROW LEVEL SECURITY/);
+  assert.ok(Object.keys(full).every(path => path === "LICENSE" || /\.(md|csv|xlsx)$/.test(path)));
   for (const entry of Object.values(presets)) {
     const kit = buildKit(entry.answers);
     revisions.add(kit.revision);
@@ -93,17 +93,16 @@ test("every decision and skill can be followed offline in the starter and all re
   }
 });
 
-test("the complete library gives an existing project the guided procedure and keeps optional provider steps in linked files", () => {
+test("the complete library gives an existing project the guided procedure without attaching provider templates", () => {
   const answers = { ...presets.shop.answers, stack: "Keep an existing stack", existing: "Python, SQLite, PayPal" };
   for (const locale of Object.keys(locales)) {
     const full = fullStarter(locale);
     const guided = buildKit(answers, locale).files;
-    for (const [key, provider] of [["payments", "stripe"], ["hosting", "railway"], ["records", "postgres-drizzle"]]) {
+    for (const key of ["payments", "hosting", "records"]) {
       const path = "skills/" + key + "/SKILL.md";
       assert.equal(full[path].split("---")[1], guided[path].split("---")[1]);
       assert.equal(full[path].slice(full[path].indexOf("\n## ")), guided[path].slice(guided[path].indexOf("\n## ")));
-      assert.ok(full[path].includes("](references/" + provider + ".md)"));
-      assert.ok(full["skills/" + key + "/references/" + provider + ".md"]);
+      assert.doesNotMatch(full[path], /postgres-drizzle|railway\.toml|stripe\.md/);
     }
     const local = buildKit(presets.dashboard.answers, locale).files;
     const browser = full["skills/security/references/browser.md"];

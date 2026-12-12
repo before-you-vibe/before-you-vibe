@@ -114,7 +114,7 @@ function worldCards(locale) {
 const chapters = [
   ["source", "Source control", "Keep a copy of your project and its history so you can recover an earlier version."],
   ["hosting", "Web hosting", "Choose where your app runs. A personal demo, an always-on server and a commercial site can need different plans."],
-  ["database", "Databases", "Start with Neon for a hobby app that needs shared records. Compare how many projects you can keep, what happens when they sit idle and whether you want built-in sign-in."],
+  ["database", "Databases", "Compare sharing, backup, access, cost and usage limits before choosing a service."],
   ["coding", "Coding agents", codingIntro],
   ["payments", "Test payments", "Use a sandbox to practice checkout with fictional orders. Check fees and seller eligibility before taking real money."],
   ["storage", "Private file storage", "Add a bucket when people need to upload or download private files. Check storage, requests and downloads separately."],

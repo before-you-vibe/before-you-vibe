@@ -14,7 +14,7 @@ Add a fictional product to `public/presets.js`. Define its first user and workfl
 
 ## Improve a skill
 
-Edit the relevant entry in `public/playbooks.js` and any affected example in `public/recipes.js`. Link the official source behind a technical change and give a repeatable check with an observable result. Run the affected tests and refresh the worked examples if their exported files change.
+Edit the relevant entry in `public/playbooks.js` and the matching translations. Keep procedures portable. Document engine-specific decisions in `public/storage-guides.js` or `public/data-store.js`. Link the official source behind a technical change and give a repeatable check with an observable result. Run the affected tests and refresh the worked examples if their exported files change.
 
 [Propose an idea in an issue](https://github.com/before-you-vibe/before-you-vibe/issues/new) or [open a pull request](https://github.com/before-you-vibe/before-you-vibe/compare).
 

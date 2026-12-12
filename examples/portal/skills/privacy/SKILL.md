@@ -5,8 +5,6 @@ description: "Use to assess personal data, tracking, retention and applicable ri
 
 # Personal data, export & deletion
 
-Use to assess personal data, tracking, retention and applicable rights before a feature reaches real people.
-
 Linked requirements: REQ-11, REQ-24.
 
 [reference/privacy-review.md](../../reference/privacy-review.md)

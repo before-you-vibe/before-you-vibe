@@ -32,7 +32,7 @@ export const rooms = [
     "Sol",
     "Mechanic",
     "Tell me which tools you already have. A working stack is a good starting point.",
-    "For a fresh hobby app that stores related records, Neon Postgres is our starting suggestion.",
+    "List the tools and versions you can actually maintain. Confirm compatibility with a small rehearsal before changing a database or identity provider.",
   ],
   [
     "Packing bay",

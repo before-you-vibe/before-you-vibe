@@ -2,16 +2,16 @@ import { normalizeLocale } from "./i18n.js";
 
 // Link only to procedures selected for this export. The full library offers all alternatives.
 const topics = [
-  ["records", "indexeddb", "neon"],
+  ["architecture", "records", "data-access", "indexeddb", "neon"],
   ["privacy", "payments"],
   ["ownership", "rls", "files"],
-  ["experience"],
+  ["experience", "localization"],
   ["workflow"],
-  ["security", "identity"],
+  ["security", "identity", "api"],
   ["records", "payments", "workflow"],
   ["recovery", "indexeddb"],
-  ["hosting"],
-  ["hosting", "workflow"],
+  ["hosting", "performance"],
+  ["testing", "operations", "hosting"],
 ];
 
 const copy = {

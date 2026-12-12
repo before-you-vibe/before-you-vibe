@@ -6,7 +6,9 @@ import {
   explanations,
 } from "./teaching.js";
 import { VERSION, visible } from "./catalog.js";
-import { skillFiles } from "./starter.js";
+import { dataTopics } from "./storage-guides.js";
+import { playbooks } from "./playbooks.js";
+import { skillFiles, translatedProcedure } from "./starter.js";
 
 import { browserOnly, stackAdvice, editorAdvice } from "./build-profile.js";
 import { firstCheck, checkMarkdown, customRehearsal } from "./first-check.js";
@@ -249,27 +251,6 @@ export function buildKit(input, locale = "en") {
         answer("existing", a.existing),
       ),
     ]);
-  if (
-    a.store === "Yes" &&
-    a.relational === "Yes" &&
-    a.distribution === "Hobby project" &&
-    a.stack === "Starting fresh" && !planning
-  )
-    add(
-      "31",
-      "Proposed database: Neon Postgres",
-      ["relational", "distribution", "stack"],
-      "neon",
-      [
-        check(
-          t("An owner-approved Neon development project and a fictional fixture."),
-          t("Save a related record and fetch it after a fresh connection."),
-          t("The related record survives and its owner is correct."),
-        ),
-      ],
-      "proposed",
-    );
-
   add(
     "04",
     "Workflow exception",
@@ -332,18 +313,14 @@ export function buildKit(input, locale = "en") {
         t("Server handlers enforce each identity’s access; logs contain no session secrets."),
       ),
     ]);
-  const existingPostgres = /postgres|neon|supabase/i.test(a.existing || "") &&
-    !/mysql|maria|mongo|sqlite/i.test(a.existing || "");
-  if (
-    a.relational === "Yes" &&
-    ["One shared group", "Several client workspaces"].includes(a.access) &&
-    (a.stack === "Starting fresh" ||
-      (a.stack === "Keep an existing stack" && existingPostgres))
-  )
+  const topics = dataTopics(a);
+  const existingPostgres = topics.includes("postgres");
+  if (!planning && existingPostgres && a.store === "Yes" &&
+      ["One shared group", "Several client workspaces"].includes(a.access))
     add(
       "32",
       "Proposed tenant table policies",
-      ["access", "relational"],
+      ["access", "existing"],
       "rls",
       [
         check(
@@ -374,7 +351,7 @@ export function buildKit(input, locale = "en") {
       ],
     );
   const rehearsal = firstCheck(lesson, { ...a, notes: input.notes }, locale);
-  add("41", "Response time at expected volume", ["workflow", "device"], "experience", [
+  add("41", "Response time at expected volume", ["workflow", "device"], "performance", [
     check(
       t("A representative fictional input and a response-time target agreed for the intended device."),
       t("Run the first task at the typical and largest supported input sizes. Record size, elapsed time and outcome for both."),
@@ -405,6 +382,23 @@ export function buildKit(input, locale = "en") {
     "workflow",
     [check(...rehearsal)],
   );
+  // The chosen procedure supplies the same check in the brief and in the agent's instructions.
+  function procedure(id, skill, keys) {
+    const [title, , setup, action, expected] = translatedProcedure(skill, playbooks[skill], locale);
+    add(id, title, keys, skill, [check(setup, action, expected)]);
+  }
+  procedure("50", "architecture", ["workflow"]);
+  procedure("51", "testing", ["workflow", "success"]);
+  if (!unresolved("languages")) procedure("52", "localization", ["languages"]);
+  if (!planning) {
+    if (a.store === "Yes") procedure("53", "data-access", ["store", "access"]);
+    if (topics.includes("neon") && a.store === "Yes") procedure("31", "neon", ["existing"]);
+    if (!local && !ephemeral) {
+      if (a.runtime === "On a server" || a.store === "Yes" || a.signin)
+        procedure("54", "api", boundaryKeys);
+      if (!unresolved("distribution")) procedure("55", "operations", ["distribution"]);
+    }
+  }
   const open = fields.filter((q) => unresolved(q.key));
   const lines = rows.map(
     (r) =>
@@ -431,10 +425,7 @@ export function buildKit(input, locale = "en") {
       "\n\n" +
       (r.skill
         ? m("Guidance: {path}", { path: "skills/" + r.skill + "/SKILL.md" })
-        : t("Coverage: owner review and criteria only.")) +
-      (r.id === "31"
-        ? " " + t("Neon offers separate free projects for low-usage experiments. Check current region, pricing and limits with the owner. https://neon.com/pricing")
-        : ""),
+        : t("Coverage: owner review and criteria only.")),
   );
   const context = fields
     .map(
@@ -473,21 +464,21 @@ export function buildKit(input, locale = "en") {
       t("Resolve inputs blocking the first workflow. Implement REQ-01 inside the approved access and data boundaries. Rehearse its checks, then expand to exceptions and release reviews.") + "\n",
   };
   // Reconcile accepted interview notes with the project's current storage and access decisions.
-  const storageServices = ["neon", "rls", "identity", "ownership", "records", "files"];
+  const storageServices = ["neon", "rls", "identity", "ownership", "records", "files", "api", "operations"];
   const fitsBoundary = key => {
     if (rows.some(row => row.skill === key)) return true;
     if (planning) return false;
     if (key === "indexeddb" && (a.access !== "Just the owner" || a.storage === sharedStore)) return false;
     if (key === "files" && a.files === "No") return false;
+    if (key === "rls" && !existingPostgres) return false;
     if (a.stack === "Keep an existing stack") {
-      if (key === "rls" && !existingPostgres) return false;
       if (key === "neon" && !/\bneon\b/i.test(a.existing || "")) return false;
     }
-    if (a.store === "No" && ["neon", "records", "rls", "files", "indexeddb", "recovery"].includes(key)) return false;
+    if (a.store === "No" && ["neon", "records", "rls", "files", "indexeddb", "recovery", "data-access"].includes(key)) return false;
     return !(local || ephemeral) || !storageServices.includes(key);
   };
   const chosenSkills = [...new Set([...recommended, ...supplemented])].filter(fitsBoundary);
-  Object.assign(files, skillFiles(rows, false, a, locale, chosenSkills, planning));
+  Object.assign(files, skillFiles(rows, false, a, locale, chosenSkills));
   const boundaryNotice = t("Use a fictional sketch while the access or storage decision is open. Confirm the boundary in PRODUCT_SPEC.md before implementing or verifying the real workflow.");
   files["FIRST_CHECK.md"] = checkMarkdown(rehearsal, "V-40a", locale, planning ? boundaryNotice : "");
   if (isDashboard(a)) files["fixtures/invoices.csv"] = invoiceCSV;

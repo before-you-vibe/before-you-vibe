@@ -116,6 +116,10 @@ test("official MCP client can plan, retrieve a consented draft once, and propose
       path: "FREE_ACCOUNTS.md",
     });
     assert.match(accountGuide.body, /Railway/);
+    const sqliteGuide = await call("get_kit_file", {
+      answers: {}, path: "reference/storage/sqlite.md",
+    });
+    assert.match(sqliteGuide.body, /EXPLAIN QUERY PLAN/);
     const { approval_url, receipt } = await call("request_browser_draft");
     assert.equal(
       (await call("read_shared_draft", { receipt })).state,

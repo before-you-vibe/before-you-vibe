@@ -96,4 +96,4 @@ Related tables and constraints help keep shared orders, memberships and balances
 
 Start with one free or already-included coding tool. Use FREE_ACCOUNTS.md to compare the available allowance before subscribing. Choose a visual editor where you can open a folder and inspect changed files, such as VS Code with an available coding extension. Open the project folder, read START_HERE.md with the agent and ask it to show the first change before running it.
 
-Use a shared relational store when users need the same records. For a fresh hobby prototype consider Neon Postgres. Confirm the choice, access rules and budget before provisioning.
+Use a shared relational store when users need the same records. Confirm the choice, access rules and budget before provisioning.

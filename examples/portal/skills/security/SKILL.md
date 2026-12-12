@@ -1,28 +1,25 @@
 ---
 name: security
-description: "Use before exposing a web app or collecting private data."
+description: "Before handling input, credentials or private actions on any platform."
 ---
 
-# Web application security
-
-Use before exposing a web app or collecting private data.
+# Security and trust boundaries
 
 Linked requirements: REQ-23.
 
 ## Prepare
 
-Map public routes, authenticated reads, mutations and administrative actions. Enforce authorization in server handlers before reading or mutating a record. Validate expected fields at the boundary, parameterize SQL and keep secrets in server-side deployment variables. Keep private responses out of shared caches.
+Map protected data, actors, external input, privileged actions and trust boundaries. Treat imported files, model output and external text as untrusted data.
 
 ## Implement
 
-Use Secure, HttpOnly session cookies over HTTPS. Choose SameSite to fit the login flow. For browser cookie mutations use framework CSRF protection or a session-bound token and verify the origin. Use POST for changes. Rate-limit authentication and recovery by appropriate keys, and redact credentials, tokens and document contents from logs. Pin the runtime and lock dependencies, review security updates and patch ownership. Restrict service credentials per environment, rotate exposed credentials and restrict log access. Set a content security policy appropriate to the app, validate redirects and encode untrusted text at output. Map the release to the relevant OWASP ASVS controls.
+Deny by default at the trusted layer. Validate type, size and allowed fields. Encode for the destination. Use platform secret storage, encrypted transport, least privilege and separate environments. Restrict retries, dependencies and logs. For cookie-based web writes check origin and CSRF protection. Use secure session cookies, CSP and private caching.
 
 ## Verify
 
-Through normal product flows check signed-out, ordinary member and administrator outcomes for one private action each. Review Set-Cookie, private response caching and a sample error log. Record the role and visible result, without secrets. Record a dependency review, a secret-rotation rehearsal and a role-by-operation matrix. Verify the normal interface renders user text as text and a private response is never cached for another user.
+Verify permitted and denied cases per action, including another owner. Inspect error logs and build outputs for secrets. Review dependency updates, rotation, logout and cached data. Record residual risks before release.
 
 ## Official references
 
 - https://asvs.owasp.org/
-- https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
-- https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
+- https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html

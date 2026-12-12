@@ -1,6 +1,6 @@
 # Before You Vibe starter kit
 
-Catalog 1.0.3 · Guided edition
+Catalog 1.0.4 · Guided edition
 
 ## Open your project
 
@@ -18,7 +18,7 @@ Start with one free or already-included coding tool. Use FREE_ACCOUNTS.md to com
 
 [Ten decisions for the first release](BUILD_DECISIONS.md)
 
-Use a shared relational store when users need the same records. For a fresh hobby prototype consider Neon Postgres. Confirm the choice, access rules and budget before provisioning.
+Use a shared relational store when users need the same records. Confirm the choice, access rules and budget before provisioning.
 
 Read PRODUCT_SPEC.md and its linked skills. Prepare a disposable preview for FIRST_CHECK.md and use fictional data. Record observations in VERIFICATION.md.
 
@@ -26,26 +26,47 @@ Read PRODUCT_SPEC.md and its linked skills. Prepare a disposable preview for FIR
 
 ## Technical library
 
+Choose from the index below only what this project needs. Confirm the engine, version and access path. For each store read the common guide, its family and its specific guide. For any gap follow the other systems guide. Verify against current official documentation and record sources and missing tests. Never provision a service from an example.
+
+[reference/data-store.md](reference/data-store.md)
+
 - [Before You Vibe](skills/before-you-vibe/SKILL.md)
-- [IndexedDB for a single-device app](reference/skills/indexeddb/SKILL.md) — optional reference
-- [First workflow & scope](skills/workflow/SKILL.md) — REQ-01, REQ-04, REQ-40
-- [Neon Postgres & connection setup](reference/skills/neon/SKILL.md) — optional reference
-- [Relational schema & migrations](skills/records/SKILL.md) — REQ-10
-- [Authentication & account recovery](skills/identity/SKILL.md) — REQ-02, REQ-03
-- [Web application security](skills/security/SKILL.md) — REQ-23
+
+### For every change
+
+- [Design the smallest viable change](skills/architecture/SKILL.md) — REQ-50
+- [First useful action](skills/workflow/SKILL.md) — REQ-01, REQ-04, REQ-40
+- [Security and trust boundaries](skills/security/SKILL.md) — REQ-23
+- [Regression tests and evidence](skills/testing/SKILL.md) — REQ-51
+
+### Interface, speed and languages
+
+- [Usability and accessibility](skills/experience/SKILL.md) — REQ-20
+- [Performance and resource use](skills/performance/SKILL.md) — REQ-41
+- [Internationalization and localization](skills/localization/SKILL.md) — REQ-52
+
+### Accounts, shared access and APIs
+
+- [Sign-in and account recovery](skills/identity/SKILL.md) — REQ-02, REQ-03
 - [Multi-tenant membership & revocation](skills/ownership/SKILL.md) — REQ-07
-- [PostgreSQL row-level security](skills/rls/SKILL.md) — REQ-32
-- [Deploy & roll back on Railway](skills/hosting/SKILL.md) — REQ-21, REQ-42
-- [Internationalization & accessibility](skills/experience/SKILL.md) — REQ-20, REQ-41
-- [Private file storage & delivery](skills/files/SKILL.md) — REQ-13
-- [Backups, retries & restore](skills/recovery/SKILL.md) — REQ-12
+- [API contracts and asynchronous work](skills/api/SKILL.md) — REQ-54
+
+### Persistent data and chosen engines only
+
+- [Records and data changes](skills/records/SKILL.md) — REQ-10
+- [Safe and efficient data access](skills/data-access/SKILL.md) — REQ-53
+- [PostgreSQL row security](reference/skills/rls/SKILL.md) — optional reference
+- [Neon connection review](reference/skills/neon/SKILL.md) — optional reference
+- [IndexedDB for a single-device app](reference/skills/indexeddb/SKILL.md) — optional reference
+
+### Files, personal data or payments
+
+- [Private files](skills/files/SKILL.md) — REQ-13
 - [Personal data, export & deletion](skills/privacy/SKILL.md) — REQ-11, REQ-24
-- [Hosted checkout & order reconciliation](reference/skills/payments/SKILL.md) — optional reference
+- [Hosted checkout](reference/skills/payments/SKILL.md) — optional reference
 
-## Optional PostgreSQL exercise
+### Recovery, delivery and operations
 
-Use only an approved disposable PostgreSQL database. Apply reference/schema.sql and then reference/verify-isolation.sql. Record the result.
-
-## After your first verified build
-
-Built something with BYV? The upcoming Hall of Fame will let you share your app and one check another maker can repeat. [See the roadmap](https://github.com/before-you-vibe/before-you-vibe/blob/main/docs/ROADMAP.md). The included MIT license covers BYV materials. Check the licenses of the dependencies and content you add.
+- [Restore and retry](skills/recovery/SKILL.md) — REQ-12
+- [Deploy on the approved host](skills/hosting/SKILL.md) — REQ-21, REQ-42
+- [Delivery and maintenance](skills/operations/SKILL.md) — REQ-55

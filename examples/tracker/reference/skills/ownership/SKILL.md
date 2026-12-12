@@ -5,7 +5,7 @@ description: "Use when customers or teams share one application with isolated re
 
 # Multi-tenant membership & revocation
 
-Use when customers or teams share one application with isolated records.
+[Choose the data access path](../../data-store.md)
 
 ## Prepare
 
@@ -23,3 +23,4 @@ Choose the test matching the agreed model. In one group, revoke a member and con
 
 - https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
 - https://www.postgresql.org/docs/current/ddl-rowsecurity.html
+- https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html

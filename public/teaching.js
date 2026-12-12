@@ -135,40 +135,6 @@ export const explanations = {
   storage:
     "IndexedDB is a transactional, indexed object store on one browser origin. It avoids network latency and hosting costs, but browser quotas, eviction, device loss and lack of automatic sync matter. A managed database adds network dependency and operating limits in exchange for central coordination. Test export and import before trusting either choice.",
 };
-export const technologyNotes = [
-  [
-    "Next.js and TypeScript",
-    "Typed server and browser code can share models. TypeScript catches development mistakes; validate real requests at runtime and keep secrets in server-only modules.",
-  ],
-  [
-    "PostgreSQL, Neon and Drizzle",
-    "PostgreSQL constraints and transactions protect shared records. Neon hosts it and Drizzle helps version schema changes. Check plan limits, review migrations and rehearse rollback with old data.",
-  ],
-  [
-    "IndexedDB",
-    "Browser transactions and indexes are useful offline. Data is tied to the site and browser profile. Handle quota errors, version the schema and verify a backup on another profile.",
-  ],
-  [
-    "SQLite",
-    "A local SQL file gives transactions and simple deployment for a single-server demonstration. Durable hosting needs a persistent disk and independent backups. Multiple server replicas require a deliberate storage design.",
-  ],
-  [
-    "Better Auth and email",
-    "An identity library handles sessions, but product permissions still belong to your server. Email recovery introduces a delivery dependency. Test expiry and reuse with a test mailbox.",
-  ],
-  [
-    "Railway and GitHub",
-    "A hosted deploy and versioned source make rollback easier. Runtime secrets, database migrations, spending limits and recovery remain separate responsibilities.",
-  ],
-  [
-    "Private object storage and Stripe",
-    "Private buckets support large files and hosted checkout keeps card entry with the provider. Recheck download authorization and reconcile asynchronous payment events on the server.",
-  ],
-  [
-    "next-intl",
-    "Message keys and locale formatting simplify translation. Every supported locale adds content review, layout and keyboard tests.",
-  ],
-];
 export function lessonMarkdown(lesson, heading = (text) => text) {
   return (
     [

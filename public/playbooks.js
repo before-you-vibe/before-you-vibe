@@ -1,61 +1,74 @@
-// Each procedure includes its trigger, implementation steps, acceptance rehearsal and sources.
+// Title, trigger, preparation, implementation, verification, then source links. IDs are stable for saved interviews.
 export const playbooks = {
-  indexeddb: [
-    "IndexedDB for a single-device app",
-    "Use for private single-device collections without server-side sharing or account recovery.",
-    "Give each record a stable ID. Define a versioned object store and indexes only for actual lookups. Plan a migration before increasing the database version.",
-    "Group related writes in one readwrite transaction and report success only on completion. Handle quota errors with a visible retry or export action. Use a versioned JSON export, validate types and sizes on import, and upsert by ID. Anyone with access to this browser profile may access its data.",
-    "Save offline, close and reopen the browser. Import the same fictional backup twice into a clean profile. Verify IDs, counts and values. Clear site data on the disposable profile and rehearse restoration. Measure latency with a realistic collection.",
-    "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API",
-    "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria",
+  "architecture": [
+    "Design the smallest viable change",
+    "Use before choosing tools or changing a project's structure.",
+    "Read project instructions, manifests, tests and pending changes. Map the first user action from input to output and identify who owns each piece of state.",
+    "Reuse conventions. Separate product rules from UI and external services. Prefer a static page, local program or single service until a constraint justifies more. Record one trade-off, cost, failure mode and reversal. Keep changes small, versioned and reviewable. Preserve other work.",
+    "Trace the action again. A new collaborator can start from a clean copy, run one documented command or equivalent step and undo the change without losing existing work.",
+    "https://www.w3.org/TR/ethical-web-principles/"
   ],
-  workflow: [
-    "First workflow & scope",
-    "Use when turning an owner’s idea into the first vertical slice.",
-    "Write one example with a named actor, input, visible outcome and one exception. For a booking, the observable outcome is a confirmed slot with a reference the visitor can reopen. Agree which actions wait until the second release.",
-    "Map the example to one page. Add a server operation or durable record only when the agreed workflow requires it. Keep the acceptance criterion beside the work item. On retry, reuse an operation key where repeating the action would create a second record. For a learning portal, ask a learner to finish a fictional lesson and reopen it. Give enrollment and course editing their own actors. Keep unresolved owner choices in the brief.",
-    "Run the complete task from the public entry point with a fictional user. Refresh or start a second session and compare the visible result with the agreed outcome. Repeat the task after a lost confirmation. In the decision log record the input, expected result, actual result, revision and who reviewed it.",
-    "https://www.w3.org/WAI/test-evaluate/involving-users/",
+  "workflow": [
+    "First useful action",
+    "When turning a vague idea into one observable result.",
+    "Describe one actor, a fictional input, an action and the result in that person's words. Identify an error and one feature to defer.",
+    "Use the natural entry point of the chosen platform. Show a meaningful outcome with minimum infrastructure. For changes, define what should survive restart and what a second attempt should do.",
+    "Try from a clean start, including the exception. For writes simulate lost confirmation on a test copy. Compare state after repeating the action with the agreed result. Record the steps for the beginner.",
+    "https://www.w3.org/WAI/test-evaluate/involving-users/"
   ],
-  neon: [
-    "Neon Postgres & connection setup",
-    "Use for a fresh hobby app with relational data. Keep an existing database when the owner has chosen one.",
-    "Create an isolated Neon development project or branch in the chosen region. From Connect, select database, runtime role and pooled connection. Store that URL as server-only DATABASE_URL. Keep a direct migration connection under DIRECT_DATABASE_URL in the migration environment. Use the Neon-provided TLS settings.",
-    "Use a migration owner for DDL. Create the application login with SQL and least privileges, granting it only the runtime group from reference/schema.sql; confirm its effective rights before serving traffic. A role created in a provider console can inherit elevated privileges. In SQL inspect current_user, rolsuper, rolbypassrls and role memberships. Never publish a connection string in browser code. Separate development and production projects or branches. A branch may contain its parent's real records. Seed a clean development database with made-up learners. Review database and compute location, credential rotation and plan limits with the owner.",
-    "Apply one migration to the dev branch, insert and reload a fictional record through the app. Inspect the runtime query with SELECT current_user. Check region, storage, compute, backup window and cost limits on the current plan before promotion. Rotate a disposable runtime credential. Confirm the app reconnects with the new secret, the old credential cannot open a fresh connection and the runtime login cannot change the schema.",
-    "https://neon.com/docs/connect/connection-pooling",
-    "https://neon.com/pricing",
-    "https://neon.com/docs/manage/roles",
-  ],
-  records: [
-    "Relational schema & migrations",
-    "Use for durable records and relationships in PostgreSQL.",
-    "Specify each record’s owner, keys and uniqueness rule. For an exclusive booking on a fixed grid, constrain the start to the grid and make (resource_id, starts_at) unique. For exclusive variable-length bookings prevent overlaps per resource. Use date for a civil date and timestamptz for an instant. For recurring local appointments also retain the local schedule and IANA zone. Store exact money with its currency and agreed precision.",
-    "On the reference TypeScript stack generate a Drizzle migration with npx drizzle-kit generate. Review the SQL and locks, then apply it with npx drizzle-kit migrate using the direct migration URL on a disposable database. Enforce the uniqueness rule of the real workflow and commit related changes atomically. For example, in a course app a second completion of the same enrollment and lesson leaves progress unchanged. For tenant-owned relationships include the tenant key on both sides of each composite foreign key.",
-    "Migrate existing fictional rows and run the old and new app versions before retiring columns. Repeat a real operation concurrently and compare its outcome with the agreed rule. When introducing tenant isolation to legacy data, first add a nullable tenant key and stamp new writes. Backfill from a verified owner-to-workspace mapping. Keep ambiguous or unmapped rows inaccessible for review. Reconcile counts, parent-child links and concurrent writes per tenant before enforcing NOT NULL, tenant-scoped foreign keys and uniqueness. Test with the restricted runtime role before admitting customers.",
-    "https://orm.drizzle.team/docs/migrations",
-    "https://www.postgresql.org/docs/current/ddl-constraints.html",
-  ],
-  identity: [
-    "Authentication & account recovery",
-    "Use for sign-in, server sessions or account recovery. Keep the approved identity provider. The API examples below apply to Better Auth on Next.js.",
-    "On a new Next.js project, choose Better Auth with a server-side database adapter. Configure the canonical base URL, high-entropy server secret, trusted origins and the chosen sign-in provider. Create auth tables using the adapter’s current migration instructions, then review them with the rest of the schema. With another identity system, use its supported server-side session verification and recovery API, then run the same checks with its real session and test mailbox.",
-    "In a protected route call auth.api.getSession({ headers: request.headers }) and use session.user.id as the subject. Return a signed-out response if absent. Keep the auth adapter’s narrow write permissions on its own tables separate from access to product tables. Use the library’s verification and one-time recovery flow with a test mailbox; keep codes out of logs. Use generic recovery responses, short-lived single-use links and a canonical redirect destination. Require MFA for privileged operational accounts. Recheck identity for changing a recovery address. Document which active sessions are revoked on reset and how quickly.",
-    "Sign in, reload a private page, sign out and revisit it. Request recovery, set a new password, then submit the consumed recovery link again. Only the first reset should succeed. Verify the session invalidation behavior the owner chose. In a test mailbox exercise expiry, reuse, session revocation and a changed email. Compare the public recovery response for a fictional registered and unregistered address. Record only the expected message and timestamps.",
-    "https://www.better-auth.com/docs/basic-usage",
-    "https://www.better-auth.com/docs/authentication/email-password",
-  ],
-  security: [
-    "Web application security",
-    "Use before exposing a web app or collecting private data.",
-    "Map public routes, authenticated reads, mutations and administrative actions. Enforce authorization in server handlers before reading or mutating a record. Validate expected fields at the boundary, parameterize SQL and keep secrets in server-side deployment variables. Keep private responses out of shared caches.",
-    "Use Secure, HttpOnly session cookies over HTTPS. Choose SameSite to fit the login flow. For browser cookie mutations use framework CSRF protection or a session-bound token and verify the origin. Use POST for changes. Rate-limit authentication and recovery by appropriate keys, and redact credentials, tokens and document contents from logs. Pin the runtime and lock dependencies, review security updates and patch ownership. Restrict service credentials per environment, rotate exposed credentials and restrict log access. Set a content security policy appropriate to the app, validate redirects and encode untrusted text at output. Map the release to the relevant OWASP ASVS controls.",
-    "Through normal product flows check signed-out, ordinary member and administrator outcomes for one private action each. Review Set-Cookie, private response caching and a sample error log. Record the role and visible result, without secrets. Record a dependency review, a secret-rotation rehearsal and a role-by-operation matrix. Verify the normal interface renders user text as text and a private response is never cached for another user.",
+  "security": [
+    "Security and trust boundaries",
+    "Before handling input, credentials or private actions on any platform.",
+    "Map protected data, actors, external input, privileged actions and trust boundaries. Treat imported files, model output and external text as untrusted data.",
+    "Deny by default at the trusted layer. Validate type, size and allowed fields. Encode for the destination. Use platform secret storage, encrypted transport, least privilege and separate environments. Restrict retries, dependencies and logs. For cookie-based web writes check origin and CSRF protection. Use secure session cookies, CSP and private caching.",
+    "Verify permitted and denied cases per action, including another owner. Inspect error logs and build outputs for secrets. Review dependency updates, rotation, logout and cached data. Record residual risks before release.",
     "https://asvs.owasp.org/",
-    "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
-    "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
   ],
-  ownership: [
+  "experience": [
+    "Usability and accessibility",
+    "For a user-facing task on any platform.",
+    "Identify the primary action, input methods, assistive technology and supported screen sizes.",
+    "Use native semantics, meaningful labels, predictable focus, readable contrast and a recovery path. Cover loading, empty, error, success and offline states where relevant. Avoid color-only feedback. Keep the primary action obvious.",
+    "Complete and correct the task with keyboard and screen reader where supported. On the web check 200% zoom and 320 CSS pixels. Test focus return for existing menus and dialogs. Record untested devices.",
+    "https://www.w3.org/WAI/WCAG22/quickref/"
+  ],
+  "testing": [
+    "Regression tests and evidence",
+    "For a new behavior, defect or refactor.",
+    "Identify the existing test command and baseline. Specify input, expected result and one exception before changing code. For a bug first reproduce it on a disposable copy.",
+    "Test rules in isolation, storage and permissions at their real boundary, then one complete user journey. Automate recurrent failures. Isolate time, data and external side effects. Run affected tests, static checks and the project's release gate as appropriate.",
+    "Record revision, environment, commands, observed outcome and untested cases in VERIFICATION.md. A regression test must detect the original failure and pass after the fix. Never change expectations merely to pass.",
+    "https://www.w3.org/WAI/test-evaluate/involving-users/"
+  ],
+  "performance": [
+    "Performance and resource use",
+    "For slow tasks or before distributing a first version.",
+    "Choose a user action, realistic device, typical and largest expected data volume. Set a time and resource target with a reason. Establish a repeatable baseline.",
+    "Measure cold and warm runs. Separate rendering, CPU, memory, network bytes, storage calls and external waits. On the web inspect LCP, INP and CLS where measurable. Distinguish field from lab data. Optimize the largest measured delay first. Bound caches and clear private entries on access changes.",
+    "Repeat with the same inputs. Report sample size, median, tail latency if supported, memory and cost before and after. Compare outputs and permissions. Flag missed targets. Use only authorized test environments for load.",
+    "https://web.dev/articles/vitals",
+    "https://sre.google/sre-book/monitoring-distributed-systems/"
+  ],
+  "localization": [
+    "Internationalization and localization",
+    "For multilingual content, regional formats or time zones.",
+    "Identify supported languages, fallback, market, currency, calendar, time zone and what must remain untranslated. Keep original values independent of display.",
+    "Use Unicode throughout, complete messages, named variables and locale plural rules. Cover notifications, errors and accessible names. Preserve state when switching locale. Use logical layout and text direction for mixed scripts. Check key parity and placeholders in CI.",
+    "Test zero, one and many, missing keys, long and right-to-left labels, monetary rounding, civil dates and a time-zone transition. Switching locale keeps record identity, value and permissions.",
+    "https://www.w3.org/International/quicktips/",
+    "https://www.w3.org/International/questions/qa-html-dir"
+  ],
+  "identity": [
+    "Sign-in and account recovery",
+    "Use when implementing sign-in, session checks or recovery in the project’s identity system.",
+    "Identify the existing sign-in library, session lifetime, recovery method and privileged roles.",
+    "Use verified server sessions for each private action. Use the framework's expiring single-use recovery flow and protect privileged roles with MFA. Keep credentials out of logs.",
+    "Sign out and reopen a private record. Reuse a consumed recovery link in a test mailbox. Confirm denial in both cases.",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html"
+  ],
+  "ownership": [
     "Multi-tenant membership & revocation",
     "Use when customers or teams share one application with isolated records.",
     "Confirm whether the product has one shared group, several isolated workspaces with one active membership per user, or users in multiple workspaces. For one group, apply its actual roles and record ownership. For isolated workspaces, give each private resource a workspace and model membership between verified user, workspace and role. Enforce a unique membership pair and, when required, a single active workspace per user.",
@@ -63,78 +76,113 @@ export const playbooks = {
     "Choose the test matching the agreed model. In one group, revoke a member and confirm an unrelated member retains access. For a single active membership, try to add a second and verify that the first remains valid and the second workspace stays private. For multiple memberships, let Alex open Acme and Birch, revoke Acme and revisit both in the same session. Acme denies content and Birch still opens. Record each actual result.",
     "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
     "https://www.postgresql.org/docs/current/ddl-rowsecurity.html",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html"
   ],
-  rls: [
-    "PostgreSQL row-level security",
-    "Use to enforce tenant boundaries on PostgreSQL tables. Requires a trusted server session and a separate runtime database role.",
-    "Read reference/schema.sql. It defines memberships and documents, turns on ENABLE and FORCE ROW LEVEL SECURITY, grants only the necessary operations, and separates SELECT, INSERT, UPDATE and DELETE policies. USING governs visible existing rows; WITH CHECK governs new row values. The migration owner has an explicit provisioning policy. Keep that role and superuser/BYPASSRLS privileges away from the normal service login.",
-    "For trusted server SQL, use reference/read-document.mjs with node-postgres. Bind the verified session subject and requested workspace with transaction-local set_config on one checked-out connection. The policy checks current membership in that workspace. For browser access through Supabase Data API, use the verified auth.uid() identity and the Data API procedure in reference/data-store.md. Inventory every tenant-owned table, view, function and background service. Check effective role membership and table ownership, review any security-definer functions separately, and restrict privileges such as TRUNCATE which row policies do not cover.",
-    'In an empty disposable Postgres database run psql -X -v ON_ERROR_STOP=1 "$DIRECT_DATABASE_URL" -f reference/schema.sql and then repeat with reference/verify-isolation.sql. The second file checks missing identity or workspace, a member of two workspaces with identical document IDs, reader and editor operations, an unrelated member and revocation. It rolls back fixtures and checks that the connection has cleared both settings. Also rehearse the same boundaries through the real application login. On the real connection pool, run normal requests for two unrelated fictional identities in succession. Each must see only their records. Confirm an unbound request sees none and the runtime login lacks DDL and TRUNCATE grants.',
+  "api": [
+    "API contracts and asynchronous work",
+    "For remote operations, events or queues.",
+    "List caller, resource, tenant, allowed fields, version and failure contract. Preserve compatibility for deployed clients.",
+    "Validate requests and responses. Authorize each object and action, including at job execution and delivery. Bound payload, rate, deadline and queue per tenant. Deduplicate writes by tenant and operation. Retry transient errors only with safe replay, backoff and a limit. Keep secrets out of errors.",
+    "Try a duplicate, a late result and a revoked membership with queued work. Expect one authorized effect, no stale overwrite or private delivery, and a traceable error.",
+    "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html"
+  ],
+  "records": [
+    "Records and data changes",
+    "Use when changing persistent records, relationships or constraints in an existing store.",
+    "Identify the existing store, constraints and migration history. For dates, amounts or bookings, document the stored type, precision and zone semantics before changing the schema.",
+    "Use its native migrations and data access layer. Enforce ownership, stable identifiers, uniqueness and atomic changes. Rehearse the migration with existing fictional rows and the previous app version.",
+    "Retry the same write twice and verify the intended count. Roll back the application in staging and read an older record.",
+    "https://martinfowler.com/bliki/ParallelChange.html"
+  ],
+  "data-access": [
+    "Safe and efficient data access",
+    "When persistent data is read, written or queried.",
+    "Confirm the actual engine, version, client and consistency guarantees. Use its section in data-store.md. Trace the most frequent query and largest tenant with representative synthetic data.",
+    "Authorize at the trusted boundary. Restrict credentials and fields. Bind values, allowlist operators and sort keys, isolate tenants. Bound page size, use stable ordering and a cursor when appropriate. Batch N+1 reads. Keep transactions short, constrain retries and connection budgets across replicas.",
+    "Inspect native plan or read metrics before and after each index. Compare rows or bytes read, p95 with enough samples, write cost and storage. Check pagination ties, concurrent writes, revoked access and rollback.",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html"
+  ],
+  "rls": [
+    "PostgreSQL row security",
+    "For PostgreSQL including Supabase Data API, once chosen.",
+    "Inventory exposed tables, views, functions, grants and effective roles. Runtime accounts must lack ownership, elevated and bypass rights. Check whether owner enforcement is required.",
+    "Default deny. Verify read and write policies for existing and new rows. For Supabase Data API use verified Auth and membership. For trusted server SQL scope identity and tenant to one transaction and connection. Index policy lookups.",
+    "Use the real restricted driver. Test missing context, reader and editor with equal IDs in two tenants. Revoke one membership. Verify denial and preserved access elsewhere, including pooled reuse after commit and rollback.",
     "https://www.postgresql.org/docs/current/ddl-rowsecurity.html",
-    "https://node-postgres.com/features/transactions",
+    "https://supabase.com/docs/guides/database/postgres/row-level-security"
   ],
-  hosting: [
-    "Deploy & roll back on Railway",
-    "Use the Railway procedure when Railway is the selected host. On another host use its preview, readiness and rollback mechanisms to run the same release checks.",
-    "Listen on 0.0.0.0 and the PORT environment variable. Add a GET /health endpoint returning 200 only when the process is ready. Supply a reproducible start command or Dockerfile. Configure the readiness path and timeout in the service dashboard or supported infrastructure as code. For a new service use the dashboard or Railway Infrastructure as Code. The included TOML is for existing legacy deployments. Set service secrets and confirm that the plan supports the required region and spending limit.",
-    "Link the intended project and environment with railway link. Inspect railway status, deploy with railway up --service <service>, then generate a domain with railway domain --service <service>. Apply schema migrations once in a pre-deploy command with a migration-specific credential available only to that job when possible. Keep preview and production secrets separate and scope GitHub access to the intended repository. Confirm health-check settings in the active deployment, especially when moving from legacy config to Railway infrastructure as code. A deploy-time readiness check needs a separate uptime or error alert for ongoing monitoring.",
-    "Request /health and one real workflow over the generated HTTPS domain. Note deployment ID and commit. Rehearse a previous known-good deployment in staging; rolling back application code leaves database changes in place, so keep adjacent releases schema-compatible. Restart the service in staging while completing one test task, check that secrets stay out of logs, and record who receives a failure alert. Confirm the free plan's sleep and credit limits fit any scheduled work.",
-    "https://docs.railway.com/infrastructure-as-code",
-    "https://docs.railway.com/deployments/healthchecks",
-    "https://docs.railway.com/guides/public-networking",
-    "https://vercel.com/docs/deployments/rollback-production-deployment",
-    "https://render.com/docs/deploys",
+  "neon": [
+    "Neon connection review",
+    "Only for an explicitly selected Neon database.",
+    "Verify project, region, compute limits and branch contents. Use isolated synthetic data.",
+    "Separate pooled application access from migration privileges. Require verified TLS, bounded connections across replicas and a rotation procedure. Review branch inheritance and restore window.",
+    "Check the actual runtime role cannot alter schema. Alternate two users on one pooled connection and confirm no state survives requests. Rehearse reconnecting and restoring.",
+    "https://neon.com/docs/connect/connection-pooling"
   ],
-  experience: [
-    "Internationalization & accessibility",
-    "Use for language selection, localized routes, number/date formatting and accessible core tasks.",
-    "List the interface languages requested in PRODUCT_SPEC.md, the default and fallback, and which user-authored content needs translation. Start with one message catalog even for a single language. In a new Next.js App Router project using next-intl, load the request locale and use NextIntlClientProvider where client components need messages.",
-    "Use complete ICU messages with stable keys, named values and plural forms for labels, validation, accessible names and outgoing messages. Preserve the explicit language choice, record ID and original user text. Set HTML lang, dir and logical CSS for each script. Format values with Intl using the field’s currency or time zone. Derive the applicable market from product facts such as where it is offered.",
-    "Run the actual task in each requested language. If there is only one, try expanded sample strings. Test missing keys and unsupported locales, a plural, a long label and, for scheduled events, a date near midnight in two zones. Complete success and error paths by keyboard and with a screen reader. Check visible focus, named fields, error announcements, 200% text resize and reflow at 320 CSS pixels. Record device, browser, locale and any blocked step.",
-    "https://next-intl.dev/docs/getting-started/app-router",
-    "https://www.w3.org/WAI/WCAG22/quickref/",
-    "https://www.w3.org/WAI/test-evaluate/easy-checks/",
-    "https://www.w3.org/International/questions/qa-html-dir",
-    "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+  "indexeddb": [
+    "IndexedDB for a single-device app",
+    "Use for private single-device collections without server-side sharing or account recovery.",
+    "Give each record a stable ID. Define a versioned object store and indexes only for actual lookups. Plan a migration before increasing the database version.",
+    "Group related writes in one readwrite transaction and report success only on completion. Handle quota errors with a visible retry or export action. Use a versioned JSON export, validate types and sizes on import, and upsert by ID. Anyone with access to this browser profile may access its data.",
+    "Save offline, close and reopen the browser. Import the same fictional backup twice into a clean profile. Verify IDs, counts and values. Clear site data on the disposable profile and rehearse restoration. Measure latency with a realistic collection.",
+    "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria"
   ],
-  files: [
-    "Private file storage & delivery",
-    "Use when an app handles customer uploads or private downloads.",
-    "Use a private S3-compatible bucket and store metadata (tenant, object key, media type, size, owner) in the database. Generate opaque object keys on the server. Limit upload size, acceptable file types and retention. Verify uploaded bytes before marking a file ready.",
-    "For a download, authorize access to the metadata row for the requesting user first. A short-lived presigned URL remains usable until it expires. If revocation must take effect on the very next request, stream via an authenticated download handler that rechecks membership and controls caching. Keep uploads quarantined until size, allowed format and content checks finish. Use malware scanning where appropriate. Serve untrusted downloads with safe content disposition and isolated origins as needed. Delete derivatives, unfinished uploads and old object versions under the retention policy. For direct uploads, validate a sealed copy or a pinned object version and serve those exact bytes. A signed upload URL may be reused until expiry. Keep the writable staging key separate from the published object.",
-    "Upload a fictional file, retrieve it from the owning workspace, revoke the reader, and repeat with the same file link. Compare observed behavior to the required timing; confirm an unrelated workspace’s original file is still available. Use harmless fixtures for an unsupported format, an oversized file and a normal document. Only the valid file becomes available. Check cached previews and old links after a membership change. Use the normal upload flow for two harmless revisions. Check that the downloaded bytes match the approved revision.",
+  "files": [
+    "Private files",
+    "Use when the product accepts private uploads or serves files, previews or signed links.",
+    "Identify the existing private file store and its size and retention limits.",
+    "Authorize each upload, download and preview against the current owner or workspace. For direct uploads, scan a sealed copy or pinned version and serve those exact bytes. A signed URL may be reusable until expiry. For next-request revocation, use an authenticated download handler and control caching.",
+    "Retrieve a harmless file as its owner, then revoke access and try the same preview and link. Check the agreed expiry or denial. Use the normal upload flow for two harmless revisions. Check that the downloaded bytes match the approved revision.",
     "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
-    "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
     "https://developers.cloudflare.com/r2/api/s3/presigned-urls/",
     "https://www.backblaze.com/docs/cloud-storage-s3-compatible-api",
+    "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html"
   ],
-  recovery: [
-    "Backups, retries & restore",
-    "Use for durable app data with a recovery target.",
-    "Ask how much time or data the owner can afford to lose. Inventory the database, object storage and auth records. Select a restore window on the actual plan. A development branch derived from current state alone is insufficient as a historical copy.",
-    "For logical PostgreSQL backups, use pg_dump --format=custom with a dedicated backup identity that can read the intended data. Encrypt and restrict the archive. Restore with pg_restore --exit-on-error into an empty isolated target; restore external file objects separately. Schedule according to the agreed recovery point. Write the largest acceptable data loss (RPO) and downtime (RTO) in plain language. Store backups with independent restricted credentials and a retention schedule. Include roles, object data and configuration needed for a clean restore. Give a named person responsibility for failed-backup alerts.",
-    "Create a timestamped fictional record and file. Restore the chosen backup, count records, read the file and sign in using a test account. Record elapsed time, newest recovered timestamp and gaps. Verify a retry after interrupted save produces one logical record. Compare the measured restore against both targets. Restore a previously deleted test account from an older backup, then reapply the deletion record before reopening access. Record that the account stays unavailable.",
-    "https://www.postgresql.org/docs/current/backup-dump.html",
-    "https://neon.com/docs/introduction/branch-restore",
-  ],
-  privacy: [
+  "privacy": [
     "Personal data, export & deletion",
     "Use to assess personal data, tracking, retention and applicable rights before a feature reaches real people.",
     "Trace the first workflow through the browser, host, logs and providers. Record what each party receives, why, for how long and in which markets. Open the worksheet for the applicable obligations and unresolved decisions.",
     "Choose a rights-request channel proportionate to the data and verify the requester. Where records are held, scope exports to that person or workspace, document retention exceptions, and track deletion across stores, processors and backups. For an ephemeral tool, inspect the actual network and storage before describing what stays on-device.",
     "Use a fictional request to verify the chosen procedure. Inspect any export for another person’s data, repeat a deletion if supported, and record what remains and why. Rehearse the applicable incident and tracking decisions with the reviewer.",
-    "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng",
+    "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
   ],
-  payments: [
-    "Hosted checkout & order reconciliation",
-    "Use for real-money orders that need a hosted checkout and reconciliation. Run the chosen provider’s sandbox. The Checkout Session example applies to Stripe.",
-    "Create Checkout Sessions on the server from trusted price IDs and quantities. Store an internal order, amount, currency and unique payment reference. Keep the Stripe secret in the server environment. Display the pending order on the return page. For PayPal or Square, use the approved provider’s hosted flow and notification verifier from its linked guide. Run the same order, retry and refund checks in that sandbox.",
-    "Verify each Stripe webhook signature with the raw request body and the endpoint’s signing secret. Match merchant, order, amount, currency and paid status to server records. For delayed or out-of-order events, reconcile Stripe’s current state. Save the event ID, order transition and uniquely keyed fulfillment job atomically before acknowledging. On retry, reuse that key for the downstream delivery. Restrict refunds and live credentials to authorized operators.",
-    "Complete and cancel test checkouts. A pending or cancelled order grants no paid access. Send duplicate and out-of-order notifications and resume delivery after an interruption. Match the single fulfillment to the Stripe order. Test an approved refund against the agreed policy for access or delivery. Review taxes, refunds and market terms before taking live payments.",
-    "https://docs.stripe.com/checkout/fulfillment",
-    "https://docs.stripe.com/webhooks/signature",
-    "https://docs.stripe.com/webhooks",
+  "payments": [
+    "Hosted checkout",
+    "Use when connecting an order or entitlement to a payment with the approved checkout provider.",
+    "Use the project's approved payment provider and sandbox with separate credentials.",
+    "Use the chosen provider’s signature verification with its required inputs. PayPal uses the registered webhook ID and transmission headers. Square uses the configured notification URL and raw body. Stripe uses the endpoint secret and raw body. Match the provider’s current payment, merchant, amount and currency to the stored order. Record the transition and a uniquely keyed delivery task atomically before acknowledging. Fulfill from that task, reusing its key on retry.",
+    "Deliver a duplicate and an older notification in the sandbox. Interrupt and resume delivery. Verify a single fulfillment against the seller’s order, pending payments grant no paid access, and a refund applies the agreed entitlement rule.",
     "https://developer.paypal.com/api/rest/webhooks/rest/",
     "https://developer.squareup.com/docs/webhooks/step3validate",
+    "https://docs.stripe.com/webhooks"
   ],
+  "recovery": [
+    "Restore and retry",
+    "Use when planning recovery targets or rehearsing restoration of the existing data store.",
+    "Choose the approved storage system's backup method and agree on acceptable downtime and data loss.",
+    "Protect independent backups. Restore a disposable copy with the native tools. Reapply deletion decisions before reopening it.",
+    "Compare fictional records before and after restore, retry a save and record the actual recovery time.",
+    "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+  ],
+  "hosting": [
+    "Deploy on the approved host",
+    "Use when releasing a server application or rehearsing rollback on the selected host.",
+    "Find the existing deployment and rollback procedure, environment, budget and owner.",
+    "Read the host’s preview and production settings for the chosen project and region. Isolate credentials and configure readiness and ongoing error alerts. When data changes, apply the reviewed migration once and keep the previous app version compatible with the expanded schema. Record the usage limit and alert recipient.",
+    "Open the preview over HTTPS and complete the first task. Restore the previous application revision in staging and read the existing test record if the app stores data. Confirm the revision and the recipient of a test alert.",
+    "https://vercel.com/docs/deployments/rollback-production-deployment",
+    "https://render.com/docs/deploys",
+    "https://docs.railway.com/deployments/healthchecks"
+  ],
+  "operations": [
+    "Delivery and maintenance",
+    "Before shipping or changing a running service.",
+    "Record revision, reproducible build, dependency locks, test gates, configuration and responsible person. Agree on a failure signal and rollback condition.",
+    "Separate test and production credentials. Deploy the tested artifact with minimal permissions. Track errors, latency, traffic, saturation and cost by service without sensitive logs. Check migration compatibility. Define update cadence and a short incident procedure.",
+    "In staging, trigger a harmless failure. Verify alert delivery and diagnosis, roll back, repeat the critical task and document recovery time. For local releases test a clean install and recovery of previous data.",
+    "https://sre.google/sre-book/monitoring-distributed-systems/"
+  ]
 };

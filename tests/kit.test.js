@@ -25,7 +25,8 @@ test("personal, existing-stack, public and static branches exclude irrelevant in
     ...samples.tracker,
     roles: "STALE PRIVATE VALUE",
   });
-  assert.ok(tracker.files["skills/neon/SKILL.md"]);
+  assert.ok(tracker.files["reference/skills/neon/SKILL.md"]);
+  assert.ok(!tracker.files["skills/neon/SKILL.md"]);
   assert.ok(!tracker.files["skills/ownership/SKILL.md"]);
   assert.doesNotMatch(JSON.stringify(tracker), /STALE PRIVATE VALUE/);
   assert.ok(

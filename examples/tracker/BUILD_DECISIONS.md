@@ -8,7 +8,7 @@ Example for a personal invoice viewer — Process in browser memory. Closing the
 
 Where does the first task run, what must survive a restart, and who shares it? Reuse the maintained stack. Choose memory, device storage or a shared service from those answers. Check the installed version, permissions and current provider limits before adding a service.
 
-[records](skills/records/SKILL.md) · [neon](skills/neon/SKILL.md) · [reference/data-store.md](reference/data-store.md) · [FREE_ACCOUNTS.md](FREE_ACCOUNTS.md)
+[architecture](skills/architecture/SKILL.md) · [records](skills/records/SKILL.md) · [data-access](skills/data-access/SKILL.md) · [reference/data-store.md](reference/data-store.md) · [FREE_ACCOUNTS.md](FREE_ACCOUNTS.md)
 
 > …
 
@@ -30,7 +30,7 @@ Decide whether records belong to a person, a shared group, a customer workspace 
 
 Choose launch languages, fallback, currency and time zone before storing labels or dates. Check a real task in every supported language, including errors, keyboard focus and long text at phone width. For a single language, record it and the trigger for adding another.
 
-[experience](skills/experience/SKILL.md) · [reference/international-values.md](reference/international-values.md)
+[experience](skills/experience/SKILL.md) · [localization](skills/localization/SKILL.md) · [reference/international-values.md](reference/international-values.md)
 
 > …
 
@@ -46,7 +46,7 @@ Write the actor, fictional input, visible result and one failure case. Put postp
 
 Map each private operation to an allowed role. Use environment-scoped credentials, record who owns updates and keep private data out of logs. For a browser-only tool, inspect network traffic during the first task. For a service, compare signed-out, ordinary and privileged sessions.
 
-[security](skills/security/SKILL.md) · [identity](skills/identity/SKILL.md)
+[security](skills/security/SKILL.md) · [identity](skills/identity/SKILL.md) · [api](skills/api/SKILL.md)
 
 > …
 
@@ -70,7 +70,7 @@ Before changing persistent data, run the migration on fictional records from the
 
 Agree a representative input size and acceptable wait for the slowest important task. Measure it on the intended device. For metered services, estimate a busy month from requests, storage and transfer. Record the ceiling and what the app does when it is reached.
 
-[hosting](skills/hosting/SKILL.md)
+[hosting](skills/hosting/SKILL.md) · [performance](skills/performance/SKILL.md)
 
 > …
 
@@ -78,6 +78,6 @@ Agree a representative input size and acceptable wait for the slowest important 
 
 Record the revision, reproducible run command and expected outcome. For a hosted service, name who responds to failures, what signal they see and when to roll back. Rehearse a failed task and recovery in staging. For a local tool, reopen the distributed build in a fresh profile and repeat the first check.
 
-[hosting](skills/hosting/SKILL.md) · [workflow](skills/workflow/SKILL.md) · [VERIFICATION.md](VERIFICATION.md)
+[testing](skills/testing/SKILL.md) · [operations](skills/operations/SKILL.md) · [hosting](skills/hosting/SKILL.md) · [VERIFICATION.md](VERIFICATION.md)
 
 > …

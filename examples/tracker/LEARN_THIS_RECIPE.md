@@ -12,6 +12,6 @@ Personal reading log
 
 ## Storage choice
 
-Use a shared relational store when users need the same records. For a fresh hobby prototype consider Neon Postgres. Confirm the choice, access rules and budget before provisioning.
+Use a shared relational store when users need the same records. Confirm the choice, access rules and budget before provisioning.
 
 [PRODUCT_SPEC.md](PRODUCT_SPEC.md)

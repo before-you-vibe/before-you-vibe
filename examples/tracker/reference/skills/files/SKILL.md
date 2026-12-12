@@ -1,27 +1,27 @@
 ---
 name: files
-description: "Use when an app handles customer uploads or private downloads."
+description: "Use when the product accepts private uploads or serves files, previews or signed links."
 ---
 
-# Private file storage & delivery
+# Private files
 
-Use when an app handles customer uploads or private downloads.
+[Choose the data access path](../../data-store.md)
 
 ## Prepare
 
-Use a private S3-compatible bucket and store metadata (tenant, object key, media type, size, owner) in the database. Generate opaque object keys on the server. Limit upload size, acceptable file types and retention. Verify uploaded bytes before marking a file ready.
+Identify the existing private file store and its size and retention limits.
 
 ## Implement
 
-For a download, authorize access to the metadata row for the requesting user first. A short-lived presigned URL remains usable until it expires. If revocation must take effect on the very next request, stream via an authenticated download handler that rechecks membership and controls caching. Keep uploads quarantined until size, allowed format and content checks finish. Use malware scanning where appropriate. Serve untrusted downloads with safe content disposition and isolated origins as needed. Delete derivatives, unfinished uploads and old object versions under the retention policy. For direct uploads, validate a sealed copy or a pinned object version and serve those exact bytes. A signed upload URL may be reused until expiry. Keep the writable staging key separate from the published object.
+Authorize each upload, download and preview against the current owner or workspace. For direct uploads, scan a sealed copy or pinned version and serve those exact bytes. A signed URL may be reusable until expiry. For next-request revocation, use an authenticated download handler and control caching.
 
 ## Verify
 
-Upload a fictional file, retrieve it from the owning workspace, revoke the reader, and repeat with the same file link. Compare observed behavior to the required timing; confirm an unrelated workspace’s original file is still available. Use harmless fixtures for an unsupported format, an oversized file and a normal document. Only the valid file becomes available. Check cached previews and old links after a membership change. Use the normal upload flow for two harmless revisions. Check that the downloaded bytes match the approved revision.
+Retrieve a harmless file as its owner, then revoke access and try the same preview and link. Check the agreed expiry or denial. Use the normal upload flow for two harmless revisions. Check that the downloaded bytes match the approved revision.
 
 ## Official references
 
 - https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html
-- https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
 - https://developers.cloudflare.com/r2/api/s3/presigned-urls/
 - https://www.backblaze.com/docs/cloud-storage-s3-compatible-api
+- https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html

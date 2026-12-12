@@ -8,7 +8,7 @@ Before You Vibe helps a first-time builder plan a website or small app with a co
 
 1. Try “A site with my band’s next concerts.” Check the suggested first action and test. Change any wording before choosing **Use this plan**.
 2. Download the ZIP. Create an application folder and extract the contents into its **byv-kit** subfolder. Open the application folder in your coding agent and paste the message shown on screen.
-3. The **before-you-vibe** skill guides the agent through the decisions that matter, supported by 14 technical skills. The agent plans the smallest useful change, preserves existing tools and demonstrates a repeatable check. The kit is a plan and instructions. Your agent runs separately and may have its own costs.
+3. The **before-you-vibe** skill guides the agent through the decisions that matter, supported by 21 technical skills. The agent plans the smallest useful change, preserves existing tools and demonstrates a repeatable check. The kit is a plan and instructions. Your agent runs separately and may have its own costs.
 4. For this example, add three fictional dates. Yesterday should be hidden and tomorrow should precede next week. Keep the expected result separate from the observed outcome in VERIFICATION.md.
 
 The full starter works without the website. Start with START_HERE.md and tell the agent your idea. The extended planner, sample apps, articles and MCP connector remain available from Explore. MiniMax sponsors an independent [private pilot](docs/AI-PILOT.md). It requires a personal invitation and consent for each submission. BYV retains editorial control.
@@ -21,7 +21,7 @@ For a local Workers runtime, run `wrangler dev --infer-origin-from-routes=false 
 
 ## Explore and contribute
 
-Read the [worked examples](examples), [brand guide](docs/BRAND.md), [agent implementation trials](docs/AGENT-TRIALS.md), [release checks](docs/RELEASE-CHECKS.md), [pilot protocol](docs/PILOT.md) and [contribution guide](CONTRIBUTING.md). The English catalog lives in `public/catalog.js`, `public/playbooks.js` and `public/kit.js`. The library covers Neon, PostgreSQL policies, Railway, Better Auth, next-intl, Stripe test checkout, recovery and privacy. All ZIPs include the offline library. In guided kits, selected skills are in `skills/` and the remaining procedures are in `reference/skills/`. Read `START_HERE.md` first.
+Read the [worked examples](examples), [brand guide](docs/BRAND.md), [agent implementation trials](docs/AGENT-TRIALS.md), [release checks](docs/RELEASE-CHECKS.md), [pilot protocol](docs/PILOT.md) and [contribution guide](CONTRIBUTING.md). The English catalog lives in `public/catalog.js`, `public/playbooks.js` and `public/kit.js`. The [skill review](docs/REVISIONE-SKILL-1.0.md) covers the procedures and storage guides. Use the existing language, platform and store. Verify version-specific decisions against official documentation. All ZIPs include the offline library. In guided kits, selected skills are in `skills/` and the remaining procedures are in `reference/skills/`. Read `START_HERE.md` first.
 
 Built by Roberto Buonanno. [Speaking, consulting and software development at Kiarity](https://www.kiarity.com). Released under the [MIT License](LICENSE).
 

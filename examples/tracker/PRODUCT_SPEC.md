@@ -1,6 +1,6 @@
 # Product specification
 
-Catalog 1.0.3 · Brief revision 9cb04749
+Catalog 1.0.4 · Brief revision 9f326598
 
 ## Start here
 
@@ -180,21 +180,6 @@ What limits apply to hosting and recovery?
 
 Guidance: skills/hosting/SKILL.md
 
-### REQ-31 — Proposed database: Neon Postgres
-
-Proposed • owner approval required before provisioning.
-
-Do records need relationships or shared queries?
-> Yes
-
-How will the first release be used?
-> Hobby project
-
-Is there already a stack to keep?
-> Starting fresh
-
-Guidance: skills/neon/SKILL.md Neon offers separate free projects for low-usage experiments. Check current region, pricing and limits with the owner. https://neon.com/pricing
-
 ### REQ-04 — Workflow exception
 
 Suggested inputs awaiting owner confirmation
@@ -241,7 +226,7 @@ What should that person accomplish on their first visit?
 Which task needs to work by keyboard and on a phone?
 > Add a book using only the keyboard on a narrow screen.
 
-Guidance: skills/experience/SKILL.md
+Guidance: skills/performance/SKILL.md
 
 ### REQ-42 — Release and recovery rehearsal
 
@@ -278,6 +263,69 @@ Does your app keep records between visits?
 > Yes
 
 Guidance: skills/workflow/SKILL.md
+
+### REQ-50 — Design the smallest viable change
+
+Suggested inputs awaiting owner confirmation
+
+What should that person accomplish on their first visit?
+> Add a book with a title and reading date.
+
+Guidance: skills/architecture/SKILL.md
+
+### REQ-51 — Regression tests and evidence
+
+Suggested inputs awaiting owner confirmation
+
+What should that person accomplish on their first visit?
+> Add a book with a title and reading date.
+
+What outcomes will show that it works?
+> The saved title and date appear after reopening the log.
+
+Guidance: skills/testing/SKILL.md
+
+### REQ-52 — Internationalization and localization
+
+Suggested inputs awaiting owner confirmation
+
+Which interface languages must work?
+> English
+
+Guidance: skills/localization/SKILL.md
+
+### REQ-53 — Safe and efficient data access
+
+Suggested inputs awaiting owner confirmation
+
+Does your app keep records between visits?
+> Yes
+
+What is the primary access boundary?
+> Just the owner
+
+Guidance: skills/data-access/SKILL.md
+
+### REQ-54 — API contracts and asynchronous work
+
+Suggested inputs awaiting owner confirmation
+
+What is the primary access boundary?
+> Just the owner
+
+Does your app keep records between visits?
+> Yes
+
+Guidance: skills/api/SKILL.md
+
+### REQ-55 — Delivery and maintenance
+
+Suggested inputs awaiting owner confirmation
+
+How will the first release be used?
+> Hobby project
+
+Guidance: skills/operations/SKILL.md
 
 ## Open questions
 

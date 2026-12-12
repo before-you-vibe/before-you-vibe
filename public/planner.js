@@ -121,13 +121,6 @@ export function guidance(q, answers, locale = "en") {
   if (q.key === "roles" && answers.access === "Several client workspaces")
     tip =
       "A person can manage one client’s team and be a reader in another. Who grants each role?";
-  if (
-    q.key === "relational" &&
-    answers.stack === "Starting fresh" &&
-    answers.distribution === "Hobby project"
-  )
-    tip =
-      "If the app needs relationships, the kit will suggest Neon Postgres for your new hobby project.";
   return {
     mode: "single",
     choices: [...new Set([first, ...options].filter(Boolean))],

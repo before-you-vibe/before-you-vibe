@@ -1,6 +1,6 @@
 # Verification log
 
-Catalog 1.0.3 · Brief revision 9cb04749
+Catalog 1.0.4 · Brief revision 9f326598
 
 Begin with FIRST_CHECK.md in your preview. Use the other checks with your agent. Keep the original expected results. For each run record Passed, Failed, Blocked or Not run, the implementation revision and redacted evidence. Recheck affected scenarios after changing the brief.
 
@@ -140,23 +140,6 @@ Status: Not run
 Implementation revision / environment:
 Actual result / evidence:
 
-### V-31a · REQ-31
-
-Setup
-> An owner-approved Neon development project and a fictional fixture.
-
-Action
-> Save a related record and fetch it after a fresh connection.
-
-Expected
-> The related record survives and its owner is correct.
-
-Method: Manual rehearsal or equivalent automated scenario
-Eligibility: Awaiting owner approval
-Status: Not run
-Implementation revision / environment:
-Actual result / evidence:
-
 ### V-04a · REQ-04
 
 Setup
@@ -252,6 +235,108 @@ Action
 
 Expected
 > The saved title and date appear after reopening the log.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Suggested inputs awaiting review
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-50a · REQ-50
+
+Setup
+> Read project instructions, manifests, tests and pending changes. Map the first user action from input to output and identify who owns each piece of state.
+
+Action
+> Reuse conventions. Separate product rules from UI and external services. Prefer a static page, local program or single service until a constraint justifies more. Record one trade-off, cost, failure mode and reversal. Keep changes small, versioned and reviewable. Preserve other work.
+
+Expected
+> Trace the action again. A new collaborator can start from a clean copy, run one documented command or equivalent step and undo the change without losing existing work.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Suggested inputs awaiting review
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-51a · REQ-51
+
+Setup
+> Identify the existing test command and baseline. Specify input, expected result and one exception before changing code. For a bug first reproduce it on a disposable copy.
+
+Action
+> Test rules in isolation, storage and permissions at their real boundary, then one complete user journey. Automate recurrent failures. Isolate time, data and external side effects. Run affected tests, static checks and the project's release gate as appropriate.
+
+Expected
+> Record revision, environment, commands, observed outcome and untested cases in VERIFICATION.md. A regression test must detect the original failure and pass after the fix. Never change expectations merely to pass.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Suggested inputs awaiting review
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-52a · REQ-52
+
+Setup
+> Identify supported languages, fallback, market, currency, calendar, time zone and what must remain untranslated. Keep original values independent of display.
+
+Action
+> Use Unicode throughout, complete messages, named variables and locale plural rules. Cover notifications, errors and accessible names. Preserve state when switching locale. Use logical layout and text direction for mixed scripts. Check key parity and placeholders in CI.
+
+Expected
+> Test zero, one and many, missing keys, long and right-to-left labels, monetary rounding, civil dates and a time-zone transition. Switching locale keeps record identity, value and permissions.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Suggested inputs awaiting review
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-53a · REQ-53
+
+Setup
+> Confirm the actual engine, version, client and consistency guarantees. Use its section in data-store.md. Trace the most frequent query and largest tenant with representative synthetic data.
+
+Action
+> Authorize at the trusted boundary. Restrict credentials and fields. Bind values, allowlist operators and sort keys, isolate tenants. Bound page size, use stable ordering and a cursor when appropriate. Batch N+1 reads. Keep transactions short, constrain retries and connection budgets across replicas.
+
+Expected
+> Inspect native plan or read metrics before and after each index. Compare rows or bytes read, p95 with enough samples, write cost and storage. Check pagination ties, concurrent writes, revoked access and rollback.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Suggested inputs awaiting review
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-54a · REQ-54
+
+Setup
+> List caller, resource, tenant, allowed fields, version and failure contract. Preserve compatibility for deployed clients.
+
+Action
+> Validate requests and responses. Authorize each object and action, including at job execution and delivery. Bound payload, rate, deadline and queue per tenant. Deduplicate writes by tenant and operation. Retry transient errors only with safe replay, backoff and a limit. Keep secrets out of errors.
+
+Expected
+> Try a duplicate, a late result and a revoked membership with queued work. Expect one authorized effect, no stale overwrite or private delivery, and a traceable error.
+
+Method: Manual rehearsal or equivalent automated scenario
+Eligibility: Suggested inputs awaiting review
+Status: Not run
+Implementation revision / environment:
+Actual result / evidence:
+
+### V-55a · REQ-55
+
+Setup
+> Record revision, reproducible build, dependency locks, test gates, configuration and responsible person. Agree on a failure signal and rollback condition.
+
+Action
+> Separate test and production credentials. Deploy the tested artifact with minimal permissions. Track errors, latency, traffic, saturation and cost by service without sensitive logs. Check migration compatibility. Define update cadence and a short incident procedure.
+
+Expected
+> In staging, trigger a harmless failure. Verify alert delivery and diagnosis, roll back, repeat the critical task and document recovery time. For local releases test a clean install and recovery of previous data.
 
 Method: Manual rehearsal or equivalent automated scenario
 Eligibility: Suggested inputs awaiting review

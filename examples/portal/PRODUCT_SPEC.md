@@ -1,6 +1,6 @@
 # Product specification
 
-Catalog 1.0.3 · Brief revision 752edb8b
+Catalog 1.0.4 · Brief revision ae7b018c
 
 ## Start here
 
@@ -252,18 +252,6 @@ How will people identify themselves?
 
 Guidance: skills/security/SKILL.md
 
-### REQ-32 — Proposed tenant table policies
-
-Proposed • owner approval required before provisioning.
-
-What is the primary access boundary?
-> Several client workspaces
-
-Do records need relationships or shared queries?
-> Yes
-
-Guidance: skills/rls/SKILL.md
-
 ### REQ-41 — Response time at expected volume
 
 Suggested inputs awaiting owner confirmation
@@ -274,7 +262,7 @@ What should that person accomplish on their first visit?
 Which task needs to work by keyboard and on a phone?
 > Open a company document using a phone or keyboard.
 
-Guidance: skills/experience/SKILL.md
+Guidance: skills/performance/SKILL.md
 
 ### REQ-42 — Release and recovery rehearsal
 
@@ -311,6 +299,69 @@ Does your app keep records between visits?
 > Yes
 
 Guidance: skills/workflow/SKILL.md
+
+### REQ-50 — Design the smallest viable change
+
+Suggested inputs awaiting owner confirmation
+
+What should that person accomplish on their first visit?
+> Open a document belonging to the selected company.
+
+Guidance: skills/architecture/SKILL.md
+
+### REQ-51 — Regression tests and evidence
+
+Suggested inputs awaiting owner confirmation
+
+What should that person accomplish on their first visit?
+> Open a document belonging to the selected company.
+
+What outcomes will show that it works?
+> The correct company document opens and its title matches the selected record.
+
+Guidance: skills/testing/SKILL.md
+
+### REQ-52 — Internationalization and localization
+
+Suggested inputs awaiting owner confirmation
+
+Which interface languages must work?
+> English and Italian
+
+Guidance: skills/localization/SKILL.md
+
+### REQ-53 — Safe and efficient data access
+
+Suggested inputs awaiting owner confirmation
+
+Does your app keep records between visits?
+> Yes
+
+What is the primary access boundary?
+> Several client workspaces
+
+Guidance: skills/data-access/SKILL.md
+
+### REQ-54 — API contracts and asynchronous work
+
+Suggested inputs awaiting owner confirmation
+
+What is the primary access boundary?
+> Several client workspaces
+
+Does your app keep records between visits?
+> Yes
+
+Guidance: skills/api/SKILL.md
+
+### REQ-55 — Delivery and maintenance
+
+Suggested inputs awaiting owner confirmation
+
+How will the first release be used?
+> Internal tool
+
+Guidance: skills/operations/SKILL.md
 
 ## Open questions
 

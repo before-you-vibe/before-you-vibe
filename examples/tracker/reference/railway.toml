@@ -1,7 +1,0 @@
-# Legacy deployments only. Railway documents a 2027-01-01 cutoff for this format.
-# For new services use the dashboard or Railway Infrastructure as Code: https://docs.railway.com/config-as-code
-[deploy]
-healthcheckPath = "/health"
-healthcheckTimeout = 60
-restartPolicyType = "ON_FAILURE"
-restartPolicyMaxRetries = 3
